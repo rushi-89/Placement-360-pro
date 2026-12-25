@@ -165,3 +165,187 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* ── Clean component treatment: flat surfaces, crisp borders, no glow ── */
+:root {
+  --p360-radius-sm: 6px;
+  --p360-radius: 8px;
+  --p360-radius-lg: 10px;
+  --p360-shadow-sm: none;
+  --p360-shadow: none;
+  --p360-shadow-lg: none;
+  --p360-shadow-card: none;
+  --p360-shadow-soft: none;
+  --p360-focus-ring: none;
+}
+
+*, *::before, *::after {
+  text-shadow: none !important;
+}
+
+.landing-page,
+.login-page {
+  background-image: none !important;
+}
+
+.landing-hero-decoration-one,
+.landing-hero-decoration-two,
+.landing-preview-orbit {
+  display: none !important;
+}
+
+:is(.landing-brand-mark,.landing-button-primary,.landing-cta-section,
+.primary-btn,.login-button,.start-interview-main,.start-interview-btn,
+.hero-action,.faculty-primary,.analysis-button,.results-dashboard-btn,
+.analysis-back-button,.roadmap-back-button,.profile-edit-btn,
+.student-apply-btn,.drive-primary,.action-card button,.hero-cta,
+.dashboard-action,.submit-answer-btn) {
+  background-image: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+:is(.landing-button-primary,.primary-btn,.login-button,.start-interview-main,
+.start-interview-btn,.hero-action,.faculty-primary,.analysis-button,
+.results-dashboard-btn,.analysis-back-button,.roadmap-back-button,
+.profile-edit-btn,.student-apply-btn,.drive-primary,.action-card button,
+.hero-cta,.dashboard-action,.submit-answer-btn) {
+  background-color: var(--p360-primary) !important;
+  border: 1px solid var(--p360-primary) !important;
+  border-radius: 8px !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  transition: background-color .15s ease, border-color .15s ease !important;
+}
+
+:is(.landing-button-primary,.primary-btn,.login-button,.start-interview-main,
+.start-interview-btn,.hero-action,.faculty-primary,.analysis-button,
+.results-dashboard-btn,.analysis-back-button,.roadmap-back-button,
+.profile-edit-btn,.student-apply-btn,.drive-primary,.action-card button,
+.hero-cta,.dashboard-action,.submit-answer-btn):hover:not(:disabled) {
+  background-color: var(--p360-primary-strong) !important;
+  border-color: var(--p360-primary-strong) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+:is(.landing-button-secondary,.secondary-btn,.faculty-secondary,.drive-secondary,
+.faculty-refresh,.faculty-logout,.profile-header button,.back-button) {
+  border: 1px solid var(--p360-border-strong) !important;
+  border-radius: 8px !important;
+  background: #fff !important;
+  color: var(--p360-text) !important;
+  box-shadow: none !important;
+}
+
+:is(.landing-feature-card,.landing-preview-card,.landing-floating-note,
+.landing-trust-strip,.login-card,.profile-card,.interview-form,.interview-info,
+.history-stat-card,.history-card,.result-card,.result-question-card,.analysis-card,
+.recommendation-card,.roadmap-summary,.roadmap-day,.roadmap-advice,
+.analytics-card,.analytics-table-container,.students-section,
+.students-table-container,.faculty-panel,.faculty-performance,
+.student-drive-profile,.student-drive-card,.dashboard-panel,.stat-card,
+.quick-card,.action-card,.drive-panel,.drive-card,.student-drives-card,
+.mentor-feedback-section,.mentor-feedback-card,.previous-evaluation,
+.interview-question,.faculty-detail-modal,.faculty-mentoring-form,
+.faculty-interview-card) {
+  border: 1px solid var(--p360-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+:is(.landing-feature-card,.landing-preview-card,.landing-floating-note,
+.landing-trust-strip,.login-card,.profile-card,.interview-form,.interview-info,
+.history-card,.result-card,.analysis-card,.recommendation-card,.roadmap-summary,
+.roadmap-day,.analytics-card,.students-section,.faculty-panel,.dashboard-panel,
+.stat-card,.quick-card,.action-card,.drive-panel,.drive-card) {
+  transform: none !important;
+}
+
+:is(.landing-feature-card,.landing-preview-card,.landing-floating-note,
+.landing-trust-strip,.login-card,.profile-card,.interview-form,.interview-info,
+.history-card,.result-card,.analysis-card,.recommendation-card,.roadmap-summary,
+.roadmap-day,.analytics-card,.students-section,.faculty-panel,.dashboard-panel,
+.stat-card,.quick-card,.action-card,.drive-panel,.drive-card):hover {
+  box-shadow: none !important;
+  transform: none !important;
+  border-color: var(--p360-border-strong) !important;
+}
+
+:is(.welcome-banner,.dashboard-hero,.faculty-hero,.landing-preview-score-panel,
+.landing-step,.landing-process-section,.landing-cta-section) {
+  background-image: none !important;
+}
+
+:is(.welcome-banner,.dashboard-hero,.faculty-hero) {
+  background-color: #eaf5f6 !important;
+  border: 1px solid #d5e9eb !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+:is(.student-sidebar,.student-drives-sidebar,.placement-nav,.faculty-topbar,
+.navbar,.landing-header) {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:is(.student-nav .nav-item,.student-drives-sidebar nav a,
+.placement-nav .nav-link,.nav-links a) {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+:is(input,select,textarea,.login-form input,.form-group input,
+.form-group select,.form-group textarea,.profile-edit-form input,
+.profile-edit-form select,.profile-edit-form textarea) {
+  border-radius: 7px !important;
+  box-shadow: none !important;
+}
+
+:is(input,select,textarea):focus {
+  border-color: var(--p360-primary) !important;
+  outline: 2px solid rgba(15,126,143,.18) !important;
+  outline-offset: 1px !important;
+  box-shadow: none !important;
+}
+
+button:focus-visible,a:focus-visible,input:focus-visible,
+select:focus-visible,textarea:focus-visible {
+  outline: 2px solid var(--p360-primary) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+:is(.landing-preview-progress span,.progress-track div,.progress-fill,
+.question-progress-fill,.landing-score-ring) {
+  background-image: none !important;
+}
+
+:is(.landing-preview-progress span,.progress-track div,.progress-fill,
+.question-progress-fill) {
+  background-color: var(--p360-primary) !important;
+}
+
+:is(.landing-feature-icon,.landing-feature-icon-1,.landing-feature-icon-2,
+.landing-feature-icon-3,.landing-feature-icon-4,.auth-card-icon,.feature-icon,
+.action-icon,.quick-icon,.faculty-stat-icon,.stat-icon,.user-avatar,
+.faculty-avatar,.profile-avatar,.brand-icon,.faculty-brand-mark) {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  background-image: none !important;
+}
+
+:is(.students-table th,.faculty-table th,.analytics-table th) {
+  background: #edf6f6 !important;
+  box-shadow: none !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button, a, .landing-feature-card, .student-nav .nav-item {
+    transition-duration: .15s !important;
+  }
+}
