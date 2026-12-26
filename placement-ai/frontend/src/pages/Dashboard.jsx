@@ -1,5 +1,5 @@
 import { Navigate } from "react-router-dom";
-import StudentDashboard from "./StudentDashboard";
+import StudentDashboardRouter from "./StudentDashboardRouter";
 import PlacementOfficerDashboard from "./PlacementOfficerDashboard";
 
 function Dashboard() {
@@ -10,7 +10,7 @@ function Dashboard() {
     }
 
     if (user.role === "student") {
-        return <StudentDashboard />;
+        return <StudentDashboardRouter />;
     }
 
     if (user.role === "faculty") {
