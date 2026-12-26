@@ -127,15 +127,17 @@ function buildFallbackRoadmap({ role, skills, skillAnalysis, durationDays }) {
 
 export async function generateLearningRoadmap({
     role,
+    department,
     skills,
     skillAnalysis,
     durationDays = 7
 }) {
     const safeSkills = cleanList(skills);
     const prompt = `
-        You are an experienced technical career mentor.
+        You are an experienced technical career mentor for the ${department || "student"} engineering department. Keep the roadmap specific to this discipline and its practical industry roles.
         Create a personalized learning roadmap for a student.
 
+        ENGINEERING DEPARTMENT: ${department || "Not specified"}
         JOB ROLE:
         ${role}
 
