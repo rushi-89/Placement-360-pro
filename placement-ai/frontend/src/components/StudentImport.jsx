@@ -150,6 +150,7 @@ const StudentImport = ({ onImportSuccess }) => {
                                     setFile(event.target.files?.[0] || null);
                                     setImportError("");
                                     setImportResult(null);
+                                    setImportPreview(null);
                                 }}
                             />
                             <span className="student-file-picker-button">Choose CSV / Excel file</span>
