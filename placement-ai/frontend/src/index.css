@@ -11,8 +11,26 @@
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { min-width: 320px; min-height: 100vh; color: var(--p360-text); background: var(--p360-page); }
+html {
+  scroll-behavior: smooth;
+  /* Keep the content width constant when a page gains or loses a scrollbar. */
+  scrollbar-gutter: stable;
+}
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--p360-text);
+  background: var(--p360-page);
+  overflow-x: clip;
+}
+#root { min-height: 100vh; }
+
+/* Media keeps its intrinsic dimensions instead of overflowing its layout. */
+img, video, iframe { max-width: 100%; }
+img { height: auto; }
+
+/* Keep browser scroll anchoring enabled for content that loads asynchronously. */
+html, body { overflow-anchor: auto; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
