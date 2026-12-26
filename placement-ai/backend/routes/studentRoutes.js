@@ -5,7 +5,8 @@ import {
     createStudent,
     getStudentDashboard,
     updateStudentProfile,
-    getStudentMentorFeedback
+    getStudentMentorFeedback,
+    getStudentAcademicYear
 } from "../controllers/studentController.js";
 
 import { protect, authorize } from "../middleware/authMiddleware.js";
@@ -13,6 +14,13 @@ import { protect, authorize } from "../middleware/authMiddleware.js";
 const router = express.Router();
 
 router.post("/", createStudent);
+
+router.get(
+    "/me/academic-year",
+    protect,
+    authorize("student"),
+    getStudentAcademicYear
+);
 
 router.get(
     "/me/dashboard",
