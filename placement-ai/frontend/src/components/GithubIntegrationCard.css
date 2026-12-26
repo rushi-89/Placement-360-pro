@@ -1,0 +1,47 @@
+.github-integration-card{max-width:750px;margin-top:26px;padding:28px;background:#fff;border:1px solid #e0e9ea;border-radius:16px;box-shadow:0 2px 8px rgba(24,52,66,.035);color:#173442;box-sizing:border-box}
+.github-integration-heading{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.github-integration-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#edf1f4;color:#172b3a;font-size:13px;font-weight:800;letter-spacing:.4px}
+.github-integration-title{flex:1;min-width:180px}
+.github-integration-title h2{margin:0 0 5px;font-size:19px;color:#173442}
+.github-integration-title p{margin:0;color:#71858c;font-size:13px;line-height:1.5}
+.github-status{padding:6px 10px;border-radius:999px;background:#f0f3f4;color:#637780;font-size:11px;font-weight:700}
+.github-status.connected{background:#e8f6ef;color:#23815c}
+.github-connect-body{margin-top:22px}
+.github-connect-body>p{max-width:600px;color:#647982;font-size:14px;line-height:1.65}
+.github-connect-body>small{display:block;margin-top:12px;color:#819198;font-size:12px;line-height:1.5}
+.github-primary-button,.github-secondary-button{border:0;border-radius:9px;padding:11px 16px;font-size:13px;font-weight:650;cursor:pointer}
+.github-primary-button{background:#173442;color:#fff}
+.github-primary-button:hover{background:#245263}
+.github-secondary-button{background:#eef2f3;color:#526a72}
+.github-primary-button:disabled,.github-secondary-button:disabled{opacity:.55;cursor:not-allowed}
+.github-feedback{margin:18px 0 0;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.5}
+.github-feedback.success{background:#edf8f2;color:#26764f}
+.github-feedback.error{background:#fff1f0;color:#b64d4d}
+.github-loading{margin-top:20px;color:#71858c;font-size:13px}
+.github-account-row{display:flex;align-items:center;gap:12px;margin-top:22px;padding:14px;background:#f6f9f9;border:1px solid #e8eeee;border-radius:11px}
+.github-account-row img{width:42px;height:42px;border-radius:50%}
+.github-account-row>div:nth-child(2){display:flex;flex-direction:column;gap:4px;min-width:0}
+.github-account-row a,.github-repository-item a{color:#087f8c;text-decoration:none;font-weight:650}
+.github-account-row a{font-size:12px}
+.github-repo-total{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:3px}
+.github-repo-total strong{font-size:21px;color:#173442}
+.github-repo-total small,.github-repository-list-heading small{font-size:11px;color:#71858c}
+.github-summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.github-summary-grid>div{padding:13px;background:#f7f9f9;border-radius:9px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.github-summary-grid span,.github-languages>span{font-size:11px;color:#71858c}
+.github-summary-grid strong{font-size:12px;color:#294650;overflow-wrap:anywhere}
+.github-languages{margin-top:17px}
+.github-languages>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.github-languages>div span{padding:5px 9px;background:#eaf4f4;color:#087f8c;border-radius:7px;font-size:11px;font-weight:600}
+.github-repository-list{margin-top:20px}
+.github-repository-list-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+.github-repository-list-heading strong{font-size:13px}
+.github-repository-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #edf1f1}
+.github-repository-item>div{min-width:0}
+.github-repository-item a{font-size:13px}
+.github-repository-item p{margin:4px 0;color:#71858c;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.github-repository-item small{color:#8a999e;font-size:11px}
+.github-repository-item>span{flex-shrink:0;color:#23815c;font-size:10px;font-weight:650}
+.github-empty{color:#71858c;font-size:13px}
+.github-actions{display:flex;gap:10px;margin-top:18px}
+@media(max-width:600px){.github-integration-card{padding:20px}.github-summary-grid{grid-template-columns:1fr}.github-actions{flex-direction:column}.github-actions button{width:100%}.github-repository-item{align-items:flex-start}.github-integration-heading{align-items:flex-start}}
