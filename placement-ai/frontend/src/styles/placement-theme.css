@@ -838,3 +838,128 @@ select:focus-visible,textarea:focus-visible {
     padding: 28px 23px !important;
   }
 }
+
+
+/* Flat, theme-consistent button palette: replace legacy gradient fills. */
+:is(
+  .ui-button--primary,
+  .landing-button-primary,
+  .primary-btn,
+  .login-button,
+  .start-interview-main,
+  .start-interview-btn,
+  .hero-action,
+  .faculty-primary,
+  .analysis-button,
+  .results-dashboard-btn,
+  .analysis-back-button,
+  .roadmap-back-button,
+  .profile-edit-btn,
+  .student-apply-btn,
+  .drive-primary,
+  .action-card button,
+  .hero-cta,
+  .dashboard-action,
+  .submit-answer-btn,
+  .end-interview-btn,
+  .students-pagination button,
+  .faculty-form-actions button:not(.faculty-cancel-button)
+) {
+  background: #0f7e8f !important;
+  background-image: none !important;
+  border-color: #0f7e8f !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+:is(
+  .ui-button--primary,
+  .landing-button-primary,
+  .primary-btn,
+  .login-button,
+  .start-interview-main,
+  .start-interview-btn,
+  .hero-action,
+  .faculty-primary,
+  .analysis-button,
+  .results-dashboard-btn,
+  .analysis-back-button,
+  .roadmap-back-button,
+  .profile-edit-btn,
+  .student-apply-btn,
+  .drive-primary,
+  .action-card button,
+  .hero-cta,
+  .dashboard-action,
+  .submit-answer-btn,
+  .end-interview-btn,
+  .students-pagination button,
+  .faculty-form-actions button:not(.faculty-cancel-button)
+):hover:not(:disabled) {
+  background: #086575 !important;
+  background-image: none !important;
+  border-color: #086575 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+:is(
+  .ui-button--secondary,
+  .ui-button--outline,
+  .ui-button--light,
+  .ui-button--ghost,
+  .landing-button-secondary,
+  .landing-button-outline,
+  .secondary-btn,
+  .faculty-secondary,
+  .drive-secondary,
+  .faculty-refresh,
+  .faculty-logout,
+  .profile-header button,
+  .back-button,
+  .faculty-cancel-button,
+  .student-action-btn,
+  .faculty-edit-button,
+  .faculty-view-button
+) {
+  background: #ffffff !important;
+  background-image: none !important;
+  border: 1px solid #cbdcde !important;
+  color: #315761 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+:is(
+  .ui-button--secondary,
+  .ui-button--outline,
+  .ui-button--light,
+  .ui-button--ghost,
+  .landing-button-secondary,
+  .landing-button-outline,
+  .secondary-btn,
+  .faculty-secondary,
+  .drive-secondary,
+  .faculty-refresh,
+  .faculty-logout,
+  .profile-header button,
+  .back-button,
+  .faculty-cancel-button,
+  .student-action-btn,
+  .faculty-edit-button,
+  .faculty-view-button
+):hover:not(:disabled) {
+  background: #f0f8f8 !important;
+  background-image: none !important;
+  border-color: #0f7e8f !important;
+  color: #086575 !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.ui-button--primary:hover:not(:disabled),
+.landing-button-primary:hover:not(:disabled) {
+  background-color: #086575 !important;
+}
