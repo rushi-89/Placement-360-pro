@@ -12,12 +12,22 @@ The platform aims to make placement preparation more structured, accessible, and
 - Student dashboard with placement preparation statistics
 - Student profile management
 - Skills and academic information management
+- GitHub account connection and evidence-backed repository inventory
 - AI-powered mock interviews
 - Interview performance evaluation with scores out of 100
 - Interview history and previous results
 - AI-based skill gap analysis
 - Personalized learning roadmap
 - Change password functionality
+
+### 🔗 Student Skill Intelligence — Phase 1
+- Student-authorized GitHub OAuth connection
+- Repository metadata, topics, primary languages and update history
+- Language breakdown, README excerpts and root-level project structure for the 50 most recently updated repositories
+- Encrypted GitHub access-token storage on the backend
+- Student-controlled synchronization and account disconnection
+
+The initial OAuth integration requests access to public repositories only. It does not claim that repository presence or language statistics prove proficiency. Deeper source-code analysis, coding-platform evidence and resume cross-verification remain later phases.
 
 ### 🤖 AI Interview System
 - Generates interview questions based on role, skills, and difficulty
@@ -143,8 +153,12 @@ Required configuration includes:
 - `JWT_SECRET`
 - `GEMINI_API_KEY`
 - `GEMINI_MODEL`
+- `GITHUB_CLIENT_ID`
+- `GITHUB_CLIENT_SECRET`
+- `GITHUB_OAUTH_CALLBACK_URL`
+- `GITHUB_TOKEN_ENCRYPTION_KEY` (64 hexadecimal characters)
 
-Refer to `backend/.env.example` for the sample configuration.
+Refer to `backend/.env.example` for the sample configuration. For GitHub OAuth setup, create a GitHub OAuth App and set its Authorization callback URL to `https://your-backend-domain/api/integrations/github/callback`. Set the OAuth client ID and secret only in the backend environment. Generate the encryption key with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` and store it as `GITHUB_TOKEN_ENCRYPTION_KEY`.
 
 **Never commit real API keys, passwords, or secrets to GitHub.**
 
