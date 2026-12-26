@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyDashboard.css";
+import FacultySidebar from "../components/FacultySidebar";
 
 export default function FacultyDashboard() {
     const [data, setData] = useState(null);
@@ -120,7 +121,7 @@ export default function FacultyDashboard() {
     ];
 
     if (loading) return (
-        <main className="faculty-shell">
+        <><FacultySidebar /><main className="faculty-shell">
             <header className="faculty-topbar"><div className="faculty-brand"><span className="faculty-brand-mark">P</span><b>Placement<span>360</span></b></div></header>
             <section className="faculty-loading">
                 <div className="faculty-skeleton title-skeleton" />
@@ -129,11 +130,11 @@ export default function FacultyDashboard() {
                 <div className="faculty-skeleton loading-panel" />
                 <p>Loading your department overview…</p>
             </section>
-        </main>
+        </main></>
     );
 
     if (error && !data) return (
-        <main className="faculty-shell">
+        <><FacultySidebar /><main className="faculty-shell">
             <section className="faculty-error">
                 <div className="faculty-error-mark">!</div>
                 <p className="faculty-kicker">FACULTY PORTAL</p>
@@ -142,11 +143,11 @@ export default function FacultyDashboard() {
                 <button className="faculty-primary" onClick={() => loadDashboard()}>Try again</button>
                 <button className="faculty-secondary" onClick={logout}>Log out</button>
             </section>
-        </main>
+        </main></>
     );
 
     return (
-        <main className="faculty-shell">
+        <><FacultySidebar /><main className="faculty-shell">
             <header className="faculty-topbar">
                 <Link to="/" className="faculty-brand" aria-label="Placement 360 home">
                     <span className="faculty-brand-mark">P</span>
@@ -333,6 +334,6 @@ export default function FacultyDashboard() {
                 )}
                 <footer className="faculty-footer"><b>Placement<span>360</span> · Faculty workspace</b><span>Helping every student move closer to career readiness.</span></footer>
             </div>
-        </main>
+        </main></>
     );
 }
