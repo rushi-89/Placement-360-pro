@@ -82,11 +82,24 @@ export default function FacultyManagement() {
         setSubmitting(true);
         try {
             if (editingId) {
-                const data = await apiRequest(`/placement/faculty/${editingId}`, {
-                    method: "PATCH",
-                    body: JSON.stringify({ name: form.name, branches: form.branches })
-                });
-                setMessage(data.message || "Faculty details updated successfully.");
+                const previousFaculty = faculty;
+                const optimisticBranches = normalizeDepartmentList(form.branches);
+                setFaculty(current => current.map(person =>
+                    person._id === editingId
+                        ? { ...person, name: form.name, branches: optimisticBranches }
+                        : person
+                ));
+                setMessage("Faculty details updated. Saving…");
+                try {
+                    const data = await apiRequest(`/placement/faculty/${editingId}`, {
+                        method: "PATCH",
+                        body: JSON.stringify({ name: form.name, branches: form.branches })
+                    });
+                    setMessage(data.message || "Faculty details updated successfully.");
+                } catch (err) {
+                    setFaculty(previousFaculty);
+                    throw err;
+                }
             } else {
                 const data = await apiRequest("/placement/faculty", {
                     method: "POST",
