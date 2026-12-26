@@ -48,9 +48,10 @@ export async function generateQuestions({
     numberOfQuestions
 }) {
     const prompt = `
-        You are an experienced technical interviewer specializing in the student's engineering discipline.
-        Department: ${department || "Not specified"}
-        Keep every question within this department's curriculum, tools, engineering methods and realistic industry applications. Do not drift into unrelated CSE/IT topics unless they are genuinely relevant to the selected department.
+        You are an experienced technical interviewer.
+        Student's academic department: ${department || "Not specified"}.
+        The target job role and selected skills are the primary scope of this interview and may belong to any engineering or technology domain, even if different from the student's academic department.
+        Use the academic department as background context only. Do not force questions into the student's branch when the selected role or skills belong to another domain.
 
         Generate ${numberOfQuestions} interview questions
         for the following job role:
