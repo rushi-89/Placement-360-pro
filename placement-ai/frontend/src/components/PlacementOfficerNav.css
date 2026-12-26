@@ -1,39 +1,44 @@
-/* Shared placement officer navigation — isolated from page-level nav rules. */
-.shared-placement-nav {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    width: 100%;
-    min-height: 82px;
+/* Persistent left navigation for all placement-officer pages. */
+.shared-placement-nav.placement-officer-sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0;
+    z-index: 1200;
+    width: 252px !important;
+    height: 100vh;
+    min-height: 100vh;
     box-sizing: border-box;
-    display: grid !important;
-    grid-template-columns: minmax(220px, 1fr) auto minmax(110px, 1fr);
-    align-items: center;
-    column-gap: 28px;
-    padding: 14px clamp(22px, 5vw, 76px);
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 28px 18px 18px;
+    overflow-y: auto;
     background: #ffffff !important;
-    color: #142b3b;
-    border-bottom: 1px solid #e5edf0;
-    box-shadow: 0 3px 14px rgba(20, 48, 60, .06);
+    color: #183440;
+    border-right: 1px solid #e5edef;
+    box-shadow: 3px 0 18px rgba(20, 48, 60, .045);
 }
 
 .shared-placement-nav .placement-brand {
-    display: inline-flex !important;
+    display: flex !important;
     align-items: center;
-    justify-self: start;
+    justify-content: flex-start;
     gap: 11px;
     min-width: 0;
+    margin: 0 4px 25px;
     color: #142b3b !important;
-    white-space: nowrap;
     text-decoration: none;
+    white-space: nowrap;
     font-size: 18px;
     font-weight: 800;
 }
 
+.shared-placement-nav .placement-brand-copy { display: block; }
 .shared-placement-nav .brand-mark {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
     display: grid;
     place-items: center;
     border-radius: 12px;
@@ -41,119 +46,190 @@
     color: #087f8c;
     font-size: 21px;
 }
-
 .shared-placement-nav .brand-highlight { color: #087f8c !important; }
 .shared-placement-nav .placement-brand small {
     display: block;
-    margin-top: 3px;
+    margin-top: 4px;
     color: #83949b !important;
     font-size: 9px;
-    letter-spacing: 1.6px;
+    letter-spacing: 1.5px;
     font-weight: 700;
+}
+
+.shared-placement-nav .placement-sidebar-divider {
+    height: 1px;
+    flex: 0 0 1px;
+    margin: 0 2px 22px;
+    background: #edf1f2;
+}
+.shared-placement-nav .placement-sidebar-label {
+    margin: 0 10px 10px;
+    color: #91a1a7;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
 }
 
 .shared-placement-nav .placement-nav-links {
     display: flex !important;
-    flex-direction: row !important;
-    align-items: center;
-    justify-content: center;
-    justify-self: center;
+    flex-direction: column !important;
+    align-items: stretch;
+    justify-content: flex-start;
     gap: 5px;
-    width: auto !important;
+    width: 100% !important;
     min-width: 0;
+    margin: 0;
+    padding: 0;
     flex-wrap: nowrap !important;
-    order: initial !important;
     overflow: visible;
+    order: initial !important;
 }
 
 .shared-placement-nav .nav-link {
-    display: inline-flex !important;
+    display: flex !important;
     align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    min-height: 40px;
-    padding: 10px 13px;
-    border-radius: 9px;
-    color: #526773 !important;
+    justify-content: flex-start;
+    gap: 13px;
+    width: 100%;
+    min-height: 46px;
+    box-sizing: border-box;
+    padding: 11px 13px;
+    border-radius: 10px;
+    color: #536a73 !important;
     background: transparent;
     text-decoration: none;
     white-space: nowrap;
     font-size: 13px;
-    line-height: 1.2;
+    line-height: 1.25;
     font-weight: 650;
     transition: background-color .16s ease, color .16s ease;
 }
-
 .shared-placement-nav .nav-link:hover,
 .shared-placement-nav .nav-link.active {
     color: #087f8c !important;
     background: #eaf6f5 !important;
 }
+.shared-placement-nav .nav-link.active {
+    box-shadow: inset 3px 0 0 #15939b;
+}
+.shared-placement-nav .placement-nav-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 22px;
+    width: 22px;
+    color: #82979d;
+    font-size: 17px;
+    line-height: 1;
+}
+.shared-placement-nav .nav-link.active .placement-nav-icon,
+.shared-placement-nav .nav-link:hover .placement-nav-icon {
+    color: #087f8c;
+}
 
+.shared-placement-nav .placement-sidebar-bottom {
+    margin-top: auto;
+    padding-top: 28px;
+}
+.shared-placement-nav .placement-sidebar-bottom .placement-sidebar-divider {
+    margin-bottom: 14px;
+}
 .shared-placement-nav .logout-button {
-    display: inline-flex !important;
+    display: flex !important;
     align-items: center;
-    justify-content: center;
-    justify-self: end;
-    flex: 0 0 auto !important;
-    width: auto !important;
-    min-width: 96px;
-    min-height: 40px;
+    justify-content: flex-start;
+    gap: 13px;
+    width: 100% !important;
+    min-height: 44px;
     margin: 0 !important;
-    padding: 10px 15px;
-    border: 1px solid #d6e5e7;
-    border-radius: 9px;
-    background: #ffffff !important;
-    color: #31515b !important;
+    padding: 10px 13px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: transparent !important;
+    color: #63777e !important;
     font-size: 13px;
     font-weight: 650;
-    white-space: nowrap;
+    text-align: left;
     cursor: pointer;
 }
-
 .shared-placement-nav .logout-button:hover {
-    border-color: #a9d4d5;
-    background: #f0f8f8 !important;
+    border-color: #f2dddd;
+    background: #fff6f5 !important;
+    color: #a74646 !important;
+}
+.shared-placement-nav .logout-button:hover .placement-nav-icon { color: #a74646; }
+
+/* Reserve the sidebar width for the active page content. */
+.placement-dashboard:has(.shared-placement-nav) .dashboard-content {
+    width: calc(100% - 252px);
+    max-width: 1240px;
+    margin-left: 252px;
+    margin-right: auto;
+}
+.placement-students-page {
+    width: calc(100% - 252px);
+    margin-left: 252px;
+}
+.analytics-page {
+    width: calc(100% - 252px);
+    margin-left: 252px;
+}
+.faculty-management {
+    width: calc(100% - 252px);
+    margin-left: 252px;
+    box-sizing: border-box;
+}
+.drives-page .drives-content {
+    width: calc(100% - 252px);
+    max-width: 1240px;
+    margin-left: 252px;
+    margin-right: auto;
+    box-sizing: border-box;
 }
 
-@media (max-width: 1080px) {
-    .shared-placement-nav {
-        grid-template-columns: minmax(190px, 1fr) auto;
-        row-gap: 10px;
-        column-gap: 16px;
+/* Compact top navigation on phones, preserving all destinations. */
+@media (max-width: 760px) {
+    .shared-placement-nav.placement-officer-sidebar {
+        position: sticky !important;
+        inset: auto;
+        width: 100% !important;
+        height: auto;
+        min-height: 0;
+        padding: 12px 14px 10px;
+        border-right: 0;
+        border-bottom: 1px solid #e5edef;
+        box-shadow: 0 2px 12px rgba(20, 48, 60, .05);
+        overflow: visible;
+    }
+    .shared-placement-nav .placement-brand {
+        margin: 0 2px 10px;
+    }
+    .shared-placement-nav .placement-sidebar-divider,
+    .shared-placement-nav .placement-sidebar-label,
+    .shared-placement-nav .placement-sidebar-bottom {
+        display: none;
     }
     .shared-placement-nav .placement-nav-links {
-        grid-column: 1 / -1;
-        grid-row: 2;
-        justify-self: stretch;
-        justify-content: flex-start;
+        flex-direction: row !important;
         overflow-x: auto;
         padding: 2px 0 4px;
         scrollbar-width: thin;
     }
-    .shared-placement-nav .logout-button {
-        grid-column: 2;
-        grid-row: 1;
-    }
-}
-
-@media (max-width: 520px) {
-    .shared-placement-nav {
-        grid-template-columns: minmax(0, 1fr) auto;
-        padding: 12px 14px;
-        column-gap: 8px;
-    }
-    .shared-placement-nav .placement-brand {
-        font-size: 16px;
-    }
-    .shared-placement-nav .brand-mark {
-        flex-basis: 36px;
-        width: 36px;
-        height: 36px;
-    }
     .shared-placement-nav .nav-link {
-        min-height: 36px;
+        flex: 0 0 auto;
+        width: auto;
+        min-height: 40px;
         padding: 9px 11px;
+        gap: 7px;
         font-size: 12px;
+    }
+    .shared-placement-nav .nav-link.active { box-shadow: inset 0 -3px 0 #15939b; }
+    .placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+    .placement-students-page,
+    .analytics-page,
+    .faculty-management,
+    .drives-page .drives-content {
+        width: 100%;
+        max-width: none;
+        margin-left: 0;
     }
 }
