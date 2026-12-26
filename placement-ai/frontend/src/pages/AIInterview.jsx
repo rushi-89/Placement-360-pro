@@ -94,9 +94,6 @@ const handleStartInterview = async () => {
         <><StudentSidebar /><div className="ai-interview-page">
 
             <header className="interview-header">
-                <button onClick={() => navigate("/dashboard")}>
-                    ← Back to Dashboard
-                </button>
 
                 <h2>Placement <span>360</span></h2>
             </header>
