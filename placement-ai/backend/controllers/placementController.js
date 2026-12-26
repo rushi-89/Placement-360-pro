@@ -337,6 +337,17 @@ export const createStudent = async (req, res) => {
             });
         }
 
+        const approvedBranches = new Set([
+            "CSE", "IT", "ENTC", "Mechanical", "Electrical",
+            "Civil", "Chemical", "Instrumentation", "Textile"
+        ]);
+        if (!approvedBranches.has(branch)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please select an approved Placement 360 branch."
+            });
+        }
+
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({
                 success: false,
