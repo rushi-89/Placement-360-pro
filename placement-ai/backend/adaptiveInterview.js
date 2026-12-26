@@ -5,12 +5,14 @@ import { evaluateAnswer } from "./answerEvaluator.js";
 // Start a new interview
 export async function startInterview({
     role,
+    department,
     skills,
     difficulty = "medium",
     totalQuestions = 5
 }) {
     const result = await generateQuestions({
         role,
+        department,
         skills,
         difficulty,
         numberOfQuestions: 1
@@ -35,6 +37,8 @@ export async function submitAnswer(interview, studentAnswer) {
     const evaluation = await evaluateAnswer({
         question: currentQuestion.question,
         expectedConcepts: currentQuestion.expectedConcepts,
+        department: interview.department,
+        role: interview.role,
         studentAnswer
     });
     if (interview.history.length + 1 >= interview.totalQuestions) {
