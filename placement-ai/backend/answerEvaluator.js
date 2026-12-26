@@ -69,14 +69,21 @@ const EvaluationSchema = {
 
 export async function evaluateAnswer({
     question,
+    department,
+    role,
     expectedConcepts,
     studentAnswer
 }) {
     // Prepare the prompt
     const prompt = `
-        You are an experienced technical interviewer.
+        You are an experienced technical interviewer assessing a student in ${department || "their stated engineering department"}.
+        Target role: ${role || "Engineering candidate"}.
+        Evaluate using discipline-appropriate engineering principles, terminology, calculations and practical expectations. Do not penalize a correct branch-specific approach for differing from a software-engineering answer.
 
         Evaluate the student's answer fairly.
+
+        DEPARTMENT: ${department || "Not specified"}
+        TARGET ROLE: ${role || "Not specified"}
 
         QUESTION:
         ${question}
