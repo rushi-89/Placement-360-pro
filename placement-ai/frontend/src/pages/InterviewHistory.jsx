@@ -5,6 +5,7 @@ import { getInterviewHistory } from "../services/interviewService";
 import "./InterviewHistory.css";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/ui/EmptyState";
+import StudentSidebar from "../components/StudentSidebar";
 
 function InterviewHistory() {
     const navigate = useNavigate();
@@ -29,7 +30,7 @@ function InterviewHistory() {
     }, []);
 
     return (
-        <div className="interview-history-page">
+        <><StudentSidebar /><div className="interview-history-page">
             <header className="history-header">
                 <div>
                     <h1>Interview History</h1>
@@ -151,7 +152,7 @@ function InterviewHistory() {
                     </div>
                 </>
             )}
-        </div>
+        </div></>
     );
 }
 
