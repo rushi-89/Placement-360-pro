@@ -1609,6 +1609,10 @@ export async function getStudentPlacementDrives(req, res) {
     try {
         const student = await Student.findById(req.user.id).select("name branch graduationYear cgpa skills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
+        const academicYear = classifyStudentAcademicYear(student.graduationYear);
+        if (academicYear.status !== "current" || academicYear.yearOfStudy !== 4) {
+            return res.status(403).json({ success: false, message: "Placement drives are available only to verified final-year students." });
+        }
         const drives = await PlacementDrive.find({ status: "open", applicationDeadline: { $gte: new Date() } }).sort({ applicationDeadline: 1 }).lean();
         const applications = await PlacementApplication.find({ studentId: student._id }).select("driveId status appliedAt").lean();
         const applicationMap = new Map(applications.map(application => [String(application.driveId), application]));
@@ -1629,6 +1633,10 @@ export async function applyToPlacementDrive(req, res) {
         if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
         const student = await Student.findById(req.user.id).select("branch graduationYear cgpa skills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
+        const academicYear = classifyStudentAcademicYear(student.graduationYear);
+        if (academicYear.status !== "current" || academicYear.yearOfStudy !== 4) {
+            return res.status(403).json({ success: false, message: "Only verified final-year students can apply to placement drives." });
+        }
         const drive = await PlacementDrive.findOne({ _id: id, status: "open", applicationDeadline: { $gte: new Date() } });
         if (!drive) return res.status(400).json({ success: false, message: "This drive is closed or its application deadline has passed." });
         const eligibility = checkDriveEligibility(drive, student);
