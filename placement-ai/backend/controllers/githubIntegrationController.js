@@ -262,7 +262,10 @@ export const getGithubIntegrationStatus = async (req, res) => {
         const integration = student.githubIntegration;
         const languageTotals = {};
         for (const repository of integration.repositories || []) {
-            for (const [language, bytes] of Object.entries(repository.languages?.toObject?.() || repository.languages || {})) {
+            const languageMap = repository.languages instanceof Map
+                ? Object.fromEntries(repository.languages)
+                : repository.languages || {};
+            for (const [language, bytes] of Object.entries(languageMap)) {
                 languageTotals[language] = (languageTotals[language] || 0) + Number(bytes || 0);
             }
         }
