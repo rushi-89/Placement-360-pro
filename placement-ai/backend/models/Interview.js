@@ -14,6 +14,12 @@ const interviewSchema = new mongoose.Schema(
             required: true
         },
 
+        department: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
         skills: {
             type: [String],
             default: []
