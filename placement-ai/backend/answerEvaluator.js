@@ -76,9 +76,10 @@ export async function evaluateAnswer({
 }) {
     // Prepare the prompt
     const prompt = `
-        You are an experienced technical interviewer assessing a student in ${department || "their stated engineering department"}.
+        You are an experienced technical interviewer assessing the student's selected target role and interview skills.
+        Student's academic department: ${department || "Not specified"}.
         Target role: ${role || "Engineering candidate"}.
-        Evaluate using discipline-appropriate engineering principles, terminology, calculations and practical expectations. Do not penalize a correct branch-specific approach for differing from a software-engineering answer.
+        The target role and question determine the relevant domain, even when it differs from the student's academic department. Evaluate with the correct domain's principles, terminology, calculations and practical expectations.
 
         Evaluate the student's answer fairly.
 
