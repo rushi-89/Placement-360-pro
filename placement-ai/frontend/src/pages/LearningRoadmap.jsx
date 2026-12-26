@@ -1,13 +1,12 @@
 
 import { useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { generateRoadmap } from "../services/interviewService";
 import "./LearningRoadmap.css";
 import StudentSidebar from "../components/StudentSidebar";
 
 function LearningRoadmap() {
     const { interviewId } = useParams();
-    const navigate = useNavigate();
 
     const [durationDays, setDurationDays] = useState(7);
     const [roadmap, setRoadmap] = useState(null);
@@ -40,10 +39,6 @@ function LearningRoadmap() {
                     <h1>Personalized Learning Roadmap</h1>
                     <p>Your AI-powered plan to improve placement readiness.</p>
                 </div>
-
-                <button onClick={() => navigate("/dashboard")}>
-                    Dashboard
-                </button>
             </header>
 
             {!roadmap && (
@@ -131,13 +126,6 @@ function LearningRoadmap() {
                         <h2>Final Career Advice</h2>
                         <p>{roadmap.finalAdvice}</p>
                     </section>
-
-                    <button
-                        className="roadmap-back-button"
-                        onClick={() => navigate("/dashboard")}
-                    >
-                        Back to Dashboard
-                    </button>
                 </>
             )}
         </div></>
