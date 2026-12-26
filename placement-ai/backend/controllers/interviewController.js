@@ -7,6 +7,7 @@ import { generateLearningRoadmap } from "../learningRoadmapGenerator.js";
 
 import Student from "../models/Student.js";
 import Interview from "../models/Interview.js";
+import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
 
 
 export async function createInterview(req, res) {
@@ -38,8 +39,22 @@ const studentId = req.user.id;
             });
         }
 
+        // The student's saved branch is authoritative; never trust a client-supplied department.
+        const departmentProfile = getDepartmentInterviewProfile(student.branch);
+        if (!departmentProfile) {
+            return res.status(400).json({
+                success: false,
+                message: "Your profile branch is missing or not supported for AI interviews. Please update your branch in My Profile or contact your placement office."
+            });
+        }
+
+        const selectedSkills = Array.isArray(skills) && skills.length
+            ? skills.map(skill => String(skill).trim()).filter(Boolean).slice(0, 15)
+            : departmentProfile.skills.slice(0, 8);
+        const selectedRole = String(role || departmentProfile.roles[0]).trim();
+
         // Validate interview details
-        if (!role || !Array.isArray(skills) || skills.length === 0) {
+        if (!selectedRole || selectedSkills.length === 0) {
             return res.status(400).json({
                 success: false,
                 message: "Role and skills are required."
@@ -59,8 +74,9 @@ const studentId = req.user.id;
 
         // Start AI interview
         const interviewSession = await startInterview({
-            role,
-            skills,
+            role: selectedRole,
+            department: departmentProfile.department,
+            skills: selectedSkills,
             difficulty,
             totalQuestions
         });
@@ -68,8 +84,9 @@ const studentId = req.user.id;
         // Save interview in MongoDB
         const newInterview = await Interview.create({
             studentId,
-            role,
-            skills,
+            role: selectedRole,
+            department: departmentProfile.department,
+            skills: selectedSkills,
             currentQuestion: interviewSession.currentQuestion,
             currentDifficulty: interviewSession.currentDifficulty,
             totalQuestions,
@@ -82,7 +99,8 @@ const studentId = req.user.id;
             success: true,
             message: "Interview started successfully!",
             interviewId: newInterview._id,
-            role,
+            role: selectedRole,
+            department: departmentProfile.department,
             totalQuestions,
             question: newInterview.currentQuestion
         });
@@ -143,6 +161,7 @@ export async function submitInterviewAnswer(req, res) {
         // Reconstruct the session expected by adaptiveInterview.js
         const interviewSession = {
             role: savedInterview.role,
+            department: savedInterview.department,
             skills: savedInterview.skills,
             currentDifficulty: savedInterview.currentDifficulty,
             currentQuestion: savedInterview.currentQuestion,
@@ -418,7 +437,7 @@ export async function getInterviewHistory(req, res) {
         })
             .sort({ createdAt: -1 })
             .select(
-                "role skills averageScore completed totalQuestions history createdAt"
+                "role department skills averageScore completed totalQuestions history createdAt"
             );
 
         return res.status(200).json({
