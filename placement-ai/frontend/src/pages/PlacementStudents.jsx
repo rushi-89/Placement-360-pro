@@ -245,7 +245,7 @@ const PlacementStudents = () => {
                                     <th>Branch</th>
                                     <th>Academic Year</th>
                                     <th>Graduation Year</th>
-                                    <th>Status</th>
+                                    <th>Account activation</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
