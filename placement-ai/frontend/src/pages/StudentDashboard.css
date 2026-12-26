@@ -93,7 +93,7 @@
     margin: 0;
 }
 
-.logout-button {
+.student-layout .logout-button {
     width: 100%;
     padding: 12px;
     background: transparent;
@@ -232,7 +232,7 @@
     margin: 25px 0;
 }
 
-.stat-card,
+.student-layout .stat-card,
 .dashboard-panel,
 .quick-card {
     background: #11192c;
@@ -240,11 +240,11 @@
     border-radius: 13px;
 }
 
-.stat-card {
+.student-layout .stat-card {
     padding: 20px;
 }
 
-.stat-icon {
+.student-layout .stat-icon {
     width: 37px;
     height: 37px;
     display: grid;
@@ -254,10 +254,10 @@
     margin-bottom: 17px;
 }
 
-.purple { background: #33265c; color: #c4b5fd; }
-.blue { background: #1d3557; color: #93c5fd; }
-.green { background: #173c37; color: #6ee7b7; }
-.orange { background: #49321f; color: #fdba74; }
+.student-layout .purple { background: #33265c; color: #c4b5fd; }
+.student-layout .blue { background: #1d3557; color: #93c5fd; }
+.student-layout .green { background: #173c37; color: #6ee7b7; }
+.student-layout .orange { background: #49321f; color: #fdba74; }
 
 .stat-card p {
     color: #9ca3af;
@@ -406,7 +406,7 @@
     color: #c4b5fd;
 }
 
-.progress-track {
+.student-layout .progress-track {
     height: 7px;
     background: #29334b;
     border-radius: 10px;
