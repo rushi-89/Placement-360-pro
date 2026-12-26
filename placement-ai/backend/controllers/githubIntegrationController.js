@@ -36,8 +36,8 @@ const decryptToken = value => {
     return Buffer.concat([decipher.update(Buffer.from(encryptedHex, "hex")), decipher.final()]).toString("utf8");
 };
 
-const githubRequest = (url, token, params) => axios.get(url, {
-    headers: { ...API_HEADERS, Authorization: `Bearer ${token}` },
+const githubRequest = (url, token, params, extraHeaders = {}) => axios.get(url, {
+    headers: { ...API_HEADERS, Authorization: `Bearer ${token}`, ...extraHeaders },
     params,
     timeout: 20000
 });
@@ -83,7 +83,7 @@ const inspectRepository = async (repository, token) => {
     const [languagesResult, contentsResult, readmeResult] = await Promise.allSettled([
         githubRequest(`${base}/languages`, token),
         githubRequest(`${base}/contents`, token),
-        githubRequest(`${base}/readme`, token, { headers: { Accept: "application/vnd.github.raw+json" } })
+        githubRequest(`${base}/readme`, token, undefined, { Accept: "application/vnd.github.raw+json" })
     ]);
 
     if (languagesResult.status === "fulfilled") result.languages = languagesResult.value.data || {};
@@ -147,7 +147,7 @@ const syncRepositories = async token => {
 
 export const startGithubConnection = async (req, res) => {
     try {
-        if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_OAUTH_CALLBACK_URL || !process.env.JWT_SECRET) {
+        if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_OAUTH_CALLBACK_URL || !process.env.GITHUB_CLIENT_SECRET || !process.env.JWT_SECRET || !process.env.GITHUB_TOKEN_ENCRYPTION_KEY) {
             return res.status(503).json({ success: false, message: "GitHub OAuth is not configured on the server yet." });
         }
         const state = jwt.sign(
@@ -193,6 +193,10 @@ export const completeGithubConnection = async (req, res) => {
         }
         if (decoded.purpose !== "github-oauth" || !decoded.studentId) {
             return redirectWithStatus("error", "invalid_state");
+        }
+
+        if (!process.env.GITHUB_CLIENT_ID || !process.env.GITHUB_CLIENT_SECRET || !process.env.GITHUB_OAUTH_CALLBACK_URL) {
+            return redirectWithStatus("error", "oauth_not_configured");
         }
 
         const tokenResponse = await axios.post("https://github.com/login/oauth/access_token", {
