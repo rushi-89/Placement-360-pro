@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
 import "./StudentPlacementDrives.css";
 import { ContentSkeleton } from "../components/SkeletonLoader";
+import EmptyState from "../components/ui/EmptyState";
 
 export default function StudentPlacementDrives() {
     const navigate = useNavigate();
@@ -87,7 +88,7 @@ export default function StudentPlacementDrives() {
             </section>
             {message && <div className="student-drive-alert success">{message}</div>}
             {error && <div className="student-drive-alert error">{error}</div>}
-            {loading ? <ContentSkeleton /> : drives.length === 0 ? <div className="student-drive-empty"><div>▤</div><h2>No open placement drives right now</h2><p>New company opportunities will appear here when the placement office publishes them.</p></div> :
+            {loading ? <ContentSkeleton /> : drives.length === 0 ? <EmptyState icon="▤" title="No open placement drives right now" description="There are no active opportunities available at the moment. Check back later when the placement office publishes new drives." className="student-drive-empty" /> :
                 <section className="student-drive-grid">
                     {drives.map(drive => <article className="student-drive-card" key={drive._id}>
                         <div className="student-drive-card-head"><div className="student-company-logo">{drive.companyName?.charAt(0)?.toUpperCase() || "C"}</div><div><h2>{drive.companyName}</h2><p>{drive.jobRole}{drive.location ? ` · ${drive.location}` : ""}</p></div><span className="student-open-tag">OPEN</span></div>
