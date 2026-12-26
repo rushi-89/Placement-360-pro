@@ -87,3 +87,22 @@
 .faculty-mentor-note>small{display:block;margin-top:6px;color:#7d8da3;font-size:9px;line-height:1.5}
 .faculty-mentor-note>small b{color:#465d7b}
 @media(max-width:600px){.faculty-mentor-fields{grid-template-columns:1fr}.faculty-mentor-wide{grid-column:auto}.faculty-mentor-note-top{align-items:flex-start;flex-direction:column}}
+
+/* Department-specific current affairs preview */
+.faculty-current-affairs{padding:20px;border:1px solid #e3eaf3;border-radius:15px;background:#fff;box-shadow:0 5px 18px #1b355b08}
+.faculty-news-link{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border:1px solid #d5e5e7;border-radius:9px;color:#087f8c;background:#f7fbfb;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.faculty-news-link:hover{border-color:#9bc9cc;background:#edf8f7}
+.faculty-news-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.faculty-news-card{display:flex;flex-direction:column;min-width:0;min-height:180px;padding:15px;border:1px solid #e4ebef;border-radius:11px;background:#fbfdfd}
+.faculty-news-meta{display:flex;justify-content:space-between;gap:8px;color:#8a999f;font-size:9px}
+.faculty-news-meta span{color:#087f8c;font-weight:800}
+.faculty-news-card h3{margin:12px 0 7px;color:#263f4b;font-size:12px;line-height:1.5}
+.faculty-news-card p{margin:0 0 12px;color:#71838a;font-size:10px;line-height:1.55}
+.faculty-news-card a{margin-top:auto;color:#087f8c;font-size:10px;font-weight:800;text-decoration:none}
+.faculty-news-card a:hover{text-decoration:underline}
+.faculty-news-message{padding:16px;border:1px solid #e5ecef;border-radius:10px;background:#f9fbfc;color:#71838a;font-size:11px}
+.faculty-news-message a{margin-left:5px;color:#087f8c;font-weight:800}
+.faculty-news-skeleton{height:180px;border:1px solid #e5ecef;border-radius:11px;background:linear-gradient(100deg,#edf3f3 25%,#f8fbfb 45%,#edf3f3 65%);background-size:200% 100%;animation:faculty-news-shimmer 1.3s infinite}
+@keyframes faculty-news-shimmer{to{background-position-x:-200%}}
+@media(max-width:900px){.faculty-news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.faculty-news-card:last-child{display:none}}
+@media(max-width:600px){.faculty-current-affairs{padding:15px 12px}.faculty-section-head:has(.faculty-news-link){align-items:flex-start;flex-direction:column}.faculty-news-grid{grid-template-columns:1fr}.faculty-news-card:last-child{display:flex}}
