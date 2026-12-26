@@ -103,3 +103,34 @@
 .dashboard-error button { padding: 10px 16px; border: 0; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
 @media (max-width: 900px) { .placement-nav { padding: 15px 4%; flex-wrap: wrap; } .placement-nav-links { order: 3; width: 100%; justify-content: center; } .dashboard-hero { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 650px) { .dashboard-content { padding: 24px 15px; } .stats-container, .quick-actions, .distribution-grid { grid-template-columns: 1fr; } .dashboard-hero { padding: 25px; } .section-heading { align-items: flex-start; flex-direction: column; } .placement-footer { flex-direction: column; } .nav-link { padding: 10px; font-size: 12px; } }
+
+/* Keep the dashboard loading skeleton in the same content column as the loaded page. */
+.placement-dashboard .p360-dashboard-skeleton {
+    box-sizing: border-box;
+    width: calc(100% - var(--placement-sidebar-width, 252px)) !important;
+    max-width: none !important;
+    min-width: 0;
+    margin: 0 0 0 var(--placement-sidebar-width, 252px) !important;
+    padding: 38px var(--placement-content-gutter, clamp(24px, 3vw, 48px)) 48px !important;
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+    .placement-dashboard .p360-dashboard-skeleton {
+        padding: 30px 24px 40px !important;
+    }
+}
+
+@media (max-width: 760px) {
+    .placement-dashboard .p360-dashboard-skeleton {
+        width: 100% !important;
+        margin-left: 0 !important;
+        padding: 24px 18px 36px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .placement-dashboard .p360-dashboard-skeleton {
+        padding: 20px 14px 30px !important;
+    }
+}
+
