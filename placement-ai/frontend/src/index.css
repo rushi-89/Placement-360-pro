@@ -18,3 +18,6 @@ button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #a89eff; outline-offset: 4px; }
 ::selection { background: var(--p360-primary); color: white; }
+
+/* Shared loading placeholders */
+@import "./components/SkeletonLoader.css";
