@@ -66,7 +66,7 @@ function InterviewResults() {
             <header className="results-header">
                 <div>
                     <h1>Interview Results</h1>
-                    <p>{interview.role} Mock Interview</p>
+                    <p>{interview.department ? `${interview.department} · ` : ""}{interview.role} Mock Interview</p>
                 </div>
             </header>
 
@@ -94,6 +94,9 @@ function InterviewResults() {
             <section className="results-details">
                 <h2>Performance Review</h2>
 
+                <p>
+                    Department: <strong>{interview.department || interview.studentId?.branch || "Not recorded"}</strong>
+                </p>
                 <p>
                     Role: <strong>{interview.role}</strong>
                 </p>
