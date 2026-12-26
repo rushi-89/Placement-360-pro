@@ -283,7 +283,7 @@ export async function analyzeInterview(req, res) {
         }
 
         // Analyze interview history
-        const analysis = await analyzeSkillGaps(interview.history);
+        const analysis = await analyzeSkillGaps(interview.history, interview.department);
 
         return res.status(200).json({
             success: true,
@@ -360,11 +360,12 @@ export async function generateRoadmap(req, res) {
         }
 
         // Generate skill analysis
-        const skillAnalysis = await analyzeSkillGaps(interview.history);
+        const skillAnalysis = await analyzeSkillGaps(interview.history, interview.department);
 
         // Generate personalized roadmap
         const roadmap = await generateLearningRoadmap({
             role: interview.role,
+            department: interview.department,
             skills: interview.skills,
             skillAnalysis,
             durationDays
