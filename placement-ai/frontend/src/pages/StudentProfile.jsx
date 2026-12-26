@@ -5,6 +5,7 @@ import { updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
 import StudentSidebar from "../components/StudentSidebar";
+import GithubIntegrationCard from "../components/GithubIntegrationCard";
 import { DEPARTMENTS, normalizeDepartment, getDepartmentDisplayName } from "../constants/departments";
 
 function StudentProfile() {
@@ -312,6 +313,8 @@ function StudentProfile() {
                     </form>
                 )}
             </div>
+
+            <GithubIntegrationCard />
 
             {/* Change Password Section */}
             <div className="profile-card password-card">
