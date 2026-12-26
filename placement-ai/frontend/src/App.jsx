@@ -1,6 +1,6 @@
 import PlacementOfficerDashboard from "./pages/PlacementOfficerDashboard";
 import AIInterview from "./pages/AIInterview";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Landing from "./Landing";
 import Login from "./pages/Login";
@@ -22,7 +22,10 @@ import StudentPlacementDrives from "./pages/StudentPlacementDrives";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
 
 function App() {
+    const location = useLocation();
+
     return (
+        <div className="p360-page-transition" key={location.pathname}>
         <Routes>
             <Route path="/" element={<Landing />} />
             <Route element={<PublicRoute />}>
@@ -55,6 +58,7 @@ function App() {
                 <Route path="/student-profile" element={<StudentProfile />} />
             </Route>
         </Routes>
+        </div>
     );
 }
 export default App;
