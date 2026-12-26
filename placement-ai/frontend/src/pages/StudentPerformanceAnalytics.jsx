@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import "./StudentPerformanceAnalytics.css";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { AnalyticsSkeleton } from "../components/SkeletonLoader";
+import PlacementOfficerNav from "../components/PlacementOfficerNav";
 
 const StudentPerformanceAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -35,12 +36,12 @@ const StudentPerformanceAnalytics = () => {
         fetchAnalytics();
     }, []);
 
-    if (loading) return <AnalyticsSkeleton />;
-    if (error) return <p>{error}</p>;
+    if (loading) return <><PlacementOfficerNav /><AnalyticsSkeleton /></>;
+    if (error) return <><PlacementOfficerNav /><p>{error}</p></>;
 
     
 return (
-    <div className="analytics-page">
+    <><PlacementOfficerNav /><div className="analytics-page">
         <header className="analytics-header">
             <h1>Student Performance Analytics</h1>
             <p>Monitor interview performance, student rankings, and branch-wise results.</p>
@@ -142,7 +143,7 @@ return (
                 </table>
             </div>
         </section>
-    </div>
+    </div></>
 );
 
 };
