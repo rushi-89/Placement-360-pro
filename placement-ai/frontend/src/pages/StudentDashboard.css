@@ -757,3 +757,40 @@
     .mentor-feedback-detail { grid-template-columns: 1fr; gap: 3px; }
     .mentor-feedback-card-top { align-items: flex-start; }
 }
+
+/* Student portal light theme and fixed navigation layout */
+.student-layout{display:block;min-height:100vh;background:#f4f7f7;color:#183442}
+.student-main{margin-left:252px;padding:32px clamp(22px,3vw,46px);background:#f4f7f7}
+.student-header h2,.welcome-banner h1{color:#173442}
+.header-date,.welcome-tag{color:#087f8c}
+.student-user h4{color:#173442}.student-user p{color:#71858c}
+.welcome-banner{background:#e5f3f3;border:1px solid #d5e9e9;color:#173442}
+.welcome-banner p{color:#58727a}.welcome-tag{color:#087f8c}
+.decoration-circle{border-color:#b9dada;color:#087f8c;box-shadow:none}
+.start-interview-btn{background:#087f8c;color:#fff}
+.student-layout .stat-card,.dashboard-panel,.quick-card,.mentor-feedback-section{background:#fff;border:1px solid #e0e9ea;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.student-layout .stat-card p,.panel-heading p,.section-title p,.roadmap-task p,.quick-card p{color:#71858c}
+.student-layout .stat-card h2{color:#173442}.student-layout .stat-card>span{color:#809198}
+.student-layout .purple{background:#eee9fb;color:#7654bd}.student-layout .blue{background:#e6f0fb;color:#3975a8}.student-layout .green{background:#e4f3ec;color:#258363}.student-layout .orange{background:#fff0df;color:#b87832}
+.panel-heading h3,.section-title h3,.quick-card h4,.roadmap-task h4{color:#173442}
+.panel-badge{background:#eaf6f5;color:#087f8c}
+.score-circle{background:conic-gradient(#15939b 0% 78%,#e5eeee 78% 100%)}
+.score-circle::before{background:#fff}.score-circle span{color:#71858c}
+.performance-details div{color:#5d727a}.performance-details strong{color:#173442}
+.student-layout .progress-track{background:#e7eeee}.progress-track div{background:#15939b}
+.roadmap-task{border-color:#edf1f2}.task-pending{background:#f0ebfa;color:#7654bd}
+.completed{color:#258363}.pending{color:#7654bd}
+.quick-icon{color:#087f8c}.quick-card:hover{border-color:#a9d4d5}
+.quick-card span{color:#087f8c}.student-footer{color:#829198}
+.mentor-feedback-heading p{color:#087f8c}.mentor-feedback-heading h3{color:#173442}
+.mentor-feedback-heading span,.mentor-feedback-card-top small{color:#71858c}
+.mentor-feedback-heading>strong{background:#eaf6f5;color:#087f8c}
+.mentor-feedback-empty{border-color:#dce8e9;color:#50666e;background:#fbfdfd}
+.mentor-feedback-empty p{color:#71858c}
+.mentor-feedback-card{background:#fbfdfd;border-color:#e4ecec}
+.mentor-feedback-card-top b{color:#173442}.mentor-status{background:#f0ebfa;color:#7654bd}
+.mentor-status.in_progress{background:#e8f1fa;color:#3975a8}.mentor-status.completed{background:#e4f3ec;color:#258363}
+.mentor-feedback-message{color:#425b64}.mentor-feedback-detail{border-color:#edf1f2}
+.mentor-feedback-detail b{color:#087f8c}.mentor-feedback-detail span{color:#5d727a}
+.mentor-feedback-followup{color:#3975a8}
+@media(max-width:760px){.student-main{margin-left:0;padding:22px 16px}}
