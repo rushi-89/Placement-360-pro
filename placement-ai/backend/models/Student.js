@@ -1,5 +1,34 @@
-
 import mongoose from "mongoose";
+
+const githubRepositorySchema = new mongoose.Schema({
+    githubId: { type: Number, required: true },
+    name: { type: String, required: true },
+    fullName: { type: String, required: true },
+    description: { type: String, default: "" },
+    htmlUrl: { type: String, required: true },
+    primaryLanguage: { type: String, default: null },
+    languages: { type: Map, of: Number, default: {} },
+    topics: { type: [String], default: [] },
+    defaultBranch: { type: String, default: "main" },
+    isPrivate: { type: Boolean, default: false },
+    isFork: { type: Boolean, default: false },
+    stars: { type: Number, default: 0 },
+    updatedAt: { type: Date, default: null },
+    readmeExcerpt: { type: String, default: "" },
+    rootEntries: { type: [String], default: [] },
+    inspectedAt: { type: Date, default: null }
+}, { _id: false });
+
+const githubIntegrationSchema = new mongoose.Schema({
+    username: { type: String, default: "" },
+    profileUrl: { type: String, default: "" },
+    avatarUrl: { type: String, default: "" },
+    accessTokenEncrypted: { type: String, select: false },
+    connectedAt: { type: Date, default: null },
+    lastSyncedAt: { type: Date, default: null },
+    repositoryCount: { type: Number, default: 0 },
+    repositories: { type: [githubRepositorySchema], default: [] }
+}, { _id: false });
 
 const studentSchema = new mongoose.Schema(
     {
@@ -33,7 +62,6 @@ const studentSchema = new mongoose.Schema(
             default: false
         },
 
-        // Email account activation
         activationTokenHash: {
             type: String,
             select: false
@@ -44,7 +72,6 @@ const studentSchema = new mongoose.Schema(
             select: false
         },
 
-        // One-time password recovery token (only its hash is stored).
         passwordResetTokenHash: {
             type: String,
             select: false
@@ -55,7 +82,6 @@ const studentSchema = new mongoose.Schema(
             select: false
         },
 
-        // Student information
         skills: {
             type: [String],
             default: []
@@ -65,8 +91,6 @@ const studentSchema = new mongoose.Schema(
             type: String
         },
 
-        // Faculty can be assigned to more than one department.
-        // For students, the existing single branch field remains in use.
         branches: {
             type: [String],
             default: []
@@ -81,6 +105,12 @@ const studentSchema = new mongoose.Schema(
             min: 0,
             max: 10,
             default: null
+        },
+
+        // GitHub OAuth credentials are encrypted and never returned by API responses.
+        githubIntegration: {
+            type: githubIntegrationSchema,
+            default: undefined
         }
     },
     {
