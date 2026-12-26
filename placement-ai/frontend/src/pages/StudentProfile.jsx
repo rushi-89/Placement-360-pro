@@ -83,23 +83,35 @@ function StudentProfile() {
                     .filter(Boolean)
             };
 
-            const data = await updateStudentProfile(profileData);
+            const previousStudent = student;
+            const optimisticStudent = {
+                ...student,
+                ...profileData,
+                branch: profileData.branch,
+                skills: profileData.skills
+            };
 
-            setStudent(data.student);
-
-            localStorage.setItem(
-                "user",
-                JSON.stringify({
-                    ...student,
-                    ...data.student
-                })
-            );
-
-            setMessage("Profile updated successfully!");
+            setStudent(optimisticStudent);
+            localStorage.setItem("user", JSON.stringify(optimisticStudent));
             setIsEditing(false);
+            setMessage("Profile updated. Saving…");
+
+            try {
+                const data = await updateStudentProfile(profileData);
+                const savedStudent = { ...optimisticStudent, ...data.student };
+                setStudent(savedStudent);
+                localStorage.setItem("user", JSON.stringify(savedStudent));
+                setMessage("Profile updated successfully!");
+            } catch (err) {
+                setStudent(previousStudent);
+                localStorage.setItem("user", JSON.stringify(previousStudent));
+                setIsEditing(true);
+                throw err;
+            }
 
         } catch (err) {
-            setError(err.message || "Unable to update profile.");
+            setMessage("");
+            setError(`${err.message || "Unable to update profile."} Your previous profile was restored.`);
         } finally {
             setLoading(false);
         }
