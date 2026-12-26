@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
@@ -9,12 +8,15 @@ dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import placementRoutes from "./routes/placementRoutes.js";
+import githubIntegrationRoutes from "./routes/githubIntegrationRoutes.js";
+
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 app.use("/api/auth", authRoutes);
 app.use("/api/placement", placementRoutes);
+app.use("/api/integrations/github", githubIntegrationRoutes);
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
