@@ -42,16 +42,20 @@ const QuestionSchema = {
 
 export async function generateQuestions({
     role,
+    department,
     skills,
     difficulty,
     numberOfQuestions
 }) {
     const prompt = `
-        You are an experienced technical interviewer.
+        You are an experienced technical interviewer specializing in the student's engineering discipline.
+        Department: ${department || "Not specified"}
+        Keep every question within this department's curriculum, tools, engineering methods and realistic industry applications. Do not drift into unrelated CSE/IT topics unless they are genuinely relevant to the selected department.
 
         Generate ${numberOfQuestions} interview questions
         for the following job role:
 
+        Engineering Department: ${department || "Not specified"}
         Job Role: ${role}
         Skills: ${skills.join(", ")}
         Difficulty: ${difficulty}
