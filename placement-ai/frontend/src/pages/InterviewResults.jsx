@@ -44,10 +44,6 @@ function InterviewResults() {
             <div className="results-page">
                 <h2>Unable to load results</h2>
                 <p>{error}</p>
-
-                <button onClick={() => navigate("/dashboard")}>
-                    Back to Dashboard
-                </button>
             </div>
         );
     }
@@ -72,10 +68,6 @@ function InterviewResults() {
                     <h1>Interview Results</h1>
                     <p>{interview.role} Mock Interview</p>
                 </div>
-
-                <button onClick={() => navigate("/dashboard")}>
-                    Back to Dashboard
-                </button>
             </header>
 
             <section className="results-summary">
@@ -146,27 +138,12 @@ function InterviewResults() {
                                     item.feedback ||
                                     "No feedback available"}
                             </p>
-                            <button
-    className="analysis-button"
-    onClick={() =>
-        navigate(`/skill-gap-analysis/${interviewId}`)
-    }
->
-    Analyze My Skills
-</button>
 
                         </div>
                     ))
                 )}
 
             </section>
-
-            <button
-                className="results-dashboard-btn"
-                onClick={() => navigate("/dashboard")}
-            >
-                Return to Dashboard
-            </button>
 
         </div>
     );
