@@ -2,7 +2,7 @@ import "./PlacementOfficerDashboard.css";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
-import { getDepartmentDisplayName } from "../constants/departments";
+import { getDepartmentDisplayName } from "../constants/departments";\nimport { DashboardSkeleton } from "../components/SkeletonLoader";
 
 const PlacementOfficerDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -32,7 +32,7 @@ const PlacementOfficerDashboard = () => {
     };
 
     if (loading) {
-        return <div className="placement-dashboard loading-state"><div className="dashboard-spinner" /><h2>Preparing your dashboard...</h2></div>;
+        return <DashboardSkeleton />;
     }
 
     if (error) {
