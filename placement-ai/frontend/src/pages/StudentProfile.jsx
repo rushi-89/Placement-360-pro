@@ -6,7 +6,7 @@ import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
 import StudentSidebar from "../components/StudentSidebar";
 import GithubIntegrationCard from "../components/GithubIntegrationCard";
-import { DEPARTMENTS, normalizeDepartment, getDepartmentDisplayName } from "../constants/departments";
+import { getDepartmentDisplayName } from "../constants/departments";
 
 function StudentProfile() {
     const navigate = useNavigate();
@@ -17,7 +17,7 @@ function StudentProfile() {
 
     const [formData, setFormData] = useState({
         name: student.name || "",
-        branch: normalizeDepartment(student.branch || ""),
+        branch: student.branch || "",
         graduationYear: student.graduationYear || "",
         cgpa: student.cgpa ?? "",
         skills: student.skills?.join(", ") || ""
@@ -49,7 +49,7 @@ function StudentProfile() {
     const handleEdit = () => {
         setFormData({
             name: student.name || "",
-            branch: normalizeDepartment(student.branch || ""),
+            branch: student.branch || "",
             graduationYear: student.graduationYear || "",
             cgpa: student.cgpa ?? "",
             skills: student.skills?.join(", ") || ""
@@ -76,8 +76,6 @@ function StudentProfile() {
         try {
             const profileData = {
                 name: formData.name,
-                branch: formData.branch,
-                graduationYear: Number(formData.graduationYear),
                 cgpa: formData.cgpa === "" ? null : Number(formData.cgpa),
                 skills: formData.skills
                     .split(",")
@@ -252,31 +250,22 @@ function StudentProfile() {
 
                         <label>
                             Branch
-                            <select
-                                name="branch"
-                                value={normalizeDepartment(formData.branch)}
-                                onChange={handleChange}
-                            >
-                                <option value="">Select your department</option>
-                                {DEPARTMENTS.map(department => (
-                                    <option value={department} key={department}>
-                                        {getDepartmentDisplayName(department)}
-                                    </option>
-                                ))}
-                            </select>
+                            <input
+                                type="text"
+                                value={student.branch ? getDepartmentDisplayName(student.branch) : "Not recorded"}
+                                disabled
+                            />
+                            <small>Official branch details are maintained by the Placement Office. Contact them to request a correction.</small>
                         </label>
 
                         <label>
                             Graduation Year
                             <input
-                                type="number"
-                                name="graduationYear"
-                                value={formData.graduationYear}
-                                onChange={handleChange}
-                                min="2020"
-                                max="2100"
-                                required
+                                type="text"
+                                value={student.graduationYear || "Not recorded"}
+                                disabled
                             />
+                            <small>Graduation year determines your academic-year dashboard and can only be corrected by the Placement Office.</small>
                         </label>
 
                         <label>
