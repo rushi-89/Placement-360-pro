@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getInterviewHistory } from "../services/interviewService";
-import "./InterviewHistory.css";\nimport { ContentSkeleton } from "../components/SkeletonLoader";
+import "./InterviewHistory.css";
+import { ContentSkeleton } from "../components/SkeletonLoader";
 
 function InterviewHistory() {
     const navigate = useNavigate();
