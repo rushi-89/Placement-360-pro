@@ -36,10 +36,6 @@ function InterviewHistory() {
                     <h1>Interview History</h1>
                     <p>Track your interview practice and performance.</p>
                 </div>
-
-                <button onClick={() => navigate("/dashboard")}>
-                    Dashboard
-                </button>
             </header>
 
             {loading && (
