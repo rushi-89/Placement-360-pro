@@ -48,10 +48,15 @@ const studentId = req.user.id;
             });
         }
 
-        const selectedSkills = Array.isArray(skills) && skills.length
-            ? skills.map(skill => String(skill).trim()).filter(Boolean).slice(0, 15)
+        const requestedSkills = Array.isArray(skills)
+            ? skills.map(skill => String(skill).trim()).filter(Boolean)
+            : [];
+        const selectedSkills = requestedSkills.length
+            ? departmentProfile.skills.filter(skill => requestedSkills.some(requested => requested.toLowerCase() === skill.toLowerCase())).slice(0, 15)
             : departmentProfile.skills.slice(0, 8);
-        const selectedRole = String(role || departmentProfile.roles[0]).trim();
+        const requestedRole = String(role || "").trim();
+        const selectedRole = departmentProfile.roles.find(option => option.toLowerCase() === requestedRole.toLowerCase())
+            || departmentProfile.roles[0];
 
         // Validate interview details
         if (!selectedRole || selectedSkills.length === 0) {
