@@ -1,4 +1,4 @@
-import "./EducationOrbit.css";
+import "./education-orbit.css";
 
 const nodes = [
   { label: "Progress", icon: "↗" },
