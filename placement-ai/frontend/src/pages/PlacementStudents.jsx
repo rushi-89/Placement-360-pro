@@ -6,6 +6,7 @@ import "./PlacementStudents.css";
 import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 import { TableSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
+import EmptyState from "../components/ui/EmptyState";
 
 const PlacementStudents = () => {
     const [students, setStudents] = useState([]);
@@ -182,7 +183,12 @@ const PlacementStudents = () => {
                 </div>
 
                 {students.length === 0 ? (
-                    <p>No students found.</p>
+                    <EmptyState
+                        icon="♙"
+                        title={search || branchFilter || yearFilter || statusFilter !== "all" ? "No students match these filters" : "No students in the directory yet"}
+                        description={search || branchFilter || yearFilter || statusFilter !== "all" ? "Try changing your search or filters to find the student you need." : "Import your student list above to populate the directory with registered students."}
+                        action={search || branchFilter || yearFilter || statusFilter !== "all" ? <button type="button" className="p360-button p360-button--secondary" onClick={() => { setSearch(""); setStatusFilter("all"); setBranchFilter(""); setYearFilter(""); setPage(1); }}>Clear filters</button> : null}
+                    />
                 ) : (
                     <div className="students-table-container">
                         <table className="students-table">
