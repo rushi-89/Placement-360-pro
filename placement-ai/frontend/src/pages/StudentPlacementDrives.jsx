@@ -31,9 +31,16 @@ export default function StudentPlacementDrives() {
     useEffect(() => { loadDrives(); }, [loadDrives]);
 
     const apply = async drive => {
+        const previousDrives = drives;
         setApplying(drive._id);
         setError("");
         setMessage("");
+        setDrives(current => current.map(item =>
+            item._id === drive._id
+                ? { ...item, application: { status: "submitted", optimistic: true } }
+                : item
+        ));
+        setMessage("Application submitted. Confirming with the server…");
         try {
             const data = await apiRequest(`/placement/student/drives/${drive._id}/apply`, {
                 method: "POST",
@@ -42,7 +49,9 @@ export default function StudentPlacementDrives() {
             setMessage(data.notice ? `${data.message} ${data.notice}` : data.message);
             await loadDrives();
         } catch (err) {
-            setError(err.message || "Unable to apply.");
+            setDrives(previousDrives);
+            setMessage("");
+            setError(`${err.message || "Unable to apply."} Your application state was reverted.`);
         } finally {
             setApplying("");
         }
