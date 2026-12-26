@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import { DEPARTMENTS, normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyManagement.css";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
+import EmptyState from "../components/ui/EmptyState";
 
 const EMPTY_FORM = { name: "", email: "", branches: [] };
 
@@ -222,10 +223,12 @@ export default function FacultyManagement() {
                 </div>
 
                 {loading ? <p>Loading faculty...</p> : faculty.length === 0 ? (
-                    <div className="faculty-empty">
-                        <strong>No faculty accounts yet</strong>
-                        <p>Add the first faculty member using the form above.</p>
-                    </div>
+                    <EmptyState
+                        icon="♙"
+                        title="No faculty accounts yet"
+                        description="Faculty accounts will appear here after you create an account and send its invitation using the form above."
+                        className="faculty-empty"
+                    />
                 ) : (
                     <div className="faculty-table-wrap">
                         <table className="faculty-table">
