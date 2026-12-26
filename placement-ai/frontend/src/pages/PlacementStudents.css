@@ -173,3 +173,54 @@
         box-sizing: border-box;
     }
 }
+
+
+/* Compact action controls in the student directory table */
+.students-table td:last-child {
+    white-space: nowrap;
+}
+
+.students-table td:last-child .student-action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    height: 30px;
+    margin: 2px 6px 2px 0;
+    padding: 0 10px;
+    border: 1px solid #cbdcde;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1;
+    font-weight: 600;
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.students-table td:last-child .student-action-btn:not(.deactivate) {
+    background: #eaf5f6;
+    border-color: #cde5e7;
+    color: #086575;
+}
+
+.students-table td:last-child .student-action-btn:not(.deactivate):hover {
+    background: #dceff0;
+    border-color: #9bcbd0;
+}
+
+.students-table td:last-child .student-action-btn.deactivate {
+    background: #fff3f2;
+    border-color: #f0ceca;
+    color: #a43d3d;
+}
+
+.students-table td:last-child .student-action-btn.deactivate:hover {
+    background: #ffe8e5;
+    border-color: #e8b8b2;
+}
+
+@media (max-width: 900px) {
+    .students-table td:last-child {
+        min-width: 190px;
+    }
+}
