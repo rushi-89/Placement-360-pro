@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { DEPARTMENTS, normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyManagement.css";
+import PlacementOfficerNav from "../components/PlacementOfficerNav";
 
 const EMPTY_FORM = { name: "", email: "", branches: [] };
 
@@ -122,7 +123,7 @@ export default function FacultyManagement() {
     };
 
     return (
-        <main className="faculty-management">
+        <><PlacementOfficerNav /><main className="faculty-management">
             <header className="faculty-page-header">
                 <div>
                     <Link to="/placement-dashboard">← Officer Dashboard</Link>
@@ -250,6 +251,6 @@ export default function FacultyManagement() {
                     </div>
                 )}
             </section>
-        </main>
+        </main></>
     );
 }
