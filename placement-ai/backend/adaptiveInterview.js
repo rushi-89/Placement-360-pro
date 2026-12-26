@@ -20,6 +20,7 @@ export async function startInterview({
 
     return {
         role,
+        department,
         skills,
         currentDifficulty: difficulty,
         currentQuestion: result.questions[0],
@@ -71,6 +72,7 @@ export async function submitAnswer(interview, studentAnswer) {
     // Step 3: Generate the next question
     const result = await generateQuestions({
         role: interview.role,
+        department: interview.department,
         skills: interview.skills,
         difficulty: nextDifficulty,
         numberOfQuestions: 1
