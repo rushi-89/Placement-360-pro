@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
-import "./StudentPlacementDrives.css";\nimport { ContentSkeleton } from "../components/SkeletonLoader";
+import "./StudentPlacementDrives.css";
+import { ContentSkeleton } from "../components/SkeletonLoader";
 
 export default function StudentPlacementDrives() {
     const navigate = useNavigate();
