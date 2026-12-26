@@ -295,3 +295,20 @@
     cursor: not-allowed;
     transform: none;
 }
+
+/* Student profile light layout beside the persistent student sidebar. */
+.profile-page{box-sizing:border-box;margin-left:252px;padding:38px clamp(22px,3vw,46px);background:#f4f7f7;color:#173442}
+.profile-header h1,.profile-card h2{color:#173442}.profile-header p,.profile-card>p{color:#71858c}
+.profile-header button{background:#e7f3f3;color:#087f8c}
+.profile-card{background:#fff;border-color:#e0e9ea;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.profile-avatar{background:#dff1f1;color:#087f8c}
+.profile-details div{background:#f5f9f9;border:1px solid #e7eeee}
+.profile-details span,.profile-edit-form label{color:#607780}
+.profile-details strong{color:#173442}
+.profile-edit-btn,.profile-form-buttons button:first-child,.password-card .profile-form-buttons button{background:#087f8c;color:#fff}
+.profile-edit-form input,.profile-edit-form textarea,.profile-edit-form select,.password-card .profile-edit-form input{background:#fff;color:#173442;border-color:#d7e3e5}
+.profile-edit-form input:focus,.profile-edit-form textarea:focus,.profile-edit-form select:focus,.password-card .profile-edit-form input:focus{border-color:#15939b;box-shadow:0 0 0 2px rgba(21,147,155,.12)}
+.profile-edit-form small{color:#71858c}.profile-form-buttons button:last-child{background:#eaf0f1;color:#526a72}
+.profile-success{color:#258363}.profile-error{color:#b64d4d}
+.password-card h2{color:#173442}.password-card>p{color:#71858c}
+@media(max-width:760px){.profile-page{margin-left:0;padding:24px 18px 36px}}
