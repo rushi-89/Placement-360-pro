@@ -1,4 +1,5 @@
 import { useState } from "react";
+import EducationOrbit from "./components/EducationOrbit";
 import { useNavigate } from "react-router-dom";
 import { BrandLogo, Button } from "./components/ui";
 import {
@@ -237,7 +238,7 @@ function Landing() {
             <div className="landing-hero-assurance"><ShieldCheck size={17} /> Practical support for every step of your placement journey.</div>
           </div>
 
-          <DashboardPreview />
+          <div className="landing-orbit-overlay" aria-hidden="true"><EducationOrbit /></div>
           <div className="landing-hero-decoration landing-hero-decoration-one" />
           <div className="landing-hero-decoration landing-hero-decoration-two" />
         </section>
