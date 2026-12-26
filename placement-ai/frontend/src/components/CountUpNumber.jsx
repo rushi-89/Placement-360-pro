@@ -32,5 +32,5 @@ export default function CountUpNumber({ value = 0, decimals = 0, suffix = "", du
         return () => window.cancelAnimationFrame(frameId);
     }, [target, duration]);
 
-    return <span>{displayValue.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
+    return <span className="count-up-number" style={{ display: "inline", fontSize: "inherit", fontWeight: "inherit", color: "inherit", letterSpacing: "inherit", lineHeight: "inherit" }}>{displayValue.toLocaleString("en-IN", { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}{suffix}</span>;
 }
