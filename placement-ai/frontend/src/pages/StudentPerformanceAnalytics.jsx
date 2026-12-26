@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import "./StudentPerformanceAnalytics.css";
-import { getDepartmentDisplayName } from "../constants/departments";\nimport { AnalyticsSkeleton } from "../components/SkeletonLoader";
+import { getDepartmentDisplayName } from "../constants/departments";
+import { AnalyticsSkeleton } from "../components/SkeletonLoader";
 
 const StudentPerformanceAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
