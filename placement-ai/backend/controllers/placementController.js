@@ -155,6 +155,9 @@ const validateStudentUpload = async file => {
         if (!rawBranch || !approvedBranches.has(branch)) rowErrors.push("Branch is missing or is not an approved Placement 360 branch.");
         if (!/^\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
             rowErrors.push("Graduation year must be a four-digit year between 2000 and 2100.");
+        } else if (classifyStudentAcademicYear(graduationYear).status !== "current") {
+            const academicYear = getCurrentAcademicYear();
+            rowErrors.push(`Graduation year must place the student in one of the four active cohorts for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`);
         }
         if (duplicateEmail) rowErrors.push("Duplicate email address in this file.");
 
@@ -359,6 +362,14 @@ export const createStudent = async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "Graduation year must be between 2000 and 2100."
+            });
+        }
+
+        if (classifyStudentAcademicYear(graduationYear).status !== "current") {
+            const academicYear = getCurrentAcademicYear();
+            return res.status(400).json({
+                success: false,
+                message: `Graduation year must map to a current student cohort for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`
             });
         }
 
@@ -678,6 +689,14 @@ export const updateStudentAcademicInfo = async (req, res) => {
         }
         if (!Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
             return res.status(400).json({ success: false, message: "Graduation year must be between 2000 and 2100." });
+        }
+
+        if (classifyStudentAcademicYear(graduationYear).status !== "current") {
+            const academicYear = getCurrentAcademicYear();
+            return res.status(400).json({
+                success: false,
+                message: `Graduation year must map to a current student cohort for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`
+            });
         }
 
         student.name = name;
