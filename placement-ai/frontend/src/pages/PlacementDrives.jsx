@@ -70,6 +70,11 @@ export default function PlacementDrives() {
     const changeStatus = async (drive, status) => {
         setError("");
         setMessage("");
+        const previousDrives = drives;
+        setDrives(current => current.map(item =>
+            item._id === drive._id ? { ...item, status } : item
+        ));
+        setMessage(`${drive.companyName} status updated. Saving…`);
         try {
             await apiRequest(`/placement/drives/${drive._id}`, {
                 method: "PATCH",
@@ -78,7 +83,9 @@ export default function PlacementDrives() {
             setMessage(`${drive.companyName} drive updated to ${status}.`);
             await loadDrives();
         } catch (err) {
-            setError(err.message || "Unable to update drive.");
+            setDrives(previousDrives);
+            setMessage("");
+            setError(`${err.message || "Unable to update drive."} Your change was reverted.`);
         }
     };
 
