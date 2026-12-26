@@ -76,10 +76,16 @@
   isolation: isolate;
 }
 .landing-hero-copy { position: relative; z-index: 2; max-width: 690px; }
-.landing-orbit-overlay { position: absolute; z-index: 0; inset: -4% -8%; display: grid; place-items: center; overflow: hidden; pointer-events: none; opacity: .52; }
-.landing-orbit-overlay .eo { width: 100%; height: 100%; min-height: 0; background: transparent; }
-.landing-orbit-overlay .eo-stage { width: min(78vw, 820px); height: auto; }
-.landing-orbit-overlay .eo-glow { opacity: .42; }
+.landing-orbit-overlay { position: absolute; z-index: 0; inset: 0; display: grid; place-items: center end; overflow: hidden; pointer-events: none; opacity: 1; }
+.landing-orbit-overlay .eo { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; background: transparent; }
+.landing-orbit-overlay .eo-stage { width: min(52vw, 620px); height: auto; transform: translateX(50%); opacity: 1; }
+.landing-orbit-overlay .eo-rings > span { border-color: rgba(8,127,140,.34); }
+.landing-orbit-overlay .eo-rings > span:nth-child(2) { border-color: rgba(8,127,140,.28); }
+.landing-orbit-overlay .eo-rings > span:nth-child(3) { border-color: rgba(8,127,140,.25); }
+.landing-orbit-overlay .eo-rings > span:nth-child(4) { border-color: rgba(8,127,140,.28); }
+.landing-orbit-overlay .eo-core { border-color: rgba(8,127,140,.38); box-shadow: 0 14px 40px rgba(15,91,101,.16), inset 0 0 25px #fff; }
+.landing-orbit-overlay .eo-node { border-color: rgba(8,127,140,.28); box-shadow: 0 8px 22px rgba(21,77,86,.16); }
+.landing-orbit-overlay .eo-glow { opacity: .55; }
 .landing-orbit-overlay .eo-label { display: none; }
 .landing-hero-badge { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px 8px 8px; border: 1px solid #e5e1ff; border-radius: 999px; color: #6153c9; background: #f6f4ff; font-size: 10px; font-weight: 750; letter-spacing: 1.05px; }
 .landing-hero-badge > span { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: var(--lp-primary); }
