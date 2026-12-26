@@ -1,6 +1,7 @@
 import express from "express";
 import {
     importStudents,
+    previewStudents,
     createStudent,
     getPlacementDashboardStats,
     getPlacementStudents,
@@ -32,6 +33,7 @@ router.get("/students", protect, authorize("placementOfficer", "admin"), getPlac
 router.post("/students", protect, authorize("placementOfficer", "admin"), createStudent);
 router.patch("/students/:id/status", protect, authorize("placementOfficer", "admin"), updateStudentStatus);
 router.post("/students/:id/resend-invitation", protect, authorize("placementOfficer", "admin"), resendStudentInvitation);
+router.post("/preview-students", protect, authorize("placementOfficer", "admin"), upload.single("file"), previewStudents);
 router.post("/import-students", protect, authorize("placementOfficer", "admin"), upload.single("file"), importStudents);
 router.get("/performance-analytics", protect, authorize("placementOfficer", "admin"), getStudentPerformanceAnalytics);
 router.get("/top-performing-students", protect, authorize("placementOfficer", "admin"), getTopPerformingStudents);
