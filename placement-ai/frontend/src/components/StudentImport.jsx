@@ -118,8 +118,15 @@ const StudentImport = ({ onImportSuccess }) => {
         }
     };
 
-    const currentYear = new Date().getFullYear();
-    const graduationYears = Array.from({ length: 8 }, (_, index) => currentYear + index);
+    const academicDateParts = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "numeric"
+    }).formatToParts(new Date());
+    const academicCalendarYear = Number(academicDateParts.find(part => part.type === "year")?.value);
+    const academicCalendarMonth = Number(academicDateParts.find(part => part.type === "month")?.value);
+    const academicYearEnd = academicCalendarYear + (academicCalendarMonth >= 7 ? 1 : 0);
+    const graduationYears = Array.from({ length: 4 }, (_, index) => academicYearEnd + index);
 
     return (
         <div className="student-add-panel">
