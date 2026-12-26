@@ -16,6 +16,7 @@ const StudentImport = ({ onImportSuccess }) => {
     const [fileInputKey, setFileInputKey] = useState(0);
     const [importLoading, setImportLoading] = useState(false);
     const [importResult, setImportResult] = useState(null);
+    const [importPreview, setImportPreview] = useState(null);
     const [importError, setImportError] = useState("");
 
     const [showManualForm, setShowManualForm] = useState(false);
@@ -28,7 +29,7 @@ const StudentImport = ({ onImportSuccess }) => {
         event.preventDefault();
 
         if (!file) {
-            setImportError("Please choose an Excel file before uploading.");
+            setImportError("Please choose a CSV or XLSX file before validating.");
             return;
         }
 
@@ -40,20 +41,53 @@ const StudentImport = ({ onImportSuccess }) => {
             const formData = new FormData();
             formData.append("file", file);
 
+            const data = await apiRequest("/placement/preview-students", {
+                method: "POST",
+                body: formData
+            });
+
+            setImportPreview(data);
+            setImportResult(null);
+        } catch (error) {
+            setImportError(error.message || "Unable to import students.");
+        } finally {
+            setImportLoading(false);
+        }
+    };
+
+    const handleConfirmImport = async () => {
+        if (!file || !importPreview?.summary?.validRecords) return;
+
+        try {
+            setImportLoading(true);
+            setImportError("");
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("confirmImport", "true");
+
             const data = await apiRequest("/placement/import-students", {
                 method: "POST",
                 body: formData
             });
 
             setImportResult(data);
+            setImportPreview(null);
             setFile(null);
             setFileInputKey(value => value + 1);
             onImportSuccess?.();
         } catch (error) {
-            setImportError(error.message || "Unable to import students.");
+            setImportError(error.message || "Unable to import the validated student records.");
         } finally {
             setImportLoading(false);
         }
+    };
+
+    const handleCancelPreview = () => {
+        setImportPreview(null);
+        setImportResult(null);
+        setImportError("");
+        setFile(null);
+        setFileInputKey(value => value + 1);
     };
 
     const handleManualChange = (event) => {
@@ -104,29 +138,81 @@ const StudentImport = ({ onImportSuccess }) => {
                         <span className="student-option-icon" aria-hidden="true">⇧</span>
                         <span className="student-option-tag">BULK ADD</span>
                     </div>
-                    <h3>Import from Excel</h3>
-                    <p>Upload a spreadsheet to add multiple student records at once.</p>
+                    <h3>Import from CSV or Excel</h3>
+                    <p>Upload a CSV or Excel file. Review branch, graduation year and student details before importing.</p>
                     <form className="student-upload-form" onSubmit={handleUpload}>
                         <label className="student-file-picker">
                             <input
                                 key={fileInputKey}
                                 type="file"
-                                accept=".xlsx,.xls"
+                                accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                                 onChange={(event) => {
                                     setFile(event.target.files?.[0] || null);
                                     setImportError("");
                                     setImportResult(null);
                                 }}
                             />
-                            <span className="student-file-picker-button">Choose Excel file</span>
+                            <span className="student-file-picker-button">Choose CSV / Excel file</span>
                             <span className="student-file-name">{file ? file.name : "No file selected"}</span>
                         </label>
                         <button type="submit" className="student-primary-button" disabled={importLoading || !file}>
-                            {importLoading ? "Uploading..." : "Upload spreadsheet"}
+                            {importLoading ? "Validating..." : "Validate file"}
                         </button>
                     </form>
-                    <span className="student-option-footnote">Supported formats: .xlsx and .xls</span>
+                    <span className="student-option-footnote">Supported formats: .csv and .xlsx · Maximum size: 5 MB</span>
                     {importError && <p className="student-form-error" role="alert">{importError}</p>}
+                    {importPreview && (
+                        <div className="student-import-preview" aria-live="polite">
+                            <div className="student-import-preview-heading">
+                                <div>
+                                    <h4>Validation preview</h4>
+                                    <p>No records have been imported yet. Review the results before confirming.</p>
+                                </div>
+                                <span className="student-import-preview-state">READY TO REVIEW</span>
+                            </div>
+                            <div className="student-import-summary">
+                                <div><small>Total rows</small><strong>{importPreview.summary?.totalRows ?? 0}</strong></div>
+                                <div><small>Valid new records</small><strong>{importPreview.summary?.validRecords ?? 0}</strong></div>
+                                <div><small>Invalid / duplicate</small><strong>{importPreview.summary?.invalidRecords ?? 0}</strong></div>
+                            </div>
+                            {importPreview.records?.length > 0 ? (
+                                <div className="student-import-preview-table-wrap">
+                                    <table className="student-import-preview-table">
+                                        <thead><tr><th>Row</th><th>Student</th><th>Email</th><th>Branch</th><th>Graduation year</th></tr></thead>
+                                        <tbody>
+                                            {importPreview.records.map((student) => (
+                                                <tr key={student.row}>
+                                                    <td>{student.row}</td>
+                                                    <td>{student.name}</td>
+                                                    <td>{student.email}</td>
+                                                    <td>{getDepartmentDisplayName(student.branch)}</td>
+                                                    <td>{student.graduationYear}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                    {importPreview.recordsPreviewLimited && <p className="student-import-preview-note">Showing the first 100 valid records. All valid records will be included when you confirm.</p>}
+                                </div>
+                            ) : <p className="student-import-preview-note">There are no valid new student records in this file.</p>}
+                            {importPreview.errors?.length > 0 && (
+                                <details className="student-import-issues">
+                                    <summary>Review {importPreview.errors.length} row issue(s)</summary>
+                                    <ul>
+                                        {importPreview.errors.map((item, index) => (
+                                            <li key={index}>Row {item.row || "—"}{item.email ? " · " + item.email : ""}: {item.message}</li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            )}
+                            <div className="student-import-confirm-actions">
+                                <button type="button" className="student-cancel-button" onClick={handleCancelPreview} disabled={importLoading}>Cancel</button>
+                                <button type="button" className="student-primary-button" onClick={handleConfirmImport} disabled={importLoading || !importPreview.summary?.validRecords}>
+                                    {importLoading ? "Importing..." : "Confirm & import " + importPreview.summary?.validRecords + " records"}
+                                </button>
+                            </div>
+                        </div>
+                    )}
+
                     {importResult && (
                         <div className="student-import-result" role="status">
                             <strong>{importResult.message}</strong>
