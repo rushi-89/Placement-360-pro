@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
@@ -19,6 +19,11 @@ const PlacementStudents = () => {
     const [branchFilter, setBranchFilter] = useState("");
     const [yearFilter, setYearFilter] = useState("");
     const [refreshKey, setRefreshKey] = useState(0);
+    const [editingAcademicStudent, setEditingAcademicStudent] = useState(null);
+    const [academicForm, setAcademicForm] = useState({ name: "", branch: "", graduationYear: "" });
+    const [academicSaving, setAcademicSaving] = useState(false);
+    const [academicError, setAcademicError] = useState("");
+    const [academicSuccess, setAcademicSuccess] = useState("");
 
     const fetchStudents = async () => {
         try {
@@ -69,6 +74,45 @@ const PlacementStudents = () => {
             fetchStudents();
         } catch (err) {
             alert(err.message);
+        }
+    };
+
+    const openAcademicEditor = (student) => {
+        setEditingAcademicStudent(student._id);
+        setAcademicForm({
+            name: student.name || "",
+            branch: student.branch || "",
+            graduationYear: student.graduationYear ? String(student.graduationYear) : ""
+        });
+        setAcademicError("");
+        setAcademicSuccess("");
+    };
+
+    const handleAcademicFormChange = (event) => {
+        const { name, value } = event.target;
+        setAcademicForm(current => ({ ...current, [name]: value }));
+    };
+
+    const handleAcademicSave = async (event, studentId) => {
+        event.preventDefault();
+        try {
+            setAcademicSaving(true);
+            setAcademicError("");
+            const data = await apiRequest(`/placement/students/${studentId}/academic-info`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    name: academicForm.name,
+                    branch: academicForm.branch,
+                    graduationYear: Number(academicForm.graduationYear)
+                })
+            });
+            setAcademicSuccess(data.message || "Academic information updated.");
+            setEditingAcademicStudent(null);
+            await fetchStudents();
+        } catch (err) {
+            setAcademicError(err.message || "Unable to correct the academic information.");
+        } finally {
+            setAcademicSaving(false);
         }
     };
 
@@ -128,6 +172,7 @@ const PlacementStudents = () => {
             <section className="students-section">
 
                 <h2>Student Directory</h2>
+                {academicSuccess && <p className="student-form-success" role="status">{academicSuccess}</p>}
 
                 <div className="students-filter-bar">
 
@@ -207,56 +252,62 @@ const PlacementStudents = () => {
 
                             <tbody>
                                 {students.map((student) => (
-                                    <tr key={student._id}>
-                                        <td>{student.name}</td>
-                                        <td>{student.email}</td>
-                                        <td>{student.branch ? getDepartmentDisplayName(student.branch) : "N/A"}</td>
-                                        <td>{student.academicYearInfo?.yearLabel || "Needs review"}</td>
-                                        <td>{student.graduationYear || "N/A"}</td>
-
-                                        <td>
-                                            <span
-                                                className={`student-status ${
-                                                    student.isActive
-                                                        ? "active"
-                                                        : "inactive"
-                                                }`}
-                                            >
-                                                {student.isActive
-                                                    ? "Active"
-                                                    : "Inactive"}
-                                            </span>
-                                        </td>
-
-                                        <td>
-                                            <button
-                                                className={`student-action-btn ${
-                                                    student.isActive
-                                                        ? "deactivate"
-                                                        : ""
-                                                }`}
-                                                onClick={() =>
-                                                    handleStatusChange(
-                                                        student._id,
-                                                        student.isActive
-                                                    )
-                                                }
-                                            >
-                                                {student.isActive
-                                                    ? "Deactivate"
-                                                    : "Activate"}
-                                            </button>
-                                            {student.hasPassword === false ? (
+                                    <Fragment key={student._id}>
+                                        <tr>
+                                            <td>{student.name}</td>
+                                            <td>{student.email}</td>
+                                            <td>{student.branch ? getDepartmentDisplayName(student.branch) : "N/A"}</td>
+                                            <td>{student.academicYearInfo?.yearLabel || "Needs review"}</td>
+                                            <td>{student.graduationYear || "N/A"}</td>
+                                            <td>
+                                                <span className={`student-status ${student.isActive ? "active" : "inactive"}`}>
+                                                    {student.isActive ? "Active" : "Inactive"}
+                                                </span>
+                                            </td>
+                                            <td className="student-row-actions">
                                                 <button
                                                     className="student-action-btn"
-                                                    onClick={() => handleResendSetupEmail(student._id)}
-                                                    title="Send a new password-setup email to a student who has not created a password"
+                                                    type="button"
+                                                    onClick={() => openAcademicEditor(student)}
                                                 >
-                                                    Resend Setup Email
+                                                    Correct info
                                                 </button>
-                                            ) : null}
-                                        </td>
-                                    </tr>
+                                                <button
+                                                    className={`student-action-btn ${student.isActive ? "deactivate" : ""}`}
+                                                    type="button"
+                                                    onClick={() => handleStatusChange(student._id, student.isActive)}
+                                                >
+                                                    {student.isActive ? "Deactivate" : "Activate"}
+                                                </button>
+                                                {student.hasPassword === false ? (
+                                                    <button className="student-action-btn" type="button" onClick={() => handleResendSetupEmail(student._id)}>
+                                                        Resend Setup Email
+                                                    </button>
+                                                ) : null}
+                                            </td>
+                                        </tr>
+                                        {editingAcademicStudent === student._id ? (
+                                            <tr className="academic-correction-row">
+                                                <td colSpan="7">
+                                                    <form onSubmit={(event) => handleAcademicSave(event, student._id)}>
+                                                        <div className="academic-correction-heading">
+                                                            <div><strong>Correct student information</strong><span>Changes to graduation year also update this student's dashboard classification.</span></div>
+                                                            <button type="button" className="student-action-btn" onClick={() => { setEditingAcademicStudent(null); setAcademicError(""); }}>Close</button>
+                                                        </div>
+                                                        <div className="academic-correction-fields">
+                                                            <label>Student name<input name="name" value={academicForm.name} onChange={handleAcademicFormChange} maxLength="100" required /></label>
+                                                            <label>Branch<select name="branch" value={academicForm.branch} onChange={handleAcademicFormChange} required><option value="">Select branch</option>{DEPARTMENTS.map(department => <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>)}</select></label>
+                                                            <label>Graduation year<input name="graduationYear" type="number" min="2000" max="2100" step="1" value={academicForm.graduationYear} onChange={handleAcademicFormChange} required /></label>
+                                                        </div>
+                                                        {academicError && <p className="student-form-error" role="alert">{academicError}</p>}
+                                                        <div className="academic-correction-actions">
+                                                            <button type="submit" className="student-primary-button" disabled={academicSaving}>{academicSaving ? "Saving..." : "Save academic details"}</button>
+                                                        </div>
+                                                    </form>
+                                                </td>
+                                            </tr>
+                                        ) : null}
+                                    </Fragment>
                                 ))}
                             </tbody>
 
