@@ -37,3 +37,111 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #a89eff; outline-offset: 4px; }
 ::selection { background: var(--p360-primary); color: white; }
 
+/* App-wide responsive safeguards */
+#root, main, section, article, aside { min-width: 0; }
+svg, canvas { max-width: 100%; }
+input, select, textarea { max-width: 100%; min-width: 0; }
+button, a { touch-action: manipulation; }
+pre, code { overflow-wrap: anywhere; }
+table { max-width: 100%; }
+
+/* Tablet: let content use the available width and avoid squeezed columns. */
+@media (max-width: 1024px) {
+  .p360-page, .p360-layout, .p360-layout--wide, .p360-layout--narrow {
+    width: calc(100% - 40px);
+  }
+  .p360-grid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-hero { gap: 28px; }
+}
+
+/* Mobile and small tablets: stack page controls and content grids. */
+@media (max-width: 768px) {
+  .p360-page, .p360-layout, .p360-layout--wide, .p360-layout--narrow {
+    width: calc(100% - 32px);
+    padding-top: 22px;
+    padding-bottom: 32px;
+  }
+  .p360-page-header,
+  .p360-section__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .p360-page-header__actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .p360-grid--3, .p360-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .p360-auth-layout { padding: 20px 14px; }
+  .p360-auth-layout__panel { width: min(100%, 480px); }
+  .dashboard-header, .student-header, .faculty-header,
+  .students-header, .analytics-header, .drives-hero {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .dashboard-content, .student-main, .faculty-content,
+  .students-content, .analytics-content, .drives-content {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .table-container, .table-wrapper, .analytics-table-container,
+  .students-table-container, .drives-table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { min-width: 620px; }
+  .modal, .dialog, [role="dialog"] {
+    max-width: calc(100vw - 28px);
+    max-height: calc(100dvh - 28px);
+    overflow: auto;
+  }
+}
+
+/* Narrow phones: single-column cards and comfortable touch targets. */
+@media (max-width: 520px) {
+  .p360-page, .p360-layout, .p360-layout--wide, .p360-layout--narrow {
+    width: calc(100% - 24px);
+  }
+  .p360-grid--2, .p360-grid--3, .p360-grid--4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .p360-card, .p360-stat-card { padding: 16px; }
+  .p360-page-header__actions > *,
+  .p360-page-header__actions button,
+  .p360-page-header__actions a {
+    flex: 1 1 auto;
+  }
+  .p360-button, button { min-height: 40px; }
+  .form-row, .drive-form, .drive-cards, .quick-actions,
+  .distribution-grid, .stats-container, .stats-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .form-row { flex-direction: column; }
+  .drive-form-actions { flex-wrap: wrap; }
+  .drive-form-actions > button { flex: 1 1 140px; }
+  .drive-card-actions { align-items: stretch; flex-direction: column; }
+  .drive-card-actions label { max-width: none; width: 100%; }
+  .drive-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mentor-feedback-heading, .mentor-feedback-card-top {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .placement-footer, .drives-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* Respect reduced-motion preferences while keeping responsive transitions usable. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
