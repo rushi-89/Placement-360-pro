@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { generateRoadmap } from "../services/interviewService";
 import "./LearningRoadmap.css";
+import StudentSidebar from "../components/StudentSidebar";
 
 function LearningRoadmap() {
     const { interviewId } = useParams();
@@ -33,7 +34,7 @@ function LearningRoadmap() {
     };
 
     return (
-        <div className="roadmap-page">
+        <><StudentSidebar /><div className="roadmap-page">
             <header className="roadmap-header">
                 <div>
                     <h1>Personalized Learning Roadmap</h1>
@@ -139,7 +140,7 @@ function LearningRoadmap() {
                     </button>
                 </>
             )}
-        </div>
+        </div></>
     );
 }
 
