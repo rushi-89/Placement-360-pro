@@ -6,6 +6,7 @@ import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail } from "../config/emailService.js";
 import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
+import { getCurrentAcademicYear, classifyStudentAcademicYear } from "../utils/academicYear.js";
 
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
     normalizeDepartmentList(Array.isArray(branches) ? branches : [fallbackBranch]);
@@ -470,7 +471,7 @@ export const getPlacementDashboardStats = async (req, res) => {
             .map(([department, count]) => ({ _id: department, count }))
             .sort((a, b) => b.count - a.count);
 
-        const graduationYearStats = await Student.aggregate([
+        const graduationYearGroups = await Student.aggregate([
             {
                 $match: {
                     role: "student"
@@ -486,6 +487,23 @@ export const getPlacementDashboardStats = async (req, res) => {
                 $sort: { _id: 1 }
             }
         ]);
+
+        const graduationYearStats = graduationYearGroups.map(group => {
+            const academic = classifyStudentAcademicYear(group._id);
+            const labelByYear = {
+                1: "First year",
+                2: "Second year",
+                3: "Third year",
+                4: "Final year"
+            };
+            return {
+                ...group,
+                yearOfStudy: academic.yearOfStudy,
+                yearLabel: labelByYear[academic.yearOfStudy] || "Needs review",
+                academicYear: academic.academicYear.label,
+                status: academic.status
+            };
+        });
 
         res.status(200).json({
             success: true,
@@ -515,6 +533,7 @@ export const getPlacementStudents = async (req, res) => {
             search,
             branch,
             graduationYear,
+            studyYear,
             isActive
         } = req.query;
 
@@ -541,8 +560,15 @@ export const getPlacementStudents = async (req, res) => {
             filter.branch = { $in: getDepartmentMatchValues(branch) };
         }
 
-        // Filter by graduation year
-        if (graduationYear) {
+        // Filter by graduation year or calculated year of study.
+        if (studyYear) {
+            const selectedYear = Number(studyYear);
+            if (![1, 2, 3, 4].includes(selectedYear)) {
+                return res.status(400).json({ success: false, message: "Study year must be between 1 and 4." });
+            }
+            const academicYear = getCurrentAcademicYear();
+            filter.graduationYear = academicYear.endYear + (4 - selectedYear);
+        } else if (graduationYear) {
             filter.graduationYear = Number(graduationYear);
         }
 
@@ -562,11 +588,24 @@ export const getPlacementStudents = async (req, res) => {
             .limit(limit);
 
         // Expose only whether a password exists; never return the password hash.
+        const yearLabels = {
+            1: "First year",
+            2: "Second year",
+            3: "Third year",
+            4: "Final year"
+        };
         const safeStudents = students.map(student => {
             const { password, ...studentData } = student.toObject();
+            const academic = classifyStudentAcademicYear(student.graduationYear);
             return {
                 ...studentData,
-                hasPassword: Boolean(password)
+                hasPassword: Boolean(password),
+                academicYearInfo: {
+                    status: academic.status,
+                    yearOfStudy: academic.yearOfStudy,
+                    yearLabel: yearLabels[academic.yearOfStudy] || "Needs review",
+                    academicYear: academic.academicYear.label
+                }
             };
         });
 
