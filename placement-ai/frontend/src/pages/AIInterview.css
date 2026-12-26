@@ -221,3 +221,9 @@
 .ai-interview-page .interview-info{background:#f2f7f7;color:#526a72}
 .ai-interview-page .start-interview-main{background:#087f8c;color:#fff}
 @media(max-width:760px){.ai-interview-page{margin-left:0}}
+
+.department-interview-banner{display:flex;flex-direction:column;gap:7px;padding:17px 19px;margin:0 0 26px;border:1px solid #cfe4e4;border-radius:12px;background:#f0f8f7}
+.department-interview-banner span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#087f8c}
+.department-interview-banner strong{font-size:19px;color:#173f49}
+.department-interview-banner p{margin:0;color:#657c83;font-size:12px;line-height:1.55}
+.ai-interview-page .start-interview-main:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
