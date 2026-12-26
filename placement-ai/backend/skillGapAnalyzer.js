@@ -106,7 +106,7 @@ function buildFallbackSkillAnalysis(history) {
     };
 }
 
-export async function analyzeSkillGaps(history) {
+export async function analyzeSkillGaps(history, department = "") {
     if (!Array.isArray(history) || history.length === 0) {
         throw new Error("Interview history is empty");
     }
@@ -126,8 +126,10 @@ export async function analyzeSkillGaps(history) {
     });
 
     const prompt = `
-        You are an experienced technical skill assessment expert.
+        You are an experienced technical skill assessment expert for the ${department || "student"} engineering department. Keep recommendations relevant to this discipline; do not default to software development topics for non-computing branches.
         Analyze the student's complete interview performance.
+
+        ENGINEERING DEPARTMENT: ${department || "Not specified"}
 
         INTERVIEW DATA:
         ${JSON.stringify(interviewData)}
