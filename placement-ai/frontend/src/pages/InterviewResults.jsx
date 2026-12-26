@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { getInterviewResult } from "../services/interviewService";
 
 import "./InterviewResults.css";
+import StudentSidebar from "../components/StudentSidebar";
 
 function InterviewResults() {
     const { interviewId } = useParams();
@@ -32,9 +33,9 @@ function InterviewResults() {
 
     if (loading) {
         return (
-            <div className="results-page">
+            <><StudentSidebar /><div className="results-page">
                 <h2>Loading Interview Results...</h2>
-            </div>
+            </div></>
         );
     }
 
