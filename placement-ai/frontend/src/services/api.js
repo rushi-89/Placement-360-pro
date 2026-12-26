@@ -1,4 +1,6 @@
-const BASE_URL = (import.meta.env.VITE_API_URL || "https://placement-360-pro.onrender.com/api").replace(/\/+$/, "");
+const configuredApiUrl = import.meta.env.VITE_API_URL || "https://placement-360-pro.onrender.com";
+const normalizedApiUrl = configuredApiUrl.replace(/\\/+$/, "").replace(/\\/api$/i, "");
+const BASE_URL = `${normalizedApiUrl}/api`;
 
 export const apiRequest = async (endpoint, options = {}) => {
     const token = localStorage.getItem("token");
@@ -14,7 +16,19 @@ export const apiRequest = async (endpoint, options = {}) => {
         }
     });
 
-    const data = await response.json();
+    const contentType = response.headers.get("content-type") || "";
+    let data;
+
+    if (contentType.includes("application/json")) {
+        data = await response.json();
+    } else {
+        const responseText = await response.text();
+        data = {
+            message: responseText.trim().startsWith("<")
+                ? `The API returned a non-JSON response (HTTP ${response.status}). Check the backend route and deployment.`
+                : responseText || `Request failed with HTTP ${response.status}.`
+        };
+    }
 
     // A 401 from login means invalid credentials, not an expired session.
     // Only clear a saved session when a protected API request rejects its token.
