@@ -1,4 +1,3 @@
-import axios from "axios";
 import jwt from "jsonwebtoken";
 import {
     createCipheriv,
@@ -36,11 +35,26 @@ const decryptToken = value => {
     return Buffer.concat([decipher.update(Buffer.from(encryptedHex, "hex")), decipher.final()]).toString("utf8");
 };
 
-const githubRequest = (url, token, params, extraHeaders = {}) => axios.get(url, {
-    headers: { ...API_HEADERS, Authorization: `Bearer ${token}`, ...extraHeaders },
-    params,
-    timeout: 20000
-});
+const githubRequest = async (url, token, params, extraHeaders = {}) => {
+    const target = new URL(url);
+    if (params) {
+        for (const [key, value] of Object.entries(params)) {
+            if (value !== undefined && value !== null) target.searchParams.set(key, String(value));
+        }
+    }
+    const response = await fetch(target, {
+        headers: { ...API_HEADERS, Authorization: `Bearer ${token}`, ...extraHeaders },
+        signal: AbortSignal.timeout(20000)
+    });
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json") ? await response.json() : await response.text();
+    if (!response.ok) {
+        const error = new Error(data?.message || `GitHub API request failed with HTTP ${response.status}.`);
+        error.response = { status: response.status, data };
+        throw error;
+    }
+    return { data, headers: response.headers, status: response.status };
+};
 
 const fetchAllRepositories = async token => {
     const repositories = [];
@@ -199,14 +213,19 @@ export const completeGithubConnection = async (req, res) => {
             return redirectWithStatus("error", "oauth_not_configured");
         }
 
-        const tokenResponse = await axios.post("https://github.com/login/oauth/access_token", {
-            client_id: process.env.GITHUB_CLIENT_ID,
-            client_secret: process.env.GITHUB_CLIENT_SECRET,
-            code,
-            redirect_uri: process.env.GITHUB_OAUTH_CALLBACK_URL
-        }, { headers: { Accept: "application/json" }, timeout: 20000 });
-
-        const accessToken = tokenResponse.data?.access_token;
+        const tokenResponse = await fetch("https://github.com/login/oauth/access_token", {
+            method: "POST",
+            headers: { Accept: "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify({
+                client_id: process.env.GITHUB_CLIENT_ID,
+                client_secret: process.env.GITHUB_CLIENT_SECRET,
+                code,
+                redirect_uri: process.env.GITHUB_OAUTH_CALLBACK_URL
+            }),
+            signal: AbortSignal.timeout(20000)
+        });
+        const tokenData = await tokenResponse.json();
+        const accessToken = tokenData?.access_token;
         if (!accessToken) return redirectWithStatus("error", "token_exchange_failed");
 
         const userResponse = await githubRequest(`${GITHUB_API}/user`, accessToken);
