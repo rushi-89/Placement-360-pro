@@ -266,3 +266,7 @@
         flex-direction: column;
     }
 }
+
+/* Student portal light canvas beside persistent navigation. */
+.interview-session{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
+@media(max-width:760px){.interview-session{margin-left:0}}
