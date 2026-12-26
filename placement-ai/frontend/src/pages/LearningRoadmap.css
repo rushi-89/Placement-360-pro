@@ -214,3 +214,7 @@
     font-size: 13px;
     line-height: 1.6;
 }
+
+/* Student portal light canvas beside persistent navigation. */
+.roadmap-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
+@media(max-width:760px){.roadmap-page{margin-left:0}}
