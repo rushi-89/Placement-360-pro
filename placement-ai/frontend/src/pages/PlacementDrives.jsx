@@ -5,6 +5,7 @@ import "./PlacementDrives.css";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
+import EmptyState from "../components/ui/EmptyState";
 
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
@@ -138,7 +139,7 @@ export default function PlacementDrives() {
                         </select>
                     </div>
                     {loading ? <ContentSkeleton /> : drives.length === 0 ? (
-                        <div className="drives-empty"><span>▤</span><h3>No placement drives found</h3><p>Create a drive above to publish a company opportunity to your workspace.</p></div>
+                        <EmptyState icon="▤" title={filter === "all" ? "No placement drives yet" : `No ${filter} drives found`} description={filter === "all" ? "Create your first placement drive using the form above. Published opportunities will appear here." : "There are no drives in this status. Try another status filter or create a new drive."} />
                     ) : (
                         <div className="drive-cards">
                             {drives.map(drive => (
