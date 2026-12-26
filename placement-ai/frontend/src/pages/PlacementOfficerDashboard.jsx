@@ -28,11 +28,11 @@ const PlacementOfficerDashboard = () => {
 
 
     if (loading) {
-        return <DashboardSkeleton />;
+        return <><PlacementOfficerNav /><DashboardSkeleton /></>;
     }
 
     if (error) {
-        return <div className="placement-dashboard"><div className="dashboard-error"><h2>Unable to load dashboard</h2><p>{error}</p><button onClick={() => window.location.reload()}>Try again</button></div></div>;
+        return <><PlacementOfficerNav /><div className="placement-dashboard"><div className="dashboard-error"><h2>Unable to load dashboard</h2><p>{error}</p><button onClick={() => window.location.reload()}>Try again</button></div></div></>;
     }
 
     return (
