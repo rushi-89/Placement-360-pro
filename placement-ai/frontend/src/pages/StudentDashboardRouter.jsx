@@ -49,7 +49,8 @@ function StudentDashboardRouter() {
                     const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
                     localStorage.setItem("user", JSON.stringify({
                         ...storedUser,
-                        ...data.student
+                        ...data.student,
+                        academicYearInfo: data.academicYear
                     }));
                 }
             } catch (requestError) {
