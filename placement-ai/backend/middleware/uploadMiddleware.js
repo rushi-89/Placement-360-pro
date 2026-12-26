@@ -1,21 +1,27 @@
-
 import multer from "multer";
 
 const storage = multer.memoryStorage();
 
 const fileFilter = (req, file, cb) => {
-    const allowedMimeTypes = [
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    ];
+    const extension = String(file.originalname || "").split(".").pop().toLowerCase();
+    const excelMime = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const csvMimeTypes = new Set([
+        "text/csv",
+        "application/csv",
+        "application/vnd.ms-excel",
+        "text/plain",
+        "application/octet-stream"
+    ]);
 
-    if (
-        file.mimetype === allowedMimeTypes[0] &&
-        file.originalname.toLowerCase().endsWith(".xlsx")
-    ) {
+    const isXlsx = extension === "xlsx" && file.mimetype === excelMime;
+    const isCsv = extension === "csv" && csvMimeTypes.has(file.mimetype);
+
+    if (isXlsx || isCsv) {
         cb(null, true);
-    } else {
-        cb(new Error("Only .xlsx Excel files are allowed"));
+        return;
     }
+
+    cb(new Error("Only .csv and .xlsx student files are allowed."));
 };
 
 const upload = multer({
