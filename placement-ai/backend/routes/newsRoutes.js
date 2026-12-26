@@ -24,11 +24,13 @@ const departmentTopics = {
  Instrumentation:["instrumentation engineering","industrial automation","control systems","sensors","PLC","SCADA"],
  Textile:["textile engineering","technical textiles","fabric innovation","sustainable fashion","textile manufacturing"]
 };
-const departmentFeed = branch => {
+const departmentFeed = (branch, category) => {
  const key=String(branch||"").trim().toLowerCase();
  const matched=Object.keys(departmentTopics).find(name=>name.toLowerCase()===key);
  const topics=departmentTopics[matched]||[String(branch||"engineering")+" engineering"];
- return "https://news.google.com/rss/search?q="+encodeURIComponent("("+topics.map(topic=>'"'+topic+'"').join(" OR ")+") (research OR technology OR innovation OR industry)")+"&hl=en-IN&gl=IN&ceid=IN:en";
+ const categoryTopics={ai:["artificial intelligence","machine learning","generative AI"],emerging:["emerging technology","research","innovation"],cybersecurity:["cybersecurity","security"],software:["software","cloud computing","DevOps"],industry:["industry","startup","jobs"],current:["engineering","science","technology","India"]};
+ const selected=category==="all"?topics:[...new Set([...topics,...(categoryTopics[category]||[])])];
+ return "https://news.google.com/rss/search?q="+encodeURIComponent("("+selected.map(topic=>'"'+topic+'"').join(" OR ")+") (research OR technology OR innovation OR industry)")+"&hl=en-IN&gl=IN&ceid=IN:en";
 };
 router.get("/",protect,authorize("student","faculty"),async(req,res)=>{
  const category=feeds[req.query.category]?req.query.category:"all";
@@ -39,7 +41,7 @@ router.get("/",protect,authorize("student","faculty"),async(req,res)=>{
   if(!faculty||faculty.role!=="faculty")return res.status(403).json({message:"Faculty access required."});
   departments=[...new Set([...(faculty.branches||[]),faculty.branch].filter(Boolean))];
   if(!departments.length)return res.status(400).json({message:"No department is assigned to your faculty account."});
-  selectedFeeds=departments.map(departmentFeed);
+  selectedFeeds=departments.map(department=>departmentFeed(department,category));
  }
  const results=await Promise.allSettled(selectedFeeds.map(async url=>{
   const response=await fetch(url,{headers:{"User-Agent":"Placement360News/1.0"},signal:AbortSignal.timeout(9000)});
