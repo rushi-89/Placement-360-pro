@@ -69,12 +69,11 @@ const readStudentUploadRows = async file => {
 
         const matrix = [];
         worksheet.eachRow({ includeEmpty: false }, row => {
-            matrix.push(row.values.slice(1).map(cell => {
-                if (cell === null || cell === undefined) return "";
-                if (typeof cell === "object" && "text" in cell) return String(cell.text || "");
-                if (typeof cell === "object" && "result" in cell) return String(cell.result ?? "");
-                return String(cell);
-            }));
+            // Read each actual column index so blank cells do not shift later values.
+            matrix.push(Array.from(
+                { length: row.cellCount },
+                (_, index) => String(row.getCell(index + 1).text || "").trim()
+            ));
         });
         return matrix;
     }
