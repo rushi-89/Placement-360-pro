@@ -148,20 +148,21 @@ const validateStudentUpload = async file => {
         if (!name && !email && !rawBranch && !graduationYearText && !skillsValue) continue;
 
         const rowErrors = [];
+        const duplicateEmail = Boolean(email && seenEmails.has(email));
+        if (email) seenEmails.add(email);
         if (!name || name.length > 100) rowErrors.push("Name is required and must be 100 characters or fewer.");
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) rowErrors.push("A valid email address is required.");
         if (!rawBranch || !approvedBranches.has(branch)) rowErrors.push("Branch is missing or is not an approved Placement 360 branch.");
         if (!/^\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
             rowErrors.push("Graduation year must be a four-digit year between 2000 and 2100.");
         }
-        if (email && seenEmails.has(email)) rowErrors.push("Duplicate email address in this file.");
+        if (duplicateEmail) rowErrors.push("Duplicate email address in this file.");
 
         if (rowErrors.length) {
             errors.push({ row: index + 1, name, email, message: rowErrors.join(" ") });
             continue;
         }
 
-        seenEmails.add(email);
         validStudents.push({
             name,
             email,
@@ -212,10 +213,15 @@ export const previewStudents = async (req, res) => {
         }
 
         const preview = await validateStudentUpload(req.file);
-        const records = preview.validStudents.map(({ sourceRow, ...student }) => ({
-            ...student,
-            row: sourceRow
-        }));
+        const records = preview.validStudents.map(({ sourceRow, ...student }) => {
+            const academic = classifyStudentAcademicYear(student.graduationYear);
+            const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
+            return {
+                ...student,
+                row: sourceRow,
+                yearLabel: yearLabels[academic.yearOfStudy] || "Needs review"
+            };
+        });
 
         return res.status(200).json({
             success: true,
