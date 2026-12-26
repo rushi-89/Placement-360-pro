@@ -6,7 +6,7 @@ import "./TechNews.css";
 const categories=[["all","Latest"],["ai","AI & GenAI"],["emerging","Emerging Tech"],["cybersecurity","Cybersecurity"],["software","Software & Cloud"],["industry","IT Industry"],["current","Current Affairs"]];
 export default function TechNews(){
  const role=JSON.parse(localStorage.getItem("user")||"{}")?.role;
- const [category,setCategory]=useState("all"),[articles,setArticles]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[updatedAt,setUpdatedAt]=useState("");
+ const [category,setCategory]=useState("all"),[articles,setArticles]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(""),[updatedAt,setUpdatedAt]=useState(""),[departments,setDepartments]=useState([]);
  const load=useCallback(async(selected=category)=>{setLoading(true);setError("");try{const data=await apiRequest("/news?category="+encodeURIComponent(selected));setArticles(data.articles||[]);setUpdatedAt(data.updatedAt||"");setDepartments(data.departments||[]);}catch(e){setError(e.message||"Unable to load news.");}finally{setLoading(false);}},[category]);
  useEffect(()=>{load(category);},[category]);
  return <div className="p360-news-layout">{role==="faculty"?<FacultySidebar/>:<StudentSidebar/>}<main className="p360-news-main">
