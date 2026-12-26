@@ -29,7 +29,12 @@ const PlacementOfficerDashboard = () => {
 
 
     if (loading) {
-        return <><PlacementOfficerNav /><DashboardSkeleton /></>;
+        return (
+            <div className="placement-dashboard">
+                <PlacementOfficerNav />
+                <DashboardSkeleton />
+            </div>
+        );
     }
 
     if (error) {
