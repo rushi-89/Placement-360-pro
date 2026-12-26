@@ -4,7 +4,7 @@ import { apiRequest } from "../services/api";
 import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
 import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
-import { TableSkeleton } from "../components/SkeletonLoader";
+import { StudentDirectorySkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
 import EmptyState from "../components/ui/EmptyState";
 
@@ -95,7 +95,7 @@ const PlacementStudents = () => {
     }, [page, search, statusFilter, branchFilter, yearFilter, refreshKey]);
 
     if (loading) {
-        return <><PlacementOfficerNav /><div className="placement-students-page"><header className="students-header"><h1>Student Management</h1><p>Loading the student directory…</p></header><TableSkeleton rows={7} columns={6} /></div></>;
+        return <><PlacementOfficerNav /><StudentDirectorySkeleton /></>;
     }
 
     if (error) {
