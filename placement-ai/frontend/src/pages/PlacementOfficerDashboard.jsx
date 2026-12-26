@@ -5,6 +5,7 @@ import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { DashboardSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
+import CountUpNumber from "../components/CountUpNumber";
 
 const PlacementOfficerDashboard = () => {
     const [stats, setStats] = useState(null);
@@ -53,9 +54,9 @@ const PlacementOfficerDashboard = () => {
                 <section className="dashboard-section">
                     <div className="section-heading"><div><span className="section-kicker">AT A GLANCE</span><h2>Student overview</h2></div><span className="live-tag">Live database stats</span></div>
                     <div className="stats-container">
-                        <article className="stat-card total-card"><div className="stat-icon">▤</div><p>Total students</p><h3>{stats.totalStudents}</h3><span className="stat-foot">Registered in the system</span></article>
-                        <article className="stat-card active-card"><div className="stat-icon">✓</div><p>Active students</p><h3>{stats.activeStudents}</h3><span className="stat-foot">Can access their account</span></article>
-                        <article className="stat-card inactive-card"><div className="stat-icon">◷</div><p>Inactive students</p><h3>{stats.inactiveStudents}</h3><span className="stat-foot">Awaiting activation</span></article>
+                        <article className="stat-card total-card"><div className="stat-icon">▤</div><p>Total students</p><h3><CountUpNumber value={stats.totalStudents} /></h3><span className="stat-foot">Registered in the system</span></article>
+                        <article className="stat-card active-card"><div className="stat-icon">✓</div><p>Active students</p><h3><CountUpNumber value={stats.activeStudents} /></h3><span className="stat-foot">Can access their account</span></article>
+                        <article className="stat-card inactive-card"><div className="stat-icon">◷</div><p>Inactive students</p><h3><CountUpNumber value={stats.inactiveStudents} /></h3><span className="stat-foot">Awaiting activation</span></article>
                     </div>
                 </section>
 
