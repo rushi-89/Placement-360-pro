@@ -5,6 +5,7 @@ import { getDepartmentDisplayName } from "../constants/departments";
 import "./StudentPlacementDrives.css";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/ui/EmptyState";
+import StudentSidebar from "../components/StudentSidebar";
 
 export default function StudentPlacementDrives() {
     const navigate = useNavigate();
@@ -65,18 +66,7 @@ export default function StudentPlacementDrives() {
     };
 
     return <div className="student-drives-layout">
-        <aside className="student-drives-sidebar">
-            <Link to="/dashboard" className="student-drives-brand">Placement <span>360</span></Link>
-            <small>STUDENT PORTAL</small>
-            <nav>
-                <Link to="/dashboard">⌂ Dashboard</Link>
-                <Link to="/student-profile">◎ My Profile</Link>
-                <Link to="/ai-interview">✧ AI Mock Interview</Link>
-                <Link className="active" to="/student-placement-drives">▤ Placement Drives</Link>
-                <Link to="/interview-history">◷ Interview History</Link>
-            </nav>
-            <button onClick={logout}>↪ Log out</button>
-        </aside>
+        <StudentSidebar />
         <main className="student-drives-main">
             <header className="student-drives-header">
                 <div><span>CAREER OPPORTUNITIES</span><h1>Placement drives</h1><p>Explore company openings and apply to opportunities matching your profile.</p></div>
