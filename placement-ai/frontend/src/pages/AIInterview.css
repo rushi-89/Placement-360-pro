@@ -207,3 +207,17 @@
         gap: 0;
     }
 }
+
+/* AI interview setup uses the same light student portal canvas. */
+.ai-interview-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
+.ai-interview-page .interview-header{background:#fff;border-bottom:1px solid #e0e9ea;color:#173442}
+.ai-interview-page .interview-setup{color:#173442}
+.ai-interview-page .interview-intro>span{color:#087f8c}
+.ai-interview-page .interview-form{background:#fff;border:1px solid #e0e9ea;color:#173442;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.ai-interview-page .interview-form p{color:#71858c}
+.ai-interview-page input,.ai-interview-page select{background:#fff;color:#173442;border-color:#d7e3e5}
+.ai-interview-page .skill-option{background:#f2f7f7;color:#526a72;border-color:#dce7e8}
+.ai-interview-page .skill-option.selected{background:#e6f4f3;color:#087f8c;border-color:#a9d4d5}
+.ai-interview-page .interview-info{background:#f2f7f7;color:#526a72}
+.ai-interview-page .start-interview-main{background:#087f8c;color:#fff}
+@media(max-width:760px){.ai-interview-page{margin-left:0}}
