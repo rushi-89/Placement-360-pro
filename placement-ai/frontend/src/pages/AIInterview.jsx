@@ -2,6 +2,7 @@ import { apiRequest } from "../services/api";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AIInterview.css";
+import StudentSidebar from "../components/StudentSidebar";
 
 function AIInterview() {
     const navigate = useNavigate();
@@ -90,7 +91,7 @@ const handleStartInterview = async () => {
 
 
     return (
-        <div className="ai-interview-page">
+        <><StudentSidebar /><div className="ai-interview-page">
 
             <header className="interview-header">
                 <button onClick={() => navigate("/dashboard")}>
@@ -208,7 +209,7 @@ const handleStartInterview = async () => {
                 </div>
 
             </main>
-        </div>
+        </div></>
     );
 }
 
