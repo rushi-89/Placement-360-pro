@@ -5,6 +5,7 @@ import { DEPARTMENTS, normalizeDepartmentList, getDepartmentDisplayName } from "
 import "./FacultyManagement.css";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
 import EmptyState from "../components/ui/EmptyState";
+import { FacultyManagementSkeleton } from "../components/SkeletonLoader";
 
 const EMPTY_FORM = { name: "", email: "", branches: [] };
 
@@ -222,7 +223,7 @@ export default function FacultyManagement() {
                     <span>Role-based accounts</span>
                 </div>
 
-                {loading ? <p>Loading faculty...</p> : faculty.length === 0 ? (
+                {loading ? <FacultyManagementSkeleton /> : faculty.length === 0 ? (
                     <EmptyState
                         icon="♙"
                         title="No faculty accounts yet"
