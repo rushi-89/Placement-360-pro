@@ -143,7 +143,14 @@ export const updateStudentProfile = async (req, res) => {
     try {
         const studentId = req.user.id;
 
-        const { name, branch, graduationYear, cgpa, skills } = req.body;
+        const { name, cgpa, skills } = req.body;
+
+        if (req.body.branch !== undefined || req.body.graduationYear !== undefined) {
+            return res.status(403).json({
+                success: false,
+                message: "Branch and graduation year are maintained by the Placement Office. Please contact them to correct academic information."
+            });
+        }
 
         // Validate student ID
         if (!mongoose.Types.ObjectId.isValid(studentId)) {
@@ -172,23 +179,6 @@ export const updateStudentProfile = async (req, res) => {
                 });
             }
             student.name = name.trim();
-        }
-
-        if (branch !== undefined) {
-            student.branch = normalizeDepartment(branch);
-        }
-
-        if (graduationYear !== undefined) {
-            const year = Number(graduationYear);
-
-            if (!Number.isInteger(year) || year < 2020 || year > 2100) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Please enter a valid graduation year."
-                });
-            }
-
-            student.graduationYear = year;
         }
 
         if (cgpa !== undefined) {
