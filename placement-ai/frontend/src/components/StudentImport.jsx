@@ -179,7 +179,7 @@ const StudentImport = ({ onImportSuccess }) => {
                             {importPreview.records?.length > 0 ? (
                                 <div className="student-import-preview-table-wrap">
                                     <table className="student-import-preview-table">
-                                        <thead><tr><th>Row</th><th>Student</th><th>Email</th><th>Branch</th><th>Graduation year</th></tr></thead>
+                                        <thead><tr><th>Row</th><th>Student</th><th>Email</th><th>Branch</th><th>Study year</th><th>Graduation year</th></tr></thead>
                                         <tbody>
                                             {importPreview.records.map((student) => (
                                                 <tr key={student.row}>
@@ -187,6 +187,7 @@ const StudentImport = ({ onImportSuccess }) => {
                                                     <td>{student.name}</td>
                                                     <td>{student.email}</td>
                                                     <td>{getDepartmentDisplayName(student.branch)}</td>
+                                                    <td>{student.yearLabel}</td>
                                                     <td>{student.graduationYear}</td>
                                                 </tr>
                                             ))}
