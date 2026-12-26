@@ -48,21 +48,20 @@ const studentId = req.user.id;
             });
         }
 
+        // Students may interview for cross-domain roles and skills, so accept
+        // user-selected values instead of restricting them to their degree branch.
+        // The saved branch remains the student's academic context for AI prompts and analytics.
         const requestedSkills = Array.isArray(skills)
-            ? skills.map(skill => String(skill).trim()).filter(Boolean)
+            ? [...new Set(skills.map(skill => String(skill || "").trim()).filter(Boolean))]
             : [];
-        const selectedSkills = requestedSkills.length
-            ? departmentProfile.skills.filter(skill => requestedSkills.some(requested => requested.toLowerCase() === skill.toLowerCase())).slice(0, 15)
-            : departmentProfile.skills.slice(0, 8);
-        const requestedRole = String(role || "").trim();
-        const selectedRole = departmentProfile.roles.find(option => option.toLowerCase() === requestedRole.toLowerCase())
-            || departmentProfile.roles[0];
+        const selectedSkills = requestedSkills.slice(0, 15).map(skill => skill.slice(0, 80));
+        const selectedRole = String(role || "").trim().slice(0, 100);
 
         // Validate interview details
         if (!selectedRole || selectedSkills.length === 0) {
             return res.status(400).json({
                 success: false,
-                message: "Role and skills are required."
+                message: "Enter a target role and select at least one skill."
             });
         }
 
