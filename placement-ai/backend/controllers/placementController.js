@@ -631,6 +631,69 @@ export const getPlacementStudents = async (req, res) => {
     }
 };
 
+// Correct official student identity and academic fields from the Placement Office.
+export const updateStudentAcademicInfo = async (req, res) => {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+
+        const student = await Student.findOne({ _id: id, role: "student" });
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student record not found." });
+        }
+
+        const name = String(req.body.name ?? "").trim();
+        const rawBranch = String(req.body.branch ?? "").trim();
+        const branch = normalizeDepartment(rawBranch);
+        const graduationYear = Number(req.body.graduationYear);
+        const approvedBranches = new Set([
+            "CSE", "IT", "ENTC", "Mechanical", "Electrical",
+            "Civil", "Chemical", "Instrumentation", "Textile"
+        ]);
+
+        if (!name || name.length > 100) {
+            return res.status(400).json({ success: false, message: "Student name is required and must be 100 characters or fewer." });
+        }
+        if (!rawBranch || !approvedBranches.has(branch)) {
+            return res.status(400).json({ success: false, message: "Please select an approved branch." });
+        }
+        if (!Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+            return res.status(400).json({ success: false, message: "Graduation year must be between 2000 and 2100." });
+        }
+
+        student.name = name;
+        student.branch = branch;
+        student.graduationYear = graduationYear;
+        await student.save();
+
+        const academic = classifyStudentAcademicYear(student.graduationYear);
+        const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
+
+        return res.status(200).json({
+            success: true,
+            message: "Student academic information updated successfully.",
+            student: {
+                _id: student._id,
+                name: student.name,
+                email: student.email,
+                branch: student.branch,
+                graduationYear: student.graduationYear,
+                academicYearInfo: {
+                    status: academic.status,
+                    yearOfStudy: academic.yearOfStudy,
+                    yearLabel: yearLabels[academic.yearOfStudy] || "Needs review",
+                    academicYear: academic.academicYear.label
+                }
+            }
+        });
+    } catch (error) {
+        console.error("Student academic information update error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update student academic information." });
+    }
+};
+
 // Activate or deactivate a student account
 
 export const updateStudentStatus = async (req, res) => {
