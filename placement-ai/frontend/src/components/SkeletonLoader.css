@@ -21,3 +21,7 @@
 .p360-analytics-skeleton .analytics-stats{align-items:stretch}.p360-analytics-skeleton .analytics-card{min-height:112px}.p360-analytics-skeleton .analytics-table td{height:54px}
 .p360-drive-skeleton-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.p360-drive-skeleton-meta{display:flex;gap:16px;margin:20px 0}.p360-drive-skeleton-meta .p360-line-short{flex:1;width:auto}
 @media(max-width:760px){.p360-dashboard-skeleton .stats-container,.p360-dashboard-skeleton .quick-actions,.p360-dashboard-skeleton .distribution-grid,.p360-analytics-skeleton .analytics-stats,.p360-drive-skeleton-grid{grid-template-columns:1fr}.p360-students-skeleton .p360-student-import-placeholder{align-items:stretch;flex-direction:column}.p360-students-skeleton .p360-student-filter-placeholder{width:100%}}
+
+
+.p360-faculty-skeleton .faculty-page-header{align-items:center}.p360-faculty-skeleton .p360-faculty-count-placeholder{width:110px;height:64px}.p360-faculty-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:24px 0}.p360-faculty-field-placeholder{height:44px}.p360-faculty-submit-placeholder{width:190px;height:42px}.p360-faculty-skeleton .p360-table-skeleton{margin-top:20px}
+@media(max-width:760px){.p360-faculty-form-grid{grid-template-columns:1fr}.p360-faculty-skeleton .faculty-page-header{align-items:flex-start;flex-direction:column}}
