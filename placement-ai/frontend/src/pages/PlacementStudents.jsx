@@ -260,8 +260,10 @@ const PlacementStudents = () => {
                                             <td>{student.academicYearInfo?.yearLabel || "Needs review"}</td>
                                             <td>{student.graduationYear || "N/A"}</td>
                                             <td>
-                                                <span className={`student-status ${student.isActive ? "active" : "inactive"}`}>
-                                                    {student.isActive ? "Active" : "Inactive"}
+                                                <span className={`student-status ${student.isActive ? (student.hasPassword ? "active" : "invited") : (student.hasPassword ? "inactive" : "pending")}`}>
+                                                    {student.isActive
+                                                        ? (student.hasPassword ? "Activated" : "Setup pending")
+                                                        : (student.hasPassword ? "Deactivated" : "Not activated")}
                                                 </span>
                                             </td>
                                             <td className="student-row-actions">
