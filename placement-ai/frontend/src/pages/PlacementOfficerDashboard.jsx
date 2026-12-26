@@ -1,15 +1,15 @@
 import "./PlacementOfficerDashboard.css";
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { DashboardSkeleton } from "../components/SkeletonLoader";
+import PlacementOfficerNav from "../components/PlacementOfficerNav";
 
 const PlacementOfficerDashboard = () => {
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
-    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchStats = async () => {
@@ -26,11 +26,6 @@ const PlacementOfficerDashboard = () => {
         fetchStats();
     }, []);
 
-    const handleLogout = () => {
-        localStorage.removeItem("token");
-        localStorage.removeItem("user");
-        navigate("/login", { replace: true });
-    };
 
     if (loading) {
         return <DashboardSkeleton />;
@@ -42,19 +37,8 @@ const PlacementOfficerDashboard = () => {
 
     return (
         <div className="placement-dashboard">
-            <nav className="placement-nav">
-                <Link to="/placement-dashboard" className="placement-brand">
-                    <span className="brand-mark">P</span>
-                    <span>Placement<span className="brand-highlight">360</span><small>OFFICER PORTAL</small></span>
-                </Link>
-                <div className="placement-nav-links">
-                    <Link className="nav-link active" to="/placement-dashboard">Dashboard</Link>
-                    <Link className="nav-link" to="/placement-students">Manage Students</Link>
-                    <Link className="nav-link" to="/placement-analytics">Analytics</Link>
-                    <Link className="nav-link" to="/placement-drives">Placement Drives</Link>
-                </div>
-                <button className="logout-button" onClick={handleLogout}>Log out <span>↗</span></button>
-            </nav>
+            <PlacementOfficerNav />
+
 
             <main className="dashboard-content">
                 <section className="dashboard-hero">
