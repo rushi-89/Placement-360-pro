@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
-import "./StudentPlacementDrives.css";
+import "./StudentPlacementDrives.css";\nimport { ContentSkeleton } from "../components/SkeletonLoader";
 
 export default function StudentPlacementDrives() {
     const navigate = useNavigate();
@@ -77,7 +77,7 @@ export default function StudentPlacementDrives() {
             </section>
             {message && <div className="student-drive-alert success">{message}</div>}
             {error && <div className="student-drive-alert error">{error}</div>}
-            {loading ? <div className="student-drive-empty">Loading open opportunities…</div> : drives.length === 0 ? <div className="student-drive-empty"><div>▤</div><h2>No open placement drives right now</h2><p>New company opportunities will appear here when the placement office publishes them.</p></div> :
+            {loading ? <ContentSkeleton /> : drives.length === 0 ? <div className="student-drive-empty"><div>▤</div><h2>No open placement drives right now</h2><p>New company opportunities will appear here when the placement office publishes them.</p></div> :
                 <section className="student-drive-grid">
                     {drives.map(drive => <article className="student-drive-card" key={drive._id}>
                         <div className="student-drive-card-head"><div className="student-company-logo">{drive.companyName?.charAt(0)?.toUpperCase() || "C"}</div><div><h2>{drive.companyName}</h2><p>{drive.jobRole}{drive.location ? ` · ${drive.location}` : ""}</p></div><span className="student-open-tag">OPEN</span></div>
