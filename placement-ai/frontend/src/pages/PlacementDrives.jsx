@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import "./PlacementDrives.css";
-import { getDepartmentDisplayName } from "../constants/departments";\nimport { ContentSkeleton } from "../components/SkeletonLoader";
+import { getDepartmentDisplayName } from "../constants/departments";
+import { ContentSkeleton } from "../components/SkeletonLoader";
 
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
