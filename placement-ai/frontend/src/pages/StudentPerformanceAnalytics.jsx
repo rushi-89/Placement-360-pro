@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import "./StudentPerformanceAnalytics.css";
-import { getDepartmentDisplayName } from "../constants/departments";
+import { getDepartmentDisplayName } from "../constants/departments";\nimport { AnalyticsSkeleton } from "../components/SkeletonLoader";
 
 const StudentPerformanceAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -34,7 +34,7 @@ const StudentPerformanceAnalytics = () => {
         fetchAnalytics();
     }, []);
 
-    if (loading) return <h2>Loading Performance Analytics...</h2>;
+    if (loading) return <AnalyticsSkeleton />;
     if (error) return <p>{error}</p>;
 
     
