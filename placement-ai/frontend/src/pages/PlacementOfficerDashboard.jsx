@@ -86,8 +86,8 @@ const PlacementOfficerDashboard = () => {
                 </section>
 
                 <section className="dashboard-section graduation-section">
-                    <div className="section-heading"><div><span className="section-kicker">FUTURE GRADUATES</span><h2>Graduation year distribution</h2></div></div>
-                    <div className="year-chips">{stats.graduationYearStats.map((year) => <div className="year-chip" key={year._id}><span>Class of {year._id || "N/A"}</span><strong>{year.count} students</strong></div>)}</div>
+                    <div className="section-heading"><div><span className="section-kicker">STUDENT COHORTS</span><h2>Students by academic year</h2></div></div>
+                    <div className="year-chips">{stats.graduationYearStats.map((year) => <div className="year-chip" key={String(year._id ?? "unknown")}><span>{year.yearLabel} · Class of {year._id || "Needs review"}</span><strong>{year.count} students</strong><small>{year.academicYear}</small></div>)}</div>
                 </section>
                 <footer className="placement-footer"><span>Placement360 · Officer Portal</span><span>Student success starts with preparation.</span></footer>
             </main>
