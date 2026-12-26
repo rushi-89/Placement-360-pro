@@ -16,6 +16,8 @@ const DEPARTMENT_INTERVIEW_OPTIONS = {
     Instrumentation: { roles: ["Instrumentation Engineer", "Automation Engineer", "Control Systems Engineer", "Process Control Engineer"], skills: ["Sensors and Transducers", "Measurement Systems", "Control Systems", "Industrial Instrumentation", "PLC", "SCADA", "Process Control", "Signal Conditioning", "Calibration", "Industrial Automation"] },
     Textile: { roles: ["Textile Process Engineer", "Textile Quality Engineer", "Production Engineer", "Technical Textiles Engineer"], skills: ["Textile Fibres", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Chemical Processing", "Textile Testing", "Knitting", "Weaving", "Garment Technology", "Technical Textiles", "Textile Machinery"] }
 };
+const ALL_ROLES = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles))].sort();
+const ALL_SKILLS = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.skills))].sort();
 
 function AIInterview() {
     const navigate = useNavigate();
@@ -26,29 +28,42 @@ function AIInterview() {
     const department = normalizeDepartment(student.branch);
     const departmentOptions = DEPARTMENT_INTERVIEW_OPTIONS[department];
     const [role, setRole] = useState(departmentOptions?.roles[0] || "");
-    const [skills, setSkills] = useState(() => {
-        if (!departmentOptions) return [];
-        const profileSkills = Array.isArray(student.skills) ? student.skills : [];
-        const matchingSkills = departmentOptions.skills.filter(skill =>
-            profileSkills.some(saved => saved.toLowerCase() === skill.toLowerCase())
-        );
-        return matchingSkills.length ? matchingSkills : departmentOptions.skills.slice(0, 5);
-    });
+    const [skills, setSkills] = useState(() => departmentOptions?.skills.slice(0, 5) || []);
+    const [roleSearch, setRoleSearch] = useState("");
+    const [skillSearch, setSkillSearch] = useState("");
     const [difficulty, setDifficulty] = useState("medium");
     const [totalQuestions, setTotalQuestions] = useState(5);
     const [loading, setLoading] = useState(false);
 
-    const handleSkillChange = skill => setSkills(previous =>
-        previous.includes(skill) ? previous.filter(item => item !== skill) : [...previous, skill]
-    );
+    const roleMatches = useMemo(() => {
+        const query = roleSearch.trim().toLowerCase();
+        if (!query) return ALL_ROLES.slice(0, 8);
+        return ALL_ROLES.filter(item => item.toLowerCase().includes(query)).slice(0, 8);
+    }, [roleSearch]);
+    const skillMatches = useMemo(() => {
+        const query = skillSearch.trim().toLowerCase();
+        const source = departmentOptions
+            ? [...departmentOptions.skills, ...ALL_SKILLS.filter(item => !departmentOptions.skills.includes(item))]
+            : ALL_SKILLS;
+        if (!query) return source.filter(item => !skills.includes(item)).slice(0, 10);
+        return source.filter(item => item.toLowerCase().includes(query) && !skills.includes(item)).slice(0, 10);
+    }, [skillSearch, skills, departmentOptions]);
+
+    const addSkill = value => {
+        const skill = String(value || "").trim();
+        if (!skill || skills.some(item => item.toLowerCase() === skill.toLowerCase()) || skills.length >= 15) return;
+        setSkills(previous => [...previous, skill]);
+        setSkillSearch("");
+    };
+    const removeSkill = skill => setSkills(previous => previous.filter(item => item !== skill));
 
     const handleStartInterview = async () => {
-        if (!departmentOptions) {
-            alert("Your department is missing or not supported. Please update your branch in My Profile before starting an interview.");
+        if (!department) {
+            alert("Your saved student profile does not have a supported branch. Please update your branch in My Profile.");
             return;
         }
         if (!role.trim() || skills.length === 0) {
-            alert("Please select a target role and at least one department skill.");
+            alert("Enter a target role and select at least one skill.");
             return;
         }
         try {
@@ -60,7 +75,7 @@ function AIInterview() {
             }
             const data = await apiRequest("/interviews/start", {
                 method: "POST",
-                body: JSON.stringify({ role, skills, difficulty, totalQuestions })
+                body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
             });
             navigate("/interview-session", {
                 state: {
@@ -86,60 +101,54 @@ function AIInterview() {
                 <header className="interview-header"><h2>Placement <span>360</span></h2></header>
                 <main className="interview-setup">
                     <div className="interview-intro">
-                        <span>DEPARTMENT-AWARE AI PREPARATION</span>
+                        <span>PERSONALISED AI PREPARATION</span>
                         <h1>AI Mock Interview</h1>
-                        <p>Practice with questions generated and evaluated for your engineering discipline.</p>
+                        <p>Choose any role and skills you want to practise. Your academic department is used as context, while your interview can cover other domains too.</p>
                     </div>
                     <div className="interview-form">
                         <div className="department-interview-banner">
                             <span>YOUR DETECTED DEPARTMENT</span>
                             <strong>{department ? getDepartmentDisplayName(department) : "Branch not set"}</strong>
-                            <p>{departmentOptions ? "Your branch is taken from your saved student profile. Questions and evaluation will follow this department." : "Update your branch in My Profile to enable relevant interview questions."}</p>
+                            <p>This is read from your saved student profile and is included in the AI interview context. You can still practise skills from any engineering or technology domain.</p>
                         </div>
-
-                        {departmentOptions ? <>
-                            <div className="form-group">
-                                <label>Target Job Role</label>
-                                <select value={role} onChange={event => setRole(event.target.value)}>
-                                    {departmentOptions.roles.map(option => <option key={option} value={option}>{option}</option>)}
-                                </select>
+                        {department ? <>
+                            <div className="form-group interview-search-group">
+                                <label htmlFor="interview-role-search">Target Job Role</label>
+                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
+                                {roleMatches.length > 0 && <div className="interview-suggestions" aria-label="Matching job roles">
+                                    {roleMatches.map(option => <button type="button" key={option} onClick={() => { setRole(option); setRoleSearch(""); }}>{option}</button>)}
+                                </div>}
+                                <small>Search roles across all departments or enter your own role.</small>
                             </div>
-                            <div className="form-group">
-                                <label>Department Skills</label>
-                                <p>Select the areas you want the AI interviewer to assess.</p>
-                                <div className="skills-container">
-                                    {departmentOptions.skills.map(skill => (
-                                        <button type="button" key={skill} className={skills.includes(skill) ? "skill-option selected" : "skill-option"} onClick={() => handleSkillChange(skill)}>
-                                            {skills.includes(skill) ? "✓ " : "+ "}{skill}
-                                        </button>
-                                    ))}
+                            <div className="form-group interview-search-group">
+                                <label htmlFor="interview-skill-search">Skills to Assess</label>
+                                <div className="interview-skill-entry">
+                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0] || skillSearch); } }} />
+                                    <button type="button" onClick={() => addSkill(skillMatches[0] || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
+                                <small>Suggestions include your branch first, followed by matching skills from other branches. You can also add a custom skill.</small>
+                                <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
+                                    {skillMatches.map(option => <button type="button" key={option} onClick={() => addSkill(option)}>+ {option}</button>)}
+                                    {skillSearch.trim() && !ALL_SKILLS.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
+                                </div>
+                                <div className="selected-interview-skills">
+                                    {skills.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>×</button></span>)}
+                                </div>
+                                <small>{skills.length}/15 skills selected</small>
                             </div>
                             <div className="form-row">
-                                <div className="form-group">
-                                    <label>Difficulty Level</label>
-                                    <select value={difficulty} onChange={event => setDifficulty(event.target.value)}>
-                                        <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
-                                    </select>
-                                </div>
-                                <div className="form-group">
-                                    <label>Number of Questions</label>
-                                    <select value={totalQuestions} onChange={event => setTotalQuestions(Number(event.target.value))}>
-                                        {[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}
-                                    </select>
-                                </div>
+                                <div className="form-group"><label>Difficulty Level</label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+                                <div className="form-group"><label>Number of Questions</label><select value={totalQuestions} onChange={event => setTotalQuestions(Number(event.target.value))}>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
                             </div>
                             <div className="interview-info">
                                 <h3>Interview Overview</h3>
-                                <p>Department: {getDepartmentDisplayName(department)}</p>
-                                <p>Role: {role}</p>
+                                <p>Academic department: {getDepartmentDisplayName(department)}</p>
+                                <p>Target role: {role || "Not selected"}</p>
                                 <p>Skills selected: {skills.length}</p>
                                 <p>Difficulty: {difficulty}</p>
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || skills.length === 0}>
-                                {loading ? "Generating Your First Question..." : "Start Department-Specific Interview →"}
-                            </button>
+                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || !role.trim() || skills.length === 0}>{loading ? "Generating Your First Question..." : "Start Personalised AI Interview →"}</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
                 </main>
