@@ -20,6 +20,7 @@ import FacultyDashboard from "./pages/FacultyDashboard";
 import PlacementDrives from "./pages/PlacementDrives";
 import StudentPlacementDrives from "./pages/StudentPlacementDrives";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
+import TechNews from "./pages/TechNews";
 
 function App() {
     const location = useLocation();
@@ -41,6 +42,9 @@ function App() {
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>
                     <Route path="/faculty-dashboard" element={<FacultyDashboard />} />
+                </Route>
+                <Route element={<ProtectedRoute allowedRoles={["student","faculty"]} />}>
+                    <Route path="/news" element={<TechNews />} />
                 </Route>
                 <Route path="/ai-interview" element={<AIInterview />} />
                 <Route path="/interview-session" element={<InterviewSession />} />
