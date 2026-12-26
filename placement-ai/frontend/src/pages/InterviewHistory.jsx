@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { getInterviewHistory } from "../services/interviewService";
 import "./InterviewHistory.css";
 import { ContentSkeleton } from "../components/SkeletonLoader";
+import EmptyState from "../components/ui/EmptyState";
 
 function InterviewHistory() {
     const navigate = useNavigate();
@@ -53,14 +54,13 @@ function InterviewHistory() {
             )}
 
             {!loading && !error && interviews.length === 0 && (
-                <div className="history-empty">
-                    <h2>No Interviews Yet</h2>
-                    <p>Start your first AI mock interview to see your history here.</p>
-
-                    <button onClick={() => navigate("/ai-interview")}>
-                        Start Mock Interview
-                    </button>
-                </div>
+                <EmptyState
+                    icon="▤"
+                    title="No interviews yet"
+                    description="Your completed AI mock interviews will be saved here so you can review your progress."
+                    action={<button className="p360-button" onClick={() => navigate("/ai-interview")}>Start mock interview</button>}
+                    className="history-empty"
+                />
             )}
 
             {!loading && interviews.length > 0 && (
