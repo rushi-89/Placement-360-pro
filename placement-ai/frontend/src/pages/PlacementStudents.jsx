@@ -5,6 +5,7 @@ import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
 import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 import { TableSkeleton } from "../components/SkeletonLoader";
+import PlacementOfficerNav from "../components/PlacementOfficerNav";
 
 const PlacementStudents = () => {
     const [students, setStudents] = useState([]);
@@ -93,15 +94,15 @@ const PlacementStudents = () => {
     }, [page, search, statusFilter, branchFilter, yearFilter, refreshKey]);
 
     if (loading) {
-        return <div className="placement-students-page"><header className="students-header"><h1>Student Management</h1><p>Loading the student directory…</p></header><TableSkeleton rows={7} columns={6} /></div>;
+        return <><PlacementOfficerNav /><div className="placement-students-page"><header className="students-header"><h1>Student Management</h1><p>Loading the student directory…</p></header><TableSkeleton rows={7} columns={6} /></div></>;
     }
 
     if (error) {
-        return <p className="analytics-error">{error}</p>;
+        return <><PlacementOfficerNav /><p className="analytics-error">{error}</p></>;
     }
 
     return (
-        <div className="placement-students-page">
+        <><PlacementOfficerNav /><div className="placement-students-page">
 
             <header className="students-header">
                 <h1>Student Management</h1>
@@ -281,7 +282,7 @@ const PlacementStudents = () => {
 
             </section>
 
-        </div>
+        </div></>
     );
 };
 
