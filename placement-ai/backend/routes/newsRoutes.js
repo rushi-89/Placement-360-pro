@@ -1,5 +1,6 @@
 import express from "express";
 import { protect, authorize } from "../middleware/authMiddleware.js";
+import Student from "../models/Student.js";
 const router = express.Router();
 const feeds = {
  all:["https://techcrunch.com/feed/","https://www.theverge.com/rss/index.xml","https://feeds.arstechnica.com/arstechnica/index"],
@@ -12,9 +13,35 @@ const feeds = {
 };
 const decode=v=>(v||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
 const tag=(xml,name)=>decode(xml.match(new RegExp("<"+name+"[^>]*>([\\s\\S]*?)</"+name+">","i"))?.[1]||"");
+const departmentTopics = {
+ CSE:["computer science","software engineering","artificial intelligence","machine learning","cybersecurity","cloud computing","data science","programming"],
+ IT:["information technology","software development","cloud computing","cybersecurity","networking","DevOps","data engineering"],
+ ENTC:["electronics","semiconductors","telecommunications","5G","embedded systems","IoT","VLSI","signal processing"],
+ Mechanical:["mechanical engineering","robotics","automation","manufacturing","3D printing","automotive engineering","thermal engineering"],
+ Electrical:["electrical engineering","power systems","renewable energy","smart grid","electric vehicles","energy storage"],
+ Civil:["civil engineering","construction technology","infrastructure","structural engineering","smart cities","sustainable materials"],
+ Chemical:["chemical engineering","process engineering","green chemistry","materials science","industrial biotechnology"],
+ Instrumentation:["instrumentation engineering","industrial automation","control systems","sensors","PLC","SCADA"],
+ Textile:["textile engineering","technical textiles","fabric innovation","sustainable fashion","textile manufacturing"]
+};
+const departmentFeed = branch => {
+ const key=String(branch||"").trim().toLowerCase();
+ const matched=Object.keys(departmentTopics).find(name=>name.toLowerCase()===key);
+ const topics=departmentTopics[matched]||[String(branch||"engineering")+" engineering"];
+ return "https://news.google.com/rss/search?q="+encodeURIComponent("("+topics.map(topic=>'"'+topic+'"').join(" OR ")+") (research OR technology OR innovation OR industry)")+"&hl=en-IN&gl=IN&ceid=IN:en";
+};
 router.get("/",protect,authorize("student","faculty"),async(req,res)=>{
  const category=feeds[req.query.category]?req.query.category:"all";
- const results=await Promise.allSettled(feeds[category].map(async url=>{
+ let selectedFeeds=feeds[category];
+ let departments=[];
+ if(req.user.role==="faculty"){
+  const faculty=await Student.findById(req.user.id).select("role branch branches").lean();
+  if(!faculty||faculty.role!=="faculty")return res.status(403).json({message:"Faculty access required."});
+  departments=[...new Set([...(faculty.branches||[]),faculty.branch].filter(Boolean))];
+  if(!departments.length)return res.status(400).json({message:"No department is assigned to your faculty account."});
+  selectedFeeds=departments.map(departmentFeed);
+ }
+ const results=await Promise.allSettled(selectedFeeds.map(async url=>{
   const response=await fetch(url,{headers:{"User-Agent":"Placement360News/1.0"},signal:AbortSignal.timeout(9000)});
   if(!response.ok)throw new Error("Feed unavailable");
   const xml=await response.text();
@@ -26,6 +53,6 @@ router.get("/",protect,authorize("student","faculty"),async(req,res)=>{
  }));
  const articles=results.flatMap(r=>r.status==="fulfilled"?r.value:[]).sort((a,b)=>new Date(b.publishedAt||0)-new Date(a.publishedAt||0)).slice(0,50);
  if(!articles.length)return res.status(502).json({message:"Technology news is temporarily unavailable. Please try again shortly."});
- res.set("Cache-Control","private, max-age=300").json({articles,category,updatedAt:new Date().toISOString()});
+ res.set("Cache-Control","private, max-age=300").json({articles,category,departments,updatedAt:new Date().toISOString()});
 });
 export default router;
