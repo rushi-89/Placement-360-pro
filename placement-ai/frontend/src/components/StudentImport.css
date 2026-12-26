@@ -421,3 +421,25 @@
         box-sizing: border-box;
     }
 }
+
+
+.student-import-preview{margin-top:18px;padding:18px;border:1px solid #cfe5e5;border-radius:12px;background:#f8fcfc}
+.student-import-preview-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.student-import-preview-heading h4{margin:0 0 5px;color:#173442;font-size:14px}
+.student-import-preview-heading p{margin:0;color:#71858c;font-size:11px;line-height:1.5}
+.student-import-preview-state{flex-shrink:0;padding:6px 9px;border-radius:20px;background:#e4f3ec;color:#258363;font-size:9px;font-weight:800;letter-spacing:.7px}
+.student-import-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.student-import-summary>div{display:flex;flex-direction:column;gap:5px;padding:11px;border:1px solid #e2eeee;border-radius:8px;background:#fff}
+.student-import-summary small{color:#71858c;font-size:10px}
+.student-import-summary strong{color:#173442;font-size:19px}
+.student-import-preview-table-wrap{max-width:100%;overflow-x:auto;border:1px solid #e2eeee;border-radius:8px;background:#fff}
+.student-import-preview-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:11px}
+.student-import-preview-table th,.student-import-preview-table td{padding:10px 12px;border-bottom:1px solid #edf2f2;text-align:left}
+.student-import-preview-table th{background:#f1f8f8;color:#526c74;font-weight:700}
+.student-import-preview-table td{color:#36525b}
+.student-import-preview-note{margin:10px 0 0;color:#71858c;font-size:11px;line-height:1.5}
+.student-import-issues{margin-top:13px;padding:11px 12px;border:1px solid #f0d8d5;border-radius:8px;background:#fffafa;color:#8a3d35}
+.student-import-issues summary{cursor:pointer;font-size:11px;font-weight:700}
+.student-import-issues ul{max-height:180px;overflow:auto;padding-left:19px;margin:10px 0 0;font-size:11px;line-height:1.6}
+.student-import-confirm-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+@media(max-width:560px){.student-import-preview-heading{flex-direction:column}.student-import-summary{grid-template-columns:1fr}.student-import-confirm-actions{flex-direction:column-reverse}.student-import-confirm-actions button{width:100%}}
