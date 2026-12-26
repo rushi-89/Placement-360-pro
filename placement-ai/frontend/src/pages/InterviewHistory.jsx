@@ -99,6 +99,7 @@ function InterviewHistory() {
                             >
                                 <div className="history-card-info">
                                     <h2>{interview.role}</h2>
+                                    {interview.department && <p className="history-department">{interview.department}</p>}
 
                                     <p>
                                         {new Date(
