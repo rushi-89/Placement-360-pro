@@ -95,10 +95,6 @@ function InterviewSession() {
                     {evaluation?.feedback && (
                         <p>{evaluation.feedback}</p>
                     )}
-
-                    <button onClick={handleEndInterview}>
-                        Back to Dashboard
-                    </button>
                 </div>
             </div>
         );
