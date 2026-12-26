@@ -64,6 +64,17 @@ export function StudentDirectorySkeleton() {
     );
 }
 
+export function FacultyManagementSkeleton() {
+    return (
+        <main className="faculty-management p360-faculty-skeleton" aria-busy="true">
+            <SkeletonStatus label="faculty management" />
+            <header className="faculty-page-header"><div><SkeletonBlock className="p360-line-short" /><SkeletonBlock className="p360-line-title" /><SkeletonBlock className="p360-line-wide" /></div><SkeletonBlock className="p360-faculty-count-placeholder" /></header>
+            <section className="faculty-panel"><SkeletonBlock className="p360-line-heading" /><div className="p360-faculty-form-grid">{[1,2,3].map(item => <SkeletonBlock className="p360-faculty-field-placeholder" key={item} />)}</div><SkeletonBlock className="p360-faculty-submit-placeholder" /></section>
+            <section className="faculty-panel"><SkeletonBlock className="p360-line-heading" /><div className="p360-table-skeleton">{Array.from({length:5},(_,row)=><div className="p360-table-skeleton-row" style={{"--skeleton-columns":5}} key={row}>{Array.from({length:5},(_,col)=><SkeletonBlock className="p360-line-medium" key={col}/>)}</div>)}</div></section>
+        </main>
+    );
+}
+
 export function TableSkeleton({ rows = 6, columns = 5 }) {
     return (
         <div className="p360-table-skeleton" role="status" aria-label="Loading table" aria-busy="true">
