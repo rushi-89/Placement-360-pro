@@ -29,7 +29,7 @@ const PlacementStudents = () => {
                 limit: "10",
                 search,
                 branch: branchFilter,
-                graduationYear: yearFilter
+                studyYear: yearFilter
             });
 
             // Only send isActive when the officer explicitly chooses a status.
@@ -173,11 +173,11 @@ const PlacementStudents = () => {
                             setPage(1);
                         }}
                     >
-                        <option value="">All Graduation Years</option>
-                        <option value="2026">2026</option>
-                        <option value="2027">2027</option>
-                        <option value="2028">2028</option>
-                        <option value="2029">2029</option>
+                        <option value="">All Study Years</option>
+                        <option value="1">First year</option>
+                        <option value="2">Second year</option>
+                        <option value="3">Third year</option>
+                        <option value="4">Final year</option>
                     </select>
 
                 </div>
@@ -198,6 +198,7 @@ const PlacementStudents = () => {
                                     <th>Name</th>
                                     <th>Email</th>
                                     <th>Branch</th>
+                                    <th>Academic Year</th>
                                     <th>Graduation Year</th>
                                     <th>Status</th>
                                     <th>Actions</th>
@@ -210,6 +211,7 @@ const PlacementStudents = () => {
                                         <td>{student.name}</td>
                                         <td>{student.email}</td>
                                         <td>{student.branch ? getDepartmentDisplayName(student.branch) : "N/A"}</td>
+                                        <td>{student.academicYearInfo?.yearLabel || "Needs review"}</td>
                                         <td>{student.graduationYear || "N/A"}</td>
 
                                         <td>
