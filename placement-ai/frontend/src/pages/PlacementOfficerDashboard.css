@@ -47,7 +47,36 @@
 .placement-dashboard .stat-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--card-tint); color: #315d9c; font-size: 18px; font-weight: 700; }
 .active-card .stat-icon { color: #16845e; } .inactive-card .stat-icon { color: #a66a1e; }
 .stat-card p { margin: 16px 0 4px; color: #62728b; font-size: 13px; font-weight: 600; }
-.stat-card h3 { margin: 0; color: #152542; font-size: 32px; font-weight: 800; letter-spacing: -1px; }
+.placement-dashboard .stat-card h3 {
+    position: relative;
+    z-index: 1;
+    display: block;
+    margin: 2px 0 0;
+    color: #152542;
+    font-size: 32px !important;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -1px;
+    font-variant-numeric: tabular-nums;
+}
+.placement-dashboard .stat-card p {
+    position: relative;
+    z-index: 1;
+    margin: 16px 0 6px;
+    line-height: 1.4;
+}
+.placement-dashboard .stat-foot {
+    position: relative;
+    z-index: 1;
+    margin-top: 8px;
+    line-height: 1.4;
+}
+.placement-dashboard .stat-card {
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
 .stat-foot { display: block; margin-top: 7px; color: #8a98ad; font-size: 11px; }
 .quick-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .action-card { display: flex; align-items: center; gap: 17px; padding: 22px; border: 1px solid #e4eaf3; border-radius: 15px; background: white; text-decoration: none; box-shadow: 0 5px 18px rgba(24, 44, 78, .04); transition: .2s; }
