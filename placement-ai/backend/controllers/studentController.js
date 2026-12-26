@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import Interview from "../models/Interview.js";
 import { normalizeDepartment } from "../utils/departmentUtils.js";
 import MentorFeedback from "../models/MentorFeedback.js";
+import { classifyStudentAcademicYear } from "../utils/academicYear.js";
 export const createStudent = async (req, res) => {
     try {
         const {
@@ -262,5 +263,36 @@ export const getStudentMentorFeedback = async (req, res) => {
             success: false,
             message: "Failed to retrieve mentoring feedback."
         });
+    }
+};
+
+
+// Resolve the student's year from the server-managed graduation year.
+export const getStudentAcademicYear = async (req, res) => {
+    try {
+        const studentId = req.user.id;
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+
+        const student = await Student.findById(studentId).select("name email branch graduationYear role");
+        if (!student || student.role !== "student") {
+            return res.status(404).json({ success: false, message: "Student not found." });
+        }
+
+        const academicYear = classifyStudentAcademicYear(student.graduationYear);
+        return res.status(200).json({
+            success: true,
+            student: {
+                name: student.name,
+                email: student.email,
+                branch: student.branch || "",
+                graduationYear: student.graduationYear || null
+            },
+            academicYear
+        });
+    } catch (error) {
+        console.error("Student academic year lookup error:", error);
+        return res.status(500).json({ success: false, message: "Unable to determine your academic year." });
     }
 };
