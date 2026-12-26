@@ -5,6 +5,7 @@ import "./StudentPerformanceAnalytics.css";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { AnalyticsSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
+import CountUpNumber from "../components/CountUpNumber";
 
 const StudentPerformanceAnalytics = () => {
     const [analytics, setAnalytics] = useState(null);
@@ -53,27 +54,27 @@ return (
             <div className="analytics-stats">
                 <div className="analytics-card">
                     <p>Total Interviews</p>
-                    <h3>{analytics.totalInterviews}</h3>
+                    <h3><CountUpNumber value={analytics.totalInterviews} /></h3>
                 </div>
 
                 <div className="analytics-card">
                     <p>Completed Interviews</p>
-                    <h3>{analytics.completedInterviews}</h3>
+                    <h3><CountUpNumber value={analytics.completedInterviews} /></h3>
                 </div>
 
                 <div className="analytics-card">
                     <p>Pending Interviews</p>
-                    <h3>{analytics.pendingInterviews}</h3>
+                    <h3><CountUpNumber value={analytics.pendingInterviews} /></h3>
                 </div>
 
                 <div className="analytics-card">
                     <p>Average Score</p>
-                    <h3>{analytics.overallAverageScore.toFixed(2)}</h3>
+                    <h3><CountUpNumber value={analytics.overallAverageScore} decimals={2} /></h3>
                 </div>
 
                 <div className="analytics-card">
                     <p>Highest Score</p>
-                    <h3>{analytics.highestScore.toFixed(2)}</h3>
+                    <h3><CountUpNumber value={analytics.highestScore} decimals={2} /></h3>
                 </div>
             </div>
         </section>
