@@ -4,8 +4,9 @@ import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
 import { getInterviewHistory } from "../services/interviewService";
 import { getDepartmentDisplayName } from "../constants/departments";
-import { DashboardSkeleton } from "../components/SkeletonLoader";
+import { StudentDashboardContentSkeleton } from "../components/SkeletonLoader";
 import CountUpNumber from "../components/CountUpNumber";
+import StudentSidebar from "../components/StudentSidebar";
 function StudentDashboard() {
     const navigate = useNavigate();
 
@@ -140,45 +141,7 @@ const menuItems = [
     return (
         <div className="student-layout">
 
-            <aside className="student-sidebar">
-                <div className="student-brand">
-                    Placement <span>360</span>
-                </div>
-
-                <p className="sidebar-label">MAIN MENU</p>
-
-                <nav className="student-nav">
-    {menuItems.map((item) => (
-        <div
-            key={item.name}
-            className={`nav-item ${item.active ? "active" : ""}`}
-           onClick={() => item.section
-                ? document.getElementById(item.section)?.scrollIntoView({ behavior: "smooth" })
-                : handleMenuClick(item)}
-            style={{
-                cursor: item.path || item.section ? "pointer" : "default"
-            }}
-        >
-            <span>{item.icon}</span>
-            {item.name}
-        </div>
-    ))}
-</nav>
-
-                <div className="sidebar-bottom">
-                    <div className="sidebar-help">
-                        <h4>Need help?</h4>
-                        <p>Prepare smarter with Placement 360.</p>
-                    </div>
-
-                    <button
-                        className="logout-button"
-                        onClick={handleLogout}
-                    >
-                        ↪ Logout
-                    </button>
-                </div>
-            </aside>
+            <StudentSidebar />
 
             <main className="student-main">
 
@@ -229,7 +192,7 @@ const menuItems = [
                 </section>
 
                 {loading ? (
-                    <DashboardSkeleton />
+                    <StudentDashboardContentSkeleton />
                 ) : error ? (
                     <p style={{ color: "#ff6b6b" }}>{error}</p>
                 ) : (
