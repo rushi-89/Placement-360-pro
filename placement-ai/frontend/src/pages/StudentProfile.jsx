@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
 import "./StudentProfile.css";
+import StudentSidebar from "../components/StudentSidebar";
 import { DEPARTMENTS, normalizeDepartment, getDepartmentDisplayName } from "../constants/departments";
 
 function StudentProfile() {
@@ -166,7 +167,7 @@ function StudentProfile() {
     };
 
     return (
-        <div className="profile-page">
+        <><StudentSidebar /><div className="profile-page">
             <div className="profile-header">
                 <button onClick={() => navigate("/dashboard")}>
                     ← Back to Dashboard
@@ -395,7 +396,7 @@ function StudentProfile() {
                     </div>
                 </form>
             </div>
-        </div>
+        </div></>
     );
 }
 
