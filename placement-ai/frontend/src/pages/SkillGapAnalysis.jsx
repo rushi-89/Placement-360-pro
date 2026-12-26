@@ -45,9 +45,6 @@ function SkillGapAnalysis() {
                 <div className="analysis-error">
                     <h2>Analysis Failed</h2>
                     <p>{error}</p>
-                    <button onClick={() => navigate("/dashboard")}>
-                        Back to Dashboard
-                    </button>
                 </div>
             </div>
         );
@@ -60,10 +57,6 @@ function SkillGapAnalysis() {
                     <h1>Skill Gap Analysis</h1>
                     <p>Understand your strengths and improve your weaknesses.</p>
                 </div>
-                
-                <button onClick={() => navigate("/dashboard")}>
-                    Dashboard
-                </button>
             </header>
 
             <section className="analysis-summary">
@@ -130,12 +123,6 @@ function SkillGapAnalysis() {
 >
     Generate My Learning Roadmap
 </button>
-            <button
-                className="analysis-back-button"
-                onClick={() => navigate("/dashboard")}
-            >
-                Back to Dashboard
-            </button>
         </div>
     );
 }
