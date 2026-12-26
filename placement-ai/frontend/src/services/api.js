@@ -1,6 +1,12 @@
 const configuredApiUrl = import.meta.env.VITE_API_URL || "https://placement-360-pro.onrender.com";
-const normalizedApiUrl = configuredApiUrl.replace(/\\/+$/, "").replace(/\\/api$/i, "");
-const BASE_URL = `${normalizedApiUrl}/api`;
+let normalizedApiUrl = configuredApiUrl;
+while (normalizedApiUrl.endsWith("/")) {
+    normalizedApiUrl = normalizedApiUrl.slice(0, -1);
+}
+if (!normalizedApiUrl.toLowerCase().endsWith("/api")) {
+    normalizedApiUrl += "/api";
+}
+const BASE_URL = normalizedApiUrl;
 
 export const apiRequest = async (endpoint, options = {}) => {
     const token = localStorage.getItem("token");
