@@ -11,6 +11,7 @@ import LearningRoadmap from "./pages/LearningRoadmap";
 import InterviewHistory from "./pages/InterviewHistory";
 import StudentProfile from "./pages/StudentProfile";
 import ProtectedRoute from "./components/ProtectedRoute";
+import FinalYearStudentRoute from "./components/FinalYearStudentRoute";
 import PublicRoute from "./components/PublicRoute";
 import PlacementStudents from "./pages/PlacementStudents";
 import StudentPerformanceAnalytics from "./pages/StudentPerformanceAnalytics";
@@ -38,7 +39,7 @@ function App() {
             <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
-                    <Route path="/student-placement-drives" element={<StudentPlacementDrives />} />
+                    <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>
                     <Route path="/faculty-dashboard" element={<FacultyDashboard />} />
