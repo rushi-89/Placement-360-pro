@@ -233,3 +233,132 @@
         margin-left: 0;
     }
 }
+
+
+/* Consistent content canvas: predictable spacing beside the fixed sidebar. */
+:root {
+    --placement-sidebar-width: 252px;
+    --placement-content-gutter: clamp(24px, 3vw, 48px);
+}
+
+.shared-placement-nav.placement-officer-sidebar {
+    width: var(--placement-sidebar-width) !important;
+    padding: 30px 18px 20px;
+}
+
+.placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+.placement-students-page,
+.analytics-page,
+.faculty-management,
+.drives-page .drives-content {
+    box-sizing: border-box;
+    width: calc(100% - var(--placement-sidebar-width));
+    max-width: none;
+    min-width: 0;
+    margin-left: var(--placement-sidebar-width);
+    margin-right: 0;
+    padding: 36px var(--placement-content-gutter) 48px;
+}
+
+.placement-dashboard:has(.shared-placement-nav) .dashboard-content {
+    padding-top: 38px;
+}
+
+.placement-students-page,
+.analytics-page,
+.faculty-management,
+.drives-page .drives-content {
+    min-height: 100vh;
+}
+
+.placement-students-page > *,
+.analytics-page > *,
+.faculty-management > *,
+.drives-page .drives-content > * {
+    max-width: 1440px;
+}
+
+.placement-students-page .students-header,
+.analytics-page .analytics-header,
+.faculty-management .faculty-page-header {
+    margin-bottom: 30px;
+}
+
+.placement-students-page .students-section,
+.analytics-page .analytics-section,
+.faculty-management .faculty-panel,
+.drives-page .drive-panel {
+    margin-bottom: 24px;
+}
+
+.placement-students-page .students-section,
+.analytics-page .analytics-card,
+.analytics-page .analytics-table-container,
+.faculty-management .faculty-panel,
+.drives-page .drive-panel {
+    min-width: 0;
+}
+
+.drives-page .drives-content {
+    padding-top: 36px;
+}
+
+.drives-page .drives-hero {
+    margin-bottom: 28px;
+}
+
+@media (min-width: 1500px) {
+    .placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+    .placement-students-page,
+    .analytics-page,
+    .faculty-management,
+    .drives-page .drives-content {
+        padding-left: 52px;
+        padding-right: 52px;
+    }
+}
+
+@media (max-width: 1100px) and (min-width: 761px) {
+    :root { --placement-sidebar-width: 224px; }
+    .shared-placement-nav.placement-officer-sidebar {
+        width: var(--placement-sidebar-width) !important;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+    .placement-students-page,
+    .analytics-page,
+    .faculty-management,
+    .drives-page .drives-content {
+        padding: 30px 24px 40px;
+    }
+}
+
+@media (max-width: 760px) {
+    :root { --placement-sidebar-width: 0px; }
+    .shared-placement-nav.placement-officer-sidebar {
+        width: 100% !important;
+        padding: 12px 16px 10px;
+    }
+    .placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+    .placement-students-page,
+    .analytics-page,
+    .faculty-management,
+    .drives-page .drives-content {
+        width: 100%;
+        max-width: none;
+        min-height: auto;
+        margin: 0;
+        padding: 24px 18px 36px;
+    }
+}
+
+@media (max-width: 480px) {
+    .placement-dashboard:has(.shared-placement-nav) .dashboard-content,
+    .placement-students-page,
+    .analytics-page,
+    .faculty-management,
+    .drives-page .drives-content {
+        padding: 20px 14px 30px;
+    }
+}
