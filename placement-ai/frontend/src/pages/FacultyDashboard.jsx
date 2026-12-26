@@ -16,6 +16,9 @@ export default function FacultyDashboard() {
     const [mentorSaving, setMentorSaving] = useState(false);
     const [mentorError, setMentorError] = useState("");
     const [mentorForm, setMentorForm] = useState({ feedback: "", strengths: "", improvementAreas: "", actionItems: "", followUpDate: "" });
+    const [currentAffairs, setCurrentAffairs] = useState([]);
+    const [currentAffairsLoading, setCurrentAffairsLoading] = useState(true);
+    const [currentAffairsError, setCurrentAffairsError] = useState("");
 
 
     const navigate = useNavigate();
@@ -34,6 +37,15 @@ export default function FacultyDashboard() {
     }, []);
 
     useEffect(() => { loadDashboard(); }, [loadDashboard]);
+
+    useEffect(() => {
+        let active = true;
+        apiRequest("/news?category=current")
+            .then(result => { if (active) setCurrentAffairs(Array.isArray(result.articles) ? result.articles.slice(0, 3) : []); })
+            .catch(err => { if (active) setCurrentAffairsError(err.message || "Current affairs are temporarily unavailable."); })
+            .finally(() => { if (active) setCurrentAffairsLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     const openStudentDetails = async (studentId) => {
         setSelectedStudent(null);
@@ -179,6 +191,28 @@ export default function FacultyDashboard() {
                         <p>{stats.totalStudents ?? 0} students currently assigned</p>
                         <div className="faculty-side-foot"><i /> Placement readiness workspace</div>
                     </div>
+                </section>
+
+                <section className="faculty-section faculty-current-affairs">
+                    <div className="faculty-section-head">
+                        <div><p className="faculty-section-kicker">ENGINEERING & INDUSTRY UPDATES</p><h2>Current affairs for your department</h2>
+                            <p className="faculty-description">Recent technology, research and engineering developments relevant to your assigned department.</p></div>
+                        <Link className="faculty-news-link" to="/news">View all news <span aria-hidden="true">↗</span></Link>
+                    </div>
+                    {currentAffairsLoading ? (
+                        <div className="faculty-news-grid" aria-label="Loading current affairs">{[1, 2, 3].map(item => <div className="faculty-news-skeleton" key={item} />)}</div>
+                    ) : currentAffairsError ? (
+                        <div className="faculty-news-message">{currentAffairsError} <Link to="/news">Open news page</Link></div>
+                    ) : currentAffairs.length ? (
+                        <div className="faculty-news-grid">{currentAffairs.map((article, index) => (
+                            <article className="faculty-news-card" key={article.link || index}>
+                                <div className="faculty-news-meta"><span>{article.source || "News"}</span><time>{article.publishedAt ? new Date(article.publishedAt).toLocaleDateString() : "Recent"}</time></div>
+                                <h3>{article.title}</h3>
+                                {article.description && <p>{article.description}</p>}
+                                <a href={article.link} target="_blank" rel="noopener noreferrer">Read article ↗</a>
+                            </article>
+                        ))}</div>
+                    ) : <div className="faculty-news-message">No current affairs articles are available right now. <Link to="/news">Open the full news feed</Link></div>}
                 </section>
 
                 <section className="faculty-section">
