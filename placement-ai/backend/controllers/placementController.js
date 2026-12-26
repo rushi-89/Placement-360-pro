@@ -10,226 +10,303 @@ import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues,
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
     normalizeDepartmentList(Array.isArray(branches) ? branches : [fallbackBranch]);
 
-// Bulk import students from Excel
+// Parse a CSV line matrix without requiring an additional runtime dependency.
+const parseCsvMatrix = (source) => {
+    const input = source.replace(/^\uFEFF/, "");
+    const rows = [];
+    let row = [];
+    let field = "";
+    let quoted = false;
 
-export const importStudents = async (req, res) => {
+    for (let index = 0; index < input.length; index += 1) {
+        const char = input[index];
+        if (char === '"') {
+            if (quoted && input[index + 1] === '"') {
+                field += '"';
+                index += 1;
+            } else {
+                quoted = !quoted;
+            }
+        } else if (char === "," && !quoted) {
+            row.push(field);
+            field = "";
+        } else if ((char === "\n" || char === "\r") && !quoted) {
+            if (char === "\r" && input[index + 1] === "\n") index += 1;
+            row.push(field);
+            if (row.some(value => String(value).trim() !== "")) rows.push(row);
+            row = [];
+            field = "";
+        } else {
+            field += char;
+        }
+    }
+
+    if (quoted) {
+        throw new Error("The CSV contains an unclosed quoted value.");
+    }
+
+    row.push(field);
+    if (row.some(value => String(value).trim() !== "")) rows.push(row);
+    return rows;
+};
+
+const normalizeImportHeader = value =>
+    String(value || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+
+const readStudentUploadRows = async file => {
+    const extension = String(file.originalname || "").split(".").pop().toLowerCase();
+
+    if (extension === "csv") {
+        return parseCsvMatrix(file.buffer.toString("utf8"));
+    }
+
+    if (extension === "xlsx") {
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.load(file.buffer);
+        const worksheet = workbook.worksheets[0];
+        if (!worksheet) return [];
+
+        const matrix = [];
+        worksheet.eachRow({ includeEmpty: false }, row => {
+            matrix.push(row.values.slice(1).map(cell => {
+                if (cell === null || cell === undefined) return "";
+                if (typeof cell === "object" && "text" in cell) return String(cell.text || "");
+                if (typeof cell === "object" && "result" in cell) return String(cell.result ?? "");
+                return String(cell);
+            }));
+        });
+        return matrix;
+    }
+
+    throw new Error("Unsupported file type. Upload a .csv or .xlsx file.");
+};
+
+const validateStudentUpload = async file => {
+    const matrix = await readStudentUploadRows(file);
+    if (matrix.length < 2) {
+        return {
+            totalRows: 0,
+            validStudents: [],
+            errors: [{ row: 1, message: "The file contains a header row but no student records." }]
+        };
+    }
+
+    const headerMap = new Map();
+    matrix[0].forEach((header, index) => {
+        const normalized = normalizeImportHeader(header);
+        if (normalized) headerMap.set(normalized, index);
+    });
+
+    const aliases = {
+        name: ["name", "fullname", "studentname"],
+        email: ["email", "emailid", "studentemail"],
+        branch: ["branch", "department"],
+        graduationYear: ["graduationyear", "graduation", "passoutyear", "yearofgraduation"],
+        skills: ["skills", "technicalskills"]
+    };
+    const columnIndex = {};
+    for (const [field, options] of Object.entries(aliases)) {
+        columnIndex[field] = options.map(option => headerMap.get(option)).find(index => index !== undefined);
+    }
+
+    const requiredFields = ["name", "email", "branch", "graduationYear"];
+    const missingColumns = requiredFields.filter(field => columnIndex[field] === undefined);
+    if (missingColumns.length) {
+        return {
+            totalRows: matrix.length - 1,
+            validStudents: [],
+            errors: [{
+                row: 1,
+                message: "Missing required columns: " + missingColumns.join(", ") + ". Required headers: name, email, branch, graduationYear."
+            }]
+        };
+    }
+
+    const approvedBranches = new Set([
+        "CSE", "IT", "ENTC", "Mechanical", "Electrical",
+        "Civil", "Chemical", "Instrumentation", "Textile"
+    ].map(value => normalizeDepartment(value)));
+    const seenEmails = new Set();
+    const validStudents = [];
+    const errors = [];
+
+    for (let index = 1; index < matrix.length; index += 1) {
+        const row = matrix[index];
+        const valueAt = field => columnIndex[field] === undefined
+            ? ""
+            : String(row[columnIndex[field]] ?? "").trim();
+
+        const name = valueAt("name");
+        const email = valueAt("email").toLowerCase();
+        const rawBranch = valueAt("branch");
+        const branch = normalizeDepartment(rawBranch);
+        const graduationYearText = valueAt("graduationYear");
+        const graduationYear = Number(graduationYearText);
+        const skillsValue = valueAt("skills");
+
+        if (!name && !email && !rawBranch && !graduationYearText && !skillsValue) continue;
+
+        const rowErrors = [];
+        if (!name || name.length > 100) rowErrors.push("Name is required and must be 100 characters or fewer.");
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) rowErrors.push("A valid email address is required.");
+        if (!rawBranch || !approvedBranches.has(branch)) rowErrors.push("Branch is missing or is not an approved Placement 360 branch.");
+        if (!/^\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+            rowErrors.push("Graduation year must be a four-digit year between 2000 and 2100.");
+        }
+        if (email && seenEmails.has(email)) rowErrors.push("Duplicate email address in this file.");
+
+        if (rowErrors.length) {
+            errors.push({ row: index + 1, name, email, message: rowErrors.join(" ") });
+            continue;
+        }
+
+        seenEmails.add(email);
+        validStudents.push({
+            name,
+            email,
+            branch,
+            graduationYear,
+            skills: skillsValue
+                ? [...new Set(skillsValue.split(/[;,]/).map(skill => skill.trim()).filter(Boolean))]
+                : [],
+            role: "student",
+            isActive: false,
+            sourceRow: index + 1
+        });
+    }
+
+    const emails = validStudents.map(student => student.email);
+    const existingStudents = emails.length
+        ? await Student.find({ email: { $in: emails } }).select("email")
+        : [];
+    const existingEmails = new Set(existingStudents.map(student => student.email));
+    const newStudents = [];
+
+    for (const student of validStudents) {
+        if (existingEmails.has(student.email)) {
+            errors.push({
+                row: student.sourceRow,
+                name: student.name,
+                email: student.email,
+                message: "This email address already exists in Placement 360."
+            });
+        } else {
+            const { sourceRow, ...record } = student;
+            newStudents.push({ ...record, sourceRow });
+        }
+    }
+
+    return {
+        totalRows: matrix.length - 1,
+        validStudents: newStudents,
+        errors
+    };
+};
+
+// Preview is read-only: no student records are created until the officer confirms.
+export const previewStudents = async (req, res) => {
     try {
         if (!req.file) {
-            return res.status(400).json({
-                success: false,
-                message: "Please upload an Excel file."
-            });
+            return res.status(400).json({ success: false, message: "Please upload a CSV or XLSX file." });
         }
 
-        // Read Excel file
-        const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.load(req.file.buffer);
+        const preview = await validateStudentUpload(req.file);
+        const records = preview.validStudents.map(({ sourceRow, ...student }) => ({
+            ...student,
+            row: sourceRow
+        }));
 
-        const worksheet = workbook.worksheets[0];
-
-        if (!worksheet || worksheet.rowCount < 2) {
-            return res.status(400).json({
-                success: false,
-                message: "Excel file contains no student data."
-            });
-        }
-
-        // Read column headers
-        const headers = {};
-
-        worksheet.getRow(1).eachCell((cell, colNumber) => {
-            const header = cell.text.trim().toLowerCase();
-
-            if (header) {
-                headers[header] = colNumber;
-            }
+        return res.status(200).json({
+            success: true,
+            message: "Validation completed. Review the records before importing.",
+            summary: {
+                totalRows: preview.totalRows,
+                validRecords: records.length,
+                invalidRecords: preview.errors.length
+            },
+            records: records.slice(0, 100),
+            recordsPreviewLimited: records.length > 100,
+            errors: preview.errors
         });
+    } catch (error) {
+        console.error("Student import preview error:", error);
+        return res.status(400).json({
+            success: false,
+            message: error.message || "Unable to validate the uploaded student file."
+        });
+    }
+};
 
-        const requiredColumns = [
-            "name",
-            "email",
-            "branch",
-            "graduationyear"
-        ];
-
-        const missingColumns = requiredColumns.filter(
-            column => !headers[column]
-        );
-
-        if (missingColumns.length > 0) {
+// Import only after a preview has been reviewed and explicitly confirmed.
+export const importStudents = async (req, res) => {
+    try {
+        if (req.body.confirmImport !== "true") {
             return res.status(400).json({
                 success: false,
-                message: "Missing required Excel columns.",
-                missingColumns
+                message: "Review the student file and confirm the import before records are created."
             });
         }
 
-        const validStudents = [];
-        const errors = [];
-        const seenEmails = new Set();
+        if (!req.file) {
+            return res.status(400).json({ success: false, message: "Please upload the same CSV or XLSX file again to confirm the import." });
+        }
 
-        // Process Excel rows
-        for (let rowNumber = 2; rowNumber <= worksheet.rowCount; rowNumber++) {
-            const row = worksheet.getRow(rowNumber);
-
-            const name = row.getCell(headers.name).text.trim();
-            const email = row.getCell(headers.email).text.trim().toLowerCase();
-            const branch = row.getCell(headers.branch).text.trim();
-
-            const graduationYear = Number(
-                row.getCell(headers.graduationyear).text.trim()
-            );
-
-            const skillsValue = headers.skills
-                ? row.getCell(headers.skills).text.trim()
-                : "";
-
-            // Skip completely empty rows
-            if (!name && !email && !branch && !skillsValue &&
-                !row.getCell(headers.graduationyear).text.trim()) {
-                continue;
-            }
-
-            // Required fields validation
-            if (!name || !email || !branch ||
-                !Number.isInteger(graduationYear)) {
-                errors.push({
-                    row: rowNumber,
-                    email,
-                    message: "Required student details are missing or invalid."
-                });
-                continue;
-            }
-
-            // Email validation
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                errors.push({
-                    row: rowNumber,
-                    email,
-                    message: "Invalid email address."
-                });
-                continue;
-            }
-
-            // Graduation year validation
-            if (graduationYear < 2000 || graduationYear > 2100) {
-                errors.push({
-                    row: rowNumber,
-                    email,
-                    message: "Graduation year must be between 2000 and 2100."
-                });
-                continue;
-            }
-
-            // Duplicate email in Excel
-            if (seenEmails.has(email)) {
-                errors.push({
-                    row: rowNumber,
-                    email,
-                    message: "Duplicate email in Excel file."
-                });
-                continue;
-            }
-
-            seenEmails.add(email);
-
-            validStudents.push({
-                name,
-                email,
-                branch: normalizeDepartment(branch),
-                graduationYear,
-                skills: skillsValue
-                    ? skillsValue.split(",").map(skill => skill.trim()).filter(Boolean)
-                    : [],
-                role: "student",
-                isActive: false
+        const preview = await validateStudentUpload(req.file);
+        if (!preview.validStudents.length) {
+            return res.status(400).json({
+                success: false,
+                message: "There are no valid new student records to import.",
+                summary: {
+                    totalRows: preview.totalRows,
+                    imported: 0,
+                    skipped: preview.errors.length
+                },
+                errors: preview.errors
             });
         }
 
-        // Check duplicate emails in MongoDB
-        const emails = validStudents.map(student => student.email);
-
-        const existingStudents = await Student.find({
-            email: { $in: emails }
-        }).select("email");
-
-        const existingEmails = new Set(
-            existingStudents.map(student => student.email)
-        );
-
-        const newStudents = validStudents.filter(student => {
-            if (existingEmails.has(student.email)) {
-                errors.push({
-                    email: student.email,
-                    message: "Email already exists in database."
-                });
-                return false;
-            }
-
-            return true;
-        });
-
-        // Bulk insert with partial failure handling
+        const documents = preview.validStudents.map(({ sourceRow, ...student }) => student);
         let importedCount = 0;
-
-        if (newStudents.length > 0) {
-            const operations = newStudents.map(student => ({
-                insertOne: {
-                    document: student
-                }
-            }));
-
-            try {
-                const result = await Student.bulkWrite(
-                    operations,
-                    { ordered: false }
-                );
-
-                importedCount = result.insertedCount;
-
-            } catch (error) {
-                // Some records may have been inserted successfully
-                importedCount = error.result?.insertedCount || 0;
-
-                if (error.writeErrors) {
-                    error.writeErrors.forEach(writeError => {
-                        const student = newStudents[writeError.index];
-
-                        errors.push({
-                            email: student?.email || "",
-                            message: writeError.errmsg ||
-                                "Failed to insert student."
-                        });
+        try {
+            const result = await Student.bulkWrite(
+                documents.map(student => ({ insertOne: { document: student } })),
+                { ordered: false }
+            );
+            importedCount = result.insertedCount;
+        } catch (error) {
+            importedCount = error.result?.insertedCount || 0;
+            if (error.writeErrors) {
+                error.writeErrors.forEach(writeError => {
+                    const failedStudent = documents[writeError.index];
+                    preview.errors.push({
+                        email: failedStudent?.email || "",
+                        message: writeError.errmsg || "Failed to insert student."
                     });
-                } else {
-                    throw error;
-                }
+                });
+            } else {
+                throw error;
             }
         }
 
         return res.status(200).json({
             success: true,
-            message: "Excel import completed.",
+            message: "Student import completed.",
             summary: {
-                totalRows: worksheet.rowCount - 1,
-                validRecords: validStudents.length,
+                totalRows: preview.totalRows,
+                validRecords: documents.length,
                 imported: importedCount,
-                skipped: errors.length
+                skipped: preview.errors.length
             },
-            errors
+            errors: preview.errors
         });
-
     } catch (error) {
-        console.error("Excel import error:", error);
-
+        console.error("Student import error:", error);
         return res.status(500).json({
             success: false,
             message: "Failed to import students."
         });
     }
 };
-
-
 
 // Create one student manually and send a secure password-setup invitation.
 export const createStudent = async (req, res) => {
