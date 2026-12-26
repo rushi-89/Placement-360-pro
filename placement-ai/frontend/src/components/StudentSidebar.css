@@ -1,0 +1,18 @@
+.p360-student-sidebar{position:fixed;inset:0 auto 0 0;z-index:1300;width:252px;height:100vh;box-sizing:border-box;display:flex;flex-direction:column;padding:28px 18px 20px;background:#fff;border-right:1px solid #e3ebed;color:#173442;overflow-y:auto}
+.p360-student-brand{display:block;margin:0 6px 34px;color:#173442;text-decoration:none;font-size:22px;font-weight:800;white-space:nowrap}
+.p360-student-brand span{color:#087f8c}.p360-student-brand small{display:block;margin-top:5px;color:#82949b;font-size:9px;letter-spacing:1.6px}
+.p360-student-sidebar-label{margin:0 10px 10px;color:#93a2a8;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.p360-student-sidebar nav{display:flex;flex-direction:column;gap:5px}
+.p360-student-sidebar nav a{display:flex;align-items:center;gap:12px;min-height:44px;padding:10px 12px;border-radius:9px;color:#586d76;text-decoration:none;font-size:13px;font-weight:650;transition:background .16s,color .16s}
+.p360-student-sidebar nav a span{width:22px;text-align:center;color:#80949a;font-size:17px}
+.p360-student-sidebar nav a:hover,.p360-student-sidebar nav a.active{background:#eaf6f5;color:#087f8c}
+.p360-student-sidebar nav a.active{box-shadow:inset 3px 0 #15939b}.p360-student-sidebar nav a.active span{color:#087f8c}
+.p360-student-sidebar-bottom{margin-top:auto;padding-top:24px}.p360-student-sidebar-bottom>div{padding:15px;background:#f2f7f7;border:1px solid #e5eeee;border-radius:10px}
+.p360-student-sidebar-bottom b{font-size:12px}.p360-student-sidebar-bottom p{margin:6px 0 0;color:#75878e;font-size:11px;line-height:1.5}
+.p360-student-sidebar-bottom button{width:100%;margin-top:12px;padding:11px;border:1px solid #e3dede;border-radius:8px;background:#fff;color:#a34f4f;font-size:12px;font-weight:650;cursor:pointer}
+@media(max-width:760px){.p360-student-sidebar{position:sticky;top:0;inset:auto;width:100%;height:auto;min-height:0;padding:10px 14px 8px;overflow:visible;border-right:0;border-bottom:1px solid #e3ebed;box-shadow:0 2px 10px rgba(20,48,60,.04)}
+.p360-student-brand{margin:0 4px 8px;font-size:18px}.p360-student-brand small,.p360-student-sidebar-label,.p360-student-sidebar-bottom{display:none}
+.p360-student-sidebar nav{flex-direction:row;overflow-x:auto;gap:4px;padding-bottom:2px;scrollbar-width:thin}
+.p360-student-sidebar nav a{flex:0 0 auto;min-height:38px;padding:8px 10px;font-size:11px;gap:6px;white-space:nowrap}
+.p360-student-sidebar nav a.active{box-shadow:inset 0 -3px #15939b}
+}
