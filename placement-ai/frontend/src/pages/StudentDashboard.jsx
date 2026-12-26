@@ -5,6 +5,7 @@ import "./StudentDashboard.css";
 import { getInterviewHistory } from "../services/interviewService";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { DashboardSkeleton } from "../components/SkeletonLoader";
+import CountUpNumber from "../components/CountUpNumber";
 function StudentDashboard() {
     const navigate = useNavigate();
 
@@ -238,27 +239,27 @@ const menuItems = [
                             <div className="stat-card">
                                 <div className="stat-icon purple">✧</div>
                                 <p>Interviews Completed</p>
-                                <h2>{dashboard.completedInterviews}</h2>
+                                <h2><CountUpNumber value={dashboard.completedInterviews} /></h2>
                                 <span>Keep practicing!</span>
                             </div>
 
                             <div className="stat-card">
                                 <div className="stat-icon blue">◎</div>
                                 <p>Average Score</p>
-<h2>{Math.round(dashboard.averageScore)}/100</h2>                                <span>Across your answers</span>
+<h2><CountUpNumber value={Math.round(dashboard.averageScore)} suffix="/100" /></h2>                                <span>Across your answers</span>
                             </div>
 
                             <div className="stat-card">
                                 <div className="stat-icon green">↗</div>
                                 <p>Questions Attempted</p>
-                                <h2>{dashboard.totalQuestionsAttempted}</h2>
+                                <h2><CountUpNumber value={dashboard.totalQuestionsAttempted} /></h2>
                                 <span>Keep learning!</span>
                             </div>
 
                             <div className="stat-card">
                                 <div className="stat-icon orange">◷</div>
                                 <p>Total Interviews</p>
-                                <h2>{dashboard.totalInterviews}</h2>
+                                <h2><CountUpNumber value={dashboard.totalInterviews} /></h2>
                                 <span>Including incomplete interviews</span>
                             </div>
 
@@ -280,7 +281,7 @@ const menuItems = [
                                 <div className="performance-content">
                                     <div className="score-circle">
                                         <div>
-<h2>{Math.round(dashboard.averageScore)}/100</h2>                                            <span>Average score</span>
+<h2><CountUpNumber value={Math.round(dashboard.averageScore)} suffix="/100" /></h2>                                            <span>Average score</span>
                                         </div>
                                     </div>
 
