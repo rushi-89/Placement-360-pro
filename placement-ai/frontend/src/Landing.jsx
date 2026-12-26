@@ -7,7 +7,6 @@ import {
   BookOpenCheck,
   BrainCircuit,
   BriefcaseBusiness,
-  Check,
   ChevronRight,
   GraduationCap,
   Menu,
@@ -146,41 +145,6 @@ function Navbar({ onLogin }) {
         </div>
       )}
     </header>
-  );
-}
-
-function DashboardPreview() {
-  const preparationStages = [
-    { number: "01", title: "Know where you stand", detail: "Understand your current strengths and areas to develop.", icon: Target },
-    { number: "02", title: "Practice with direction", detail: "Prepare for interviews with focused, role-relevant practice.", icon: Mic2 },
-    { number: "03", title: "Build steady progress", detail: "Use feedback and a clear learning plan to keep improving.", icon: TrendingUp },
-  ];
-
-  return (
-    <aside className="landing-preparation-panel" aria-label="How Placement 360 supports your preparation">
-      <div className="landing-preparation-panel-heading">
-        <span className="landing-preparation-label">YOUR PREPARATION, MADE CLEAR</span>
-        <h2>A practical path to your next opportunity.</h2>
-        <p>Know what to work on, practise with purpose and keep moving forward.</p>
-      </div>
-      <div className="landing-preparation-stages">
-        {preparationStages.map(({ number, title, detail, icon: Icon }) => (
-          <article className="landing-preparation-stage" key={number}>
-            <span className="landing-preparation-stage-number">{number}</span>
-            <span className="landing-preparation-stage-icon"><Icon size={19} strokeWidth={1.8} /></span>
-            <div className="landing-preparation-stage-copy">
-              <h3>{title}</h3>
-              <p>{detail}</p>
-            </div>
-            <Check className="landing-preparation-stage-check" size={17} />
-          </article>
-        ))}
-      </div>
-      <div className="landing-preparation-note">
-        <GraduationCap size={20} />
-        <p><strong>Your effort makes the difference.</strong><span>Every focused step brings you closer to your goals.</span></p>
-      </div>
-    </aside>
   );
 }
 
