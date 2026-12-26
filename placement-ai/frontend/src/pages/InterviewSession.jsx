@@ -18,6 +18,7 @@ function InterviewSession() {
     const {
         interviewId,
         role,
+        department,
         totalQuestions,
         firstQuestion
     } = location.state || {};
@@ -106,7 +107,7 @@ function InterviewSession() {
             <header className="interview-header">
                 <div>
                     <h1>AI Mock Interview</h1>
-                    <p>{role}</p>
+                    <p>{department ? `${department} · ` : ""}{role}</p>
                 </div>
 
                 <span>
