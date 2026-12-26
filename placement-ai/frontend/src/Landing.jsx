@@ -12,7 +12,6 @@ import {
   Menu,
   Mic2,
   ShieldCheck,
-  Sparkles,
   Target,
   TrendingUp,
   Users,
@@ -25,14 +24,14 @@ const features = [
   {
     icon: Mic2,
     eyebrow: "PRACTICE",
-    title: "AI mock interviews",
+    title: "Interview practice",
     description:
       "Build confidence with role-focused technical and HR interviews, then learn from structured feedback.",
   },
   {
     icon: TrendingUp,
     eyebrow: "MEASURE",
-    title: "Performance insights",
+    title: "Progress tracking",
     description:
       "See how your interview scores change over time and understand where your preparation is improving.",
   },
@@ -46,7 +45,7 @@ const features = [
   {
     icon: BookOpenCheck,
     eyebrow: "PLAN",
-    title: "Personalized roadmaps",
+    title: "Learning plans",
     description:
       "Turn your improvement areas into a clear learning path with practical next steps.",
   },
@@ -150,69 +149,37 @@ function Navbar({ onLogin }) {
 }
 
 function DashboardPreview() {
+  const preparationStages = [
+    { number: "01", title: "Know where you stand", detail: "Understand your current strengths and areas to develop.", icon: Target },
+    { number: "02", title: "Practice with direction", detail: "Prepare for interviews with focused, role-relevant practice.", icon: Mic2 },
+    { number: "03", title: "Build steady progress", detail: "Use feedback and a clear learning plan to keep improving.", icon: TrendingUp },
+  ];
+
   return (
-    <div className="landing-preview-wrap" aria-label="Illustrative student performance dashboard preview">
-      <div className="landing-preview-orbit landing-preview-orbit-one" />
-      <div className="landing-preview-orbit landing-preview-orbit-two" />
-
-      <div className="landing-preview-card">
-        <div className="landing-preview-heading">
-          <div>
-            <span className="landing-preview-kicker">STUDENT OVERVIEW</span>
-            <h2>Your progress, at a glance.</h2>
-          </div>
-          <span className="landing-preview-avatar">S</span>
-        </div>
-
-        <div className="landing-preview-score-panel">
-          <div>
-            <span className="landing-preview-label">Preparation score</span>
-            <div className="landing-preview-score">78<span>/100</span></div>
-            <span className="landing-preview-positive"><TrendingUp size={14} /> Your progress is moving forward</span>
-          </div>
-          <div className="landing-score-ring" aria-label="78 percent">
-            <div className="landing-score-ring-inner"><strong>78%</strong><span>Overall</span></div>
-          </div>
-        </div>
-
-        <div className="landing-preview-metrics">
-          <div className="landing-preview-metric">
-            <span className="landing-metric-icon landing-metric-purple"><Mic2 size={17} /></span>
-            <strong>12</strong>
-            <span>Mock interviews</span>
-          </div>
-          <div className="landing-preview-metric">
-            <span className="landing-metric-icon landing-metric-blue"><Target size={17} /></span>
-            <strong>08</strong>
-            <span>Skills tracked</span>
-          </div>
-          <div className="landing-preview-metric">
-            <span className="landing-metric-icon landing-metric-green"><Check size={17} /></span>
-            <strong>06</strong>
-            <span>Goals completed</span>
-          </div>
-        </div>
-
-        <div className="landing-preview-focus">
-          <div className="landing-preview-focus-copy">
-            <span className="landing-preview-label">CURRENT FOCUS</span>
-            <strong>Technical interview preparation</strong>
-          </div>
-          <span className="landing-preview-focus-icon"><BrainCircuit size={19} /></span>
-          <div className="landing-preview-progress"><span /></div>
-          <div className="landing-preview-progress-meta"><span>Weekly learning goal</span><strong>4 of 5 hours</strong></div>
-        </div>
+    <aside className="landing-preparation-panel" aria-label="How Placement 360 supports your preparation">
+      <div className="landing-preparation-panel-heading">
+        <span className="landing-preparation-label">YOUR PREPARATION, MADE CLEAR</span>
+        <h2>A practical path to your next opportunity.</h2>
+        <p>Know what to work on, practise with purpose and keep moving forward.</p>
       </div>
-
-      <div className="landing-floating-note landing-floating-note-top">
-        <span className="landing-floating-note-icon"><Sparkles size={16} /></span>
-        <span><strong>Practice smarter</strong><small>One step at a time</small></span>
+      <div className="landing-preparation-stages">
+        {preparationStages.map(({ number, title, detail, icon: Icon }) => (
+          <article className="landing-preparation-stage" key={number}>
+            <span className="landing-preparation-stage-number">{number}</span>
+            <span className="landing-preparation-stage-icon"><Icon size={19} strokeWidth={1.8} /></span>
+            <div className="landing-preparation-stage-copy">
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </div>
+            <Check className="landing-preparation-stage-check" size={17} />
+          </article>
+        ))}
       </div>
-      <div className="landing-floating-note landing-floating-note-bottom">
-        <span className="landing-floating-check"><Check size={15} /></span>
-        <span><strong>Progress that you can see</strong><small>Your preparation journey</small></span>
+      <div className="landing-preparation-note">
+        <GraduationCap size={20} />
+        <p><strong>Your effort makes the difference.</strong><span>Every focused step brings you closer to your goals.</span></p>
       </div>
-    </div>
+    </aside>
   );
 }
 
@@ -253,8 +220,8 @@ function Landing() {
       <main>
         <section className="landing-hero" id="home">
           <div className="landing-hero-copy">
-            <div className="landing-hero-badge"><span><Sparkles size={14} /></span> YOUR CAREER JOURNEY, POWERED BY AI</div>
-            <h1>Prepare with purpose.<br /><span>Present your best.</span></h1>
+            <div className="landing-hero-badge">PLACEMENT PREPARATION, WITH A CLEAR PLAN</div>
+            <h1>Your next opportunity<br /><span>starts with preparation.</span></h1>
             <p className="landing-hero-description">
               Make placement preparation more focused with AI mock interviews,
               actionable performance insights and personalized learning roadmaps.
@@ -267,7 +234,7 @@ function Landing() {
                 Explore features <ChevronRight size={17} />
               </a>
             </div>
-            <div className="landing-hero-assurance"><ShieldCheck size={17} /> A clearer path from preparation to placement.</div>
+            <div className="landing-hero-assurance"><ShieldCheck size={17} /> Practical support for every step of your placement journey.</div>
           </div>
 
           <DashboardPreview />
@@ -276,21 +243,21 @@ function Landing() {
         </section>
 
         <section className="landing-trust-strip" aria-label="Platform highlights">
-          <div><BrainCircuit size={18} /><span>AI-assisted preparation</span></div>
+          <div><BrainCircuit size={18} /><span>Guided preparation</span></div>
           <i />
-          <div><Target size={18} /><span>Goal-oriented learning</span></div>
+          <div><Target size={18} /><span>Clear learning goals</span></div>
           <i />
-          <div><BriefcaseBusiness size={18} /><span>Career-focused practice</span></div>
+          <div><BriefcaseBusiness size={18} /><span>Interview practice</span></div>
           <i />
-          <div><Users size={18} /><span>Built for students</span></div>
+          <div><Users size={18} /><span>Made for students</span></div>
         </section>
 
         <section className="landing-section landing-features" id="features">
           <SectionHeading
             eyebrow="A COMPLETE PREPARATION SPACE"
-            title="Everything you need to"
-            highlight="move forward."
-            description="Bring your practice, progress and learning plan together in one place."
+            title="Prepare for what"
+            highlight="comes next."
+            description="A focused space to practise, track your development and prepare for opportunities with confidence."
           />
           <div className="landing-feature-grid">
             {features.map((feature, index) => <FeatureCard feature={feature} index={index} key={feature.title} />)}
@@ -301,8 +268,8 @@ function Landing() {
           <div className="landing-process-inner">
             <div className="landing-process-intro">
               <span className="landing-eyebrow">A SIMPLE, GUIDED FLOW</span>
-              <h2>Small steps.<br /><span>Stronger outcomes.</span></h2>
-              <p>Preparation works best when you know what to do next. Placement 360 helps you turn practice into a consistent routine.</p>
+              <h2>Make progress,<br /><span>one step at a time.</span></h2>
+              <p>A good preparation routine is built one step at a time. Use clear feedback and practical next steps to keep improving.</p>
               <Button variant="outline" className="landing-button landing-button-outline" endIcon={<ArrowRight size={16} />} onClick={goToLogin}>Begin preparing</Button>
             </div>
             <div className="landing-steps-list">
@@ -320,9 +287,9 @@ function Landing() {
         <section className="landing-cta-section" id="about">
           <div className="landing-cta-glow" />
           <div className="landing-cta-content">
-            <span className="landing-cta-kicker"><GraduationCap size={16} /> YOUR NEXT CHAPTER STARTS HERE</span>
-            <h2>Make your next opportunity <span>your best one.</span></h2>
-            <p>Build confidence, strengthen your skills and walk into every opportunity better prepared.</p>
+            <span className="landing-cta-kicker"><GraduationCap size={16} /> YOUR NEXT STEP STARTS HERE</span>
+            <h2>Be ready when <span>opportunity comes.</span></h2>
+            <p>Your future is shaped by the work you put in today. Start preparing with focus and make each step count.</p>
           </div>
           <Button variant="light" className="landing-button landing-button-white" endIcon={<ArrowRight size={17} />} onClick={goToLogin}>Get started</Button>
         </section>
@@ -330,7 +297,7 @@ function Landing() {
 
       <footer className="landing-footer">
         <Brand />
-        <p>Helping students prepare for what comes next.</p>
+        <p>A clearer way to prepare for your next opportunity.</p>
         <span>© {new Date().getFullYear()} Placement 360. All rights reserved.</span>
       </footer>
     </div>
