@@ -239,3 +239,7 @@
 .academic-correction-fields input:focus,.academic-correction-fields select:focus{outline:2px solid #9ed3d4;outline-offset:1px}
 .academic-correction-actions{display:flex;justify-content:flex-end;margin-top:14px}
 @media(max-width:760px){.academic-correction-fields{grid-template-columns:1fr}.student-row-actions{min-width:160px}}
+
+
+.student-status.invited{background:#e8f1fa;color:#28658f}
+.student-status.pending{background:#fff2d7;color:#8a5b12}
