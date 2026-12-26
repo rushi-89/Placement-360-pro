@@ -87,7 +87,6 @@ function StudentProfile() {
             const optimisticStudent = {
                 ...student,
                 ...profileData,
-                branch: profileData.branch,
                 skills: profileData.skills
             };
 
