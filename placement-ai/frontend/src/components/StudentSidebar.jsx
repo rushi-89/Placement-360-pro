@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { apiRequest } from "../services/api";
 import "./StudentSidebar.css";
 
 const links = [
@@ -6,14 +8,71 @@ const links = [
     { to: "/student-profile", label: "My Profile", icon: "◎" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
-    { to: "/interview-history", label: "Interview History", icon: "◷" },
-    { to: "/news", label: "Tech News & Current Affairs", icon: "▤" }
+    { to: "/interview-history", label: "Interview History", icon: "◷" }
 ];
 
-export default function StudentSidebar({ audience = "finalYear" }) {
-    const visibleLinks = audience === "earlyYear" ? links.filter(link => link.to !== "/student-placement-drives") : links;
+const getCachedAudience = () => {
+    try {
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
+        const year = Number(user.academicYearInfo?.yearOfStudy);
+        if ([1, 2, 3].includes(year)) return "earlyYear";
+        if (year === 4) return "finalYear";
+    } catch {
+        // Resolve the student cohort from the authenticated API below.
+    }
+    return null;
+};
+
+export default function StudentSidebar({ audience }) {
     const location = useLocation();
     const navigate = useNavigate();
+    const [resolvedAudience, setResolvedAudience] = useState(
+        audience || getCachedAudience() || "loading"
+    );
+
+    useEffect(() => {
+        if (audience) {
+            setResolvedAudience(audience);
+            return undefined;
+        }
+
+        let active = true;
+        const cachedAudience = getCachedAudience();
+        if (cachedAudience) {
+            setResolvedAudience(cachedAudience);
+        }
+
+        apiRequest("/students/me/academic-year")
+            .then(data => {
+                if (!active) return;
+                const year = Number(data.academicYear?.yearOfStudy);
+                const nextAudience = [1, 2, 3].includes(year)
+                    ? "earlyYear"
+                    : year === 4
+                        ? "finalYear"
+                        : "needsReview";
+                setResolvedAudience(nextAudience);
+
+                const user = JSON.parse(localStorage.getItem("user") || "{}");
+                localStorage.setItem("user", JSON.stringify({
+                    ...user,
+                    ...data.student,
+                    academicYearInfo: data.academicYear
+                }));
+            })
+            .catch(() => {
+                if (active && !cachedAudience) setResolvedAudience("needsReview");
+            });
+
+        return () => { active = false; };
+    }, [audience]);
+
+    const visibleLinks = resolvedAudience === "earlyYear"
+        ? links.filter(link => link.to !== "/student-placement-drives")
+        : resolvedAudience === "finalYear"
+            ? links
+            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile");
+
     const logout = () => {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
