@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import "./PlacementDrives.css";
-import { getDepartmentDisplayName } from "../constants/departments";
+import { getDepartmentDisplayName } from "../constants/departments";\nimport { ContentSkeleton } from "../components/SkeletonLoader";
 
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
@@ -145,7 +145,7 @@ export default function PlacementDrives() {
                             <option value="all">All statuses</option><option value="draft">Draft</option><option value="open">Open</option><option value="closed">Closed</option><option value="completed">Completed</option>
                         </select>
                     </div>
-                    {loading ? <div className="drives-empty">Loading placement drives...</div> : drives.length === 0 ? (
+                    {loading ? <ContentSkeleton /> : drives.length === 0 ? (
                         <div className="drives-empty"><span>▤</span><h3>No placement drives found</h3><p>Create a drive above to publish a company opportunity to your workspace.</p></div>
                     ) : (
                         <div className="drive-cards">
