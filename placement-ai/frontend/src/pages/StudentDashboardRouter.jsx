@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentDashboard from "./StudentDashboard";
 import EarlyYearDashboard from "./EarlyYearDashboard";
-import StudentSidebar from "../components/StudentSidebar";
 
 function AcademicYearNotice({ status }) {
     const message = status === "not_started"
