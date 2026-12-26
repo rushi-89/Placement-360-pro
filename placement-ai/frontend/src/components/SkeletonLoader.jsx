@@ -45,6 +45,23 @@ export function DashboardSkeleton() {
     );
 }
 
+
+export function StudentDashboardContentSkeleton() {
+    return (
+        <div className="p360-student-dashboard-skeleton" role="status" aria-label="Loading student dashboard" aria-busy="true">
+            <span className="p360-sr-only">Loading student dashboard…</span>
+            <div className="p360-student-skeleton-stats">
+                {[1, 2, 3, 4].map(item => <article key={item}><SkeletonBlock className="p360-icon-placeholder" /><SkeletonBlock className="p360-line-medium" /><SkeletonBlock className="p360-line-number" /><SkeletonBlock className="p360-line-short" /></article>)}
+            </div>
+            <div className="p360-student-skeleton-panels">
+                <article><SkeletonBlock className="p360-line-heading" /><SkeletonBlock className="p360-line-medium" /><div className="p360-student-skeleton-circle" /><SkeletonBlock className="p360-line-wide" /><SkeletonBlock className="p360-line-wide" /></article>
+                <article><SkeletonBlock className="p360-line-heading" />{[1,2,3].map(item=><div className="p360-student-skeleton-row" key={item}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-short"/></div>)}</article>
+            </div>
+            <article className="p360-student-skeleton-feedback"><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-wide"/></article>
+        </div>
+    );
+}
+
 export function StudentDirectorySkeleton() {
     return (
         <main className="placement-students-page p360-students-skeleton" aria-busy="true">
