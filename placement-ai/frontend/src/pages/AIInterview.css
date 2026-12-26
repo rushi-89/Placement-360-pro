@@ -227,3 +227,19 @@
 .department-interview-banner strong{font-size:19px;color:#173f49}
 .department-interview-banner p{margin:0;color:#657c83;font-size:12px;line-height:1.55}
 .ai-interview-page .start-interview-main:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+
+/* Searchable cross-department role and skill picker */
+.ai-interview-page .interview-search-group input{width:100%;box-sizing:border-box;padding:13px 15px;border:1px solid #d5e2e4;border-radius:9px;background:#fff;color:#173442;font:inherit;outline:none}
+.ai-interview-page .interview-search-group input:focus{border-color:#087f8c;box-shadow:0 0 0 3px rgba(8,127,140,.11)}
+.ai-interview-page .interview-search-group>small{display:block;margin-top:8px;color:#71858c;font-size:12px;line-height:1.5}
+.interview-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.interview-suggestions button{border:1px solid #d8e5e6;border-radius:8px;background:#f6f9f9;color:#385b63;padding:8px 11px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
+.interview-suggestions button:hover{border-color:#78b9bc;background:#eaf6f5;color:#087f8c}
+.interview-skill-entry{display:flex;gap:9px;align-items:stretch}
+.interview-skill-entry input{min-width:0;flex:1}
+.interview-skill-entry>button{flex:0 0 auto;padding:0 17px;border:0;border-radius:9px;background:#087f8c;color:#fff;font-weight:700;cursor:pointer}
+.interview-skill-entry>button:disabled{opacity:.45;cursor:not-allowed}
+.selected-interview-skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.selected-interview-skills>span{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #b9dada;border-radius:999px;background:#eaf6f5;color:#17636b;font-size:12px}
+.selected-interview-skills>span button{border:0;background:transparent;color:#17636b;font-size:17px;line-height:1;cursor:pointer;padding:0 1px}
+@media(max-width:520px){.interview-skill-entry{flex-direction:column}.interview-skill-entry>button{padding:12px}}
