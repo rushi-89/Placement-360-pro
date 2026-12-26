@@ -6,7 +6,8 @@ const links = [
     { to: "/student-profile", label: "My Profile", icon: "◎" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
-    { to: "/interview-history", label: "Interview History", icon: "◷" }
+    { to: "/interview-history", label: "Interview History", icon: "◷" },
+    { to: "/news", label: "Tech News & Current Affairs", icon: "▤" }
 ];
 
 export default function StudentSidebar() {
