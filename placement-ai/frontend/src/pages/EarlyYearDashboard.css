@@ -1,0 +1,35 @@
+.early-year-layout{min-height:100vh;background:#f4f7f7;color:#173442}
+.early-year-main{margin-left:252px;min-width:0;padding:34px clamp(22px,3vw,46px) 24px}
+.early-year-header{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:24px}
+.early-year-eyebrow,.early-year-section-heading span{display:block;color:#087f8c;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.early-year-header h1{margin:8px 0 7px;font-size:28px;line-height:1.2;color:#173442}
+.early-year-header p{margin:0;color:#71858c;font-size:13px}
+.early-year-badge{flex-shrink:0;padding:9px 13px;border:1px solid #cce3e3;border-radius:999px;background:#eaf6f5;color:#087f8c;font-size:11px;font-weight:800;letter-spacing:.5px}
+.early-year-welcome{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:30px 32px;border:1px solid #d5e9e9;border-radius:18px;background:linear-gradient(115deg,#e7f4f3,#f5fbfa)}
+.early-year-welcome>div:first-child{max-width:690px}
+.early-year-welcome>div>span{color:#087f8c;font-size:10px;font-weight:800;letter-spacing:1.4px}
+.early-year-welcome h2{margin:12px 0 9px;color:#173442;font-size:27px}
+.early-year-welcome p{max-width:620px;margin:0;color:#58727a;font-size:13px;line-height:1.7}
+.early-year-primary-link{display:inline-flex;align-items:center;gap:9px;margin-top:19px;padding:11px 15px;border-radius:9px;background:#087f8c;color:#fff;text-decoration:none;font-size:12px;font-weight:700}
+.early-year-primary-link:hover{background:#066e78}
+.early-year-welcome-art{display:grid;place-items:center;width:100px;height:100px;flex-shrink:0;border:1px solid #b9dada;border-radius:50%;background:#f8fcfc;color:#087f8c}
+.early-year-academic-card{margin-top:22px;padding:23px;border:1px solid #e0e9ea;border-radius:15px;background:#fff;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.early-year-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:18px}
+.early-year-section-heading h2{margin:6px 0 0;color:#173442;font-size:17px}
+.early-year-section-heading>p{margin:0;color:#71858c;font-size:11px}
+.early-year-academic-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.early-year-academic-grid>div{display:flex;flex-direction:column;gap:8px;min-width:0;padding:15px;border:1px solid #edf1f2;border-radius:10px;background:#fbfdfd}
+.early-year-academic-grid small{color:#71858c;font-size:11px}
+.early-year-academic-grid strong{overflow-wrap:anywhere;color:#173442;font-size:14px}
+.early-year-actions{margin-top:27px}
+.early-year-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.early-year-action-card{display:flex;flex-direction:column;min-height:205px;padding:20px;border:1px solid #e0e9ea;border-radius:14px;background:#fff;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.early-year-action-icon{display:grid;place-items:center;width:39px;height:39px;border-radius:10px;background:#eaf6f5;color:#087f8c}
+.early-year-action-card h3{margin:15px 0 7px;color:#173442;font-size:14px}
+.early-year-action-card p{flex:1;margin:0;color:#71858c;font-size:12px;line-height:1.65}
+.early-year-action-card>a{display:inline-flex;align-items:center;gap:7px;margin-top:16px;color:#087f8c;text-decoration:none;font-size:11px;font-weight:800}
+.early-year-action-card>a:hover{text-decoration:underline}
+.early-year-footer{padding:32px 0 10px;color:#829198;text-align:center;font-size:11px}
+@media(max-width:1050px){.early-year-academic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.early-year-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.early-year-main{margin-left:0;padding:22px 16px}.early-year-header h1{font-size:23px}.early-year-welcome{padding:23px}.early-year-welcome-art{display:none}}
+@media(max-width:560px){.early-year-header{flex-direction:column}.early-year-academic-grid,.early-year-action-grid{grid-template-columns:1fr}.early-year-section-heading{align-items:flex-start;flex-direction:column}.early-year-action-card{min-height:180px}}
