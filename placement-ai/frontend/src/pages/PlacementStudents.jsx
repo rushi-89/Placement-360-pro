@@ -266,7 +266,7 @@ const PlacementStudents = () => {
                                                         : (student.hasPassword ? "Deactivated" : "Not activated")}
                                                 </span>
                                             </td>
-                                            <td className="student-row-actions">
+                                            <td><div className="student-row-actions">
                                                 <button
                                                     className="student-action-btn"
                                                     type="button"
@@ -286,6 +286,7 @@ const PlacementStudents = () => {
                                                         Resend Setup Email
                                                     </button>
                                                 ) : null}
+                                                </div>
                                             </td>
                                         </tr>
                                         {editingAcademicStudent === student._id ? (
