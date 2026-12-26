@@ -195,3 +195,16 @@
         text-align: left;
     }
 }
+
+/* Student interview history light theme and shared sidebar offset. */
+.interview-history-page{box-sizing:border-box;margin-left:252px;padding:38px clamp(22px,3vw,46px);background:#f4f7f7;color:#173442}
+.history-header h1{color:#173442}.history-header p{color:#71858c}
+.history-header button,.history-empty button{background:#087f8c;color:#fff}
+.history-stat-card,.history-card,.history-empty,.history-message{background:#fff;border-color:#e0e9ea;box-shadow:0 2px 8px rgba(24,52,66,.035)}
+.history-stat-card h3{color:#71858c}.history-stat-card p,.history-card-score h3{color:#087f8c}
+.history-card-info h2{color:#173442}.history-card-info p{color:#71858c}
+.history-skills span{background:#eaf6f5;color:#087f8c}
+.completed-status{background:#e4f3ec;color:#258363}.incomplete-status{background:#fff3df;color:#a66a28}
+.history-card button{background:#eaf6f5;color:#087f8c}
+.history-empty p{color:#71858c}.history-error{background:#fff0ef;color:#a74646}
+@media(max-width:760px){.interview-history-page{margin-left:0;padding:24px 18px 36px}}
