@@ -9,6 +9,7 @@ import InterviewControls from "../components/interview/InterviewControls";
 import { submitAnswer } from "../services/interviewService";
 
 import "./InterviewSession.css";
+import StudentSidebar from "../components/StudentSidebar";
 
 function InterviewSession() {
     const location = useLocation();
@@ -65,12 +66,12 @@ function InterviewSession() {
 
     if (!interviewId) {
         return (
-            <div className="interview-session">
+            <><StudentSidebar /><div className="interview-session">
                 <h2>Interview session not found.</h2>
                 <button onClick={() => navigate("/ai-interview")}>
                     Start a New Interview
                 </button>
-            </div>
+            </div></> 
         );
     }
 
