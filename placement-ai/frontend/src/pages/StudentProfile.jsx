@@ -169,9 +169,6 @@ function StudentProfile() {
     return (
         <><StudentSidebar /><div className="profile-page">
             <div className="profile-header">
-                <button onClick={() => navigate("/dashboard")}>
-                    ← Back to Dashboard
-                </button>
 
                 <h1>My Profile</h1>
                 <p>View and manage your academic and personal information.</p>
