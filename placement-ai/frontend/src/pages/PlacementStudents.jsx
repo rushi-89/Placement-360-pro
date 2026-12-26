@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentImport from "../components/StudentImport";
 import "./PlacementStudents.css";
-import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";\nimport { TableSkeleton } from "../components/SkeletonLoader";
+import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
+import { TableSkeleton } from "../components/SkeletonLoader";
 
 const PlacementStudents = () => {
     const [students, setStudents] = useState([]);
