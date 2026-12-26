@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
 import { getInterviewHistory } from "../services/interviewService";
-import { getDepartmentDisplayName } from "../constants/departments";
+import { getDepartmentDisplayName } from "../constants/departments";\nimport { DashboardSkeleton } from "../components/SkeletonLoader";
 function StudentDashboard() {
     const navigate = useNavigate();
 
@@ -227,7 +227,7 @@ const menuItems = [
                 </section>
 
                 {loading ? (
-                    <p>Loading your dashboard...</p>
+                    <DashboardSkeleton />
                 ) : error ? (
                     <p style={{ color: "#ff6b6b" }}>{error}</p>
                 ) : (
