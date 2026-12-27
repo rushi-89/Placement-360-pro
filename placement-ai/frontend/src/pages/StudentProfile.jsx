@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
+import { Code2, Plus, X, Globe, Linkedin, Github, ExternalLink, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers, BookOpen, Trophy } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import { updateStudentProfile } from "../services/studentService";
+import { getStudentProfile, updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
 import { apiRequest } from "../services/api";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
@@ -23,12 +24,32 @@ function StudentProfile() {
         branch: student.branch || "",
         graduationYear: student.graduationYear || "",
         cgpa: student.cgpa ?? "",
-        skills: student.skills?.join(", ") || ""
+        skills: student.skills || [],
+        platforms: student.platforms || []
     });
+    const [skillInput, setSkillInput] = useState("");
+    const [platformModalOpen, setPlatformModalOpen] = useState(false);
+    const [platformDraft, setPlatformDraft] = useState({ platformName: "", profileUrl: "" });
+    const [platformError, setPlatformError] = useState("");
 
     const [resumeData, setResumeData] = useState({ resumes: [], activeResume: null });
     const [resumeLoading, setResumeLoading] = useState(true);
     const [resumeError, setResumeError] = useState("");
+
+    useEffect(() => {
+        let active = true;
+        getStudentProfile()
+            .then(data => {
+                if (!active || !data.student) return;
+                setStudent(current => ({ ...current, ...data.student }));
+                localStorage.setItem("user", JSON.stringify({
+                    ...(JSON.parse(localStorage.getItem("user")) || {}),
+                    ...data.student
+                }));
+            })
+            .catch(err => console.error("Unable to refresh student profile:", err));
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         let active = true;
@@ -75,8 +96,10 @@ function StudentProfile() {
             branch: student.branch || "",
             graduationYear: student.graduationYear || "",
             cgpa: student.cgpa ?? "",
-            skills: student.skills?.join(", ") || ""
+            skills: [...(student.skills || [])],
+            platforms: [...(student.platforms || [])]
         });
+        setSkillInput("");
 
         setMessage("");
         setError("");
@@ -100,10 +123,8 @@ function StudentProfile() {
             const profileData = {
                 name: formData.name,
                 cgpa: formData.cgpa === "" ? null : Number(formData.cgpa),
-                skills: formData.skills
-                    .split(",")
-                    .map(skill => skill.trim())
-                    .filter(Boolean)
+                skills: formData.skills,
+                platforms: formData.platforms
             };
 
             const previousStudent = student;
@@ -137,6 +158,83 @@ function StudentProfile() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const addSkill = () => {
+        const skill = skillInput.trim().replace(/\\s+/g, " ");
+        if (!skill) return;
+        if (formData.skills.some(item => item.toLowerCase() === skill.toLowerCase())) {
+            setSkillInput("");
+            return;
+        }
+        setFormData(current => ({ ...current, skills: [...current.skills, skill] }));
+        setSkillInput("");
+    };
+
+    const removeSkill = (skillToRemove) => {
+        setFormData(current => ({
+            ...current,
+            skills: current.skills.filter(skill => skill !== skillToRemove)
+        }));
+    };
+
+    const addPlatform = (e) => {
+        e.preventDefault();
+        setPlatformError("");
+        const platformName = platformDraft.platformName.trim();
+        let profileUrl = platformDraft.profileUrl.trim();
+        if (!platformName || !profileUrl) {
+            setPlatformError("Enter both the platform name and profile URL.");
+            return;
+        }
+        if (!/^https?:\\/\\//i.test(profileUrl)) profileUrl = `https://${profileUrl}`;
+        try {
+            const parsed = new URL(profileUrl);
+            if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
+            profileUrl = parsed.toString();
+        } catch {
+            setPlatformError("Enter a valid profile URL, such as https://www.linkedin.com/in/your-name");
+            return;
+        }
+        if (formData.platforms.some(item => item.platformName.toLowerCase() === platformName.toLowerCase())) {
+            setPlatformError("This platform has already been added.");
+            return;
+        }
+        setFormData(current => ({
+            ...current,
+            platforms: [...current.platforms, { platformName, profileUrl }]
+        }));
+        setPlatformDraft({ platformName: "", profileUrl: "" });
+        setPlatformModalOpen(false);
+    };
+
+    const removePlatform = (platformName) => {
+        setFormData(current => ({
+            ...current,
+            platforms: current.platforms.filter(item => item.platformName !== platformName)
+        }));
+    };
+
+    const getSkillIcon = (skill) => {
+        const value = skill.toLowerCase();
+        if (/react|javascript|typescript|node|html|css|vue|angular|next/.test(value)) return <Braces size={17} />;
+        if (/python|java|c\\+\\+|c#|programming|kotlin|swift/.test(value)) return <FileCode2 size={17} />;
+        if (/sql|mongo|database|postgres|mysql/.test(value)) return <Database size={17} />;
+        if (/aws|azure|gcp|cloud|devops|docker/.test(value)) return <Cloud size={17} />;
+        if (/ai|machine learning|deep learning|data science/.test(value)) return <Cpu size={17} />;
+        if (/git|github|linux|terminal/.test(value)) return <Terminal size={17} />;
+        if (/design|figma|ui|ux/.test(value)) return <Layers size={17} />;
+        return <Code2 size={17} />;
+    };
+
+    const getPlatformIcon = (name) => {
+        const value = name.toLowerCase();
+        if (value.includes("linkedin")) return <Linkedin size={22} />;
+        if (value.includes("github")) return <Github size={22} />;
+        if (value.includes("leetcode")) return <Code2 size={22} />;
+        if (value.includes("codechef") || value.includes("codeforces") || value.includes("hackerrank")) return <Trophy size={22} />;
+        if (value.includes("medium") || value.includes("blog")) return <BookOpen size={22} />;
+        return <Globe size={22} />;
     };
 
     // Handle Password Input
@@ -231,13 +329,35 @@ function StudentProfile() {
                                 <strong>{student.cgpa != null ? Number(student.cgpa).toFixed(2) : "Not provided"}</strong>
                             </div>
 
-                            <div>
+                            <div className="profile-skills-detail">
                                 <span>Skills</span>
-                                <strong>
-                                    {student.skills?.length
-                                        ? student.skills.join(", ")
-                                        : "No skills added"}
-                                </strong>
+                                <div className="profile-skill-list">
+                                    {student.skills?.length ? student.skills.map(skill => (
+                                        <span className="profile-skill-chip" key={skill}>
+                                            {getSkillIcon(skill)} {skill}
+                                        </span>
+                                    )) : <strong>No skills added</strong>}
+                                </div>
+                            </div>
+                            <div className="profile-platforms-detail">
+                                <span>Platforms</span>
+                                <div className="profile-platform-list">
+                                    {student.platforms?.length ? student.platforms.map(platform => (
+                                        <a
+                                            className="profile-platform-icon"
+                                            href={platform.profileUrl}
+                                            key={platform.platformName}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`Open ${platform.platformName} profile`}
+                                            title={platform.platformName}
+                                        >
+                                            {getPlatformIcon(platform.platformName)}
+                                            <span>{platform.platformName}</span>
+                                            <ExternalLink size={12} />
+                                        </a>
+                                    )) : <strong>No platforms added</strong>}
+                                </div>
                             </div>
                         </div>
 
@@ -296,17 +416,61 @@ function StudentProfile() {
                             <small>Enter your current cumulative CGPA. Leave blank if not available.</small>
                         </label>
 
-                        <label>
-                            Skills
-                            <textarea
-                                name="skills"
-                                value={formData.skills}
-                                onChange={handleChange}
-                                placeholder="React, JavaScript, Node.js"
-                                rows="3"
-                            />
-                            <small>Separate skills with commas.</small>
-                        </label>
+                        <div className="profile-editor-section">
+                            <label htmlFor="profile-skill-input">Skills</label>
+                            <div className="profile-skill-entry">
+                                <input
+                                    id="profile-skill-input"
+                                    type="text"
+                                    value={skillInput}
+                                    onChange={event => setSkillInput(event.target.value)}
+                                    onKeyDown={event => {
+                                        if (event.key === "Enter") {
+                                            event.preventDefault();
+                                            addSkill();
+                                        }
+                                    }}
+                                    placeholder="Type a skill, e.g. React or Python"
+                                />
+                                <button type="button" className="profile-add-btn" onClick={addSkill}>
+                                    <Plus size={16} /> Add skill
+                                </button>
+                            </div>
+                            <small>Add each skill separately. A matching icon appears automatically.</small>
+                            <div className="profile-skill-list profile-skill-list-edit">
+                                {formData.skills.map(skill => (
+                                    <span className="profile-skill-chip" key={skill}>
+                                        {getSkillIcon(skill)} {skill}
+                                        <button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}><X size={14} /></button>
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="profile-editor-section">
+                            <div className="profile-platform-heading">
+                                <div>
+                                    <label>Platforms</label>
+                                    <small>Add your professional and coding profiles. Each icon opens your profile.</small>
+                                </div>
+                                <button type="button" className="profile-add-btn" onClick={() => {
+                                    setPlatformDraft({ platformName: "", profileUrl: "" });
+                                    setPlatformError("");
+                                    setPlatformModalOpen(true);
+                                }}>
+                                    <Plus size={16} /> Add platform
+                                </button>
+                            </div>
+                            <div className="profile-platform-list profile-platform-list-edit">
+                                {formData.platforms.map(platform => (
+                                    <span className="profile-platform-icon profile-platform-edit-item" key={platform.platformName}>
+                                        {getPlatformIcon(platform.platformName)}
+                                        <span>{platform.platformName}</span>
+                                        <button type="button" aria-label={`Remove ${platform.platformName}`} onClick={() => removePlatform(platform.platformName)}><X size={14} /></button>
+                                    </span>
+                                ))}
+                            </div>
+                        </div>
 
                         <div className="profile-form-buttons">
                             <button type="submit" disabled={loading}>
@@ -339,6 +503,47 @@ function StudentProfile() {
             </section>
 
             <GithubIntegrationCard />
+
+            {platformModalOpen && (
+                <div className="platform-modal-backdrop" role="presentation" onMouseDown={event => {
+                    if (event.target === event.currentTarget) setPlatformModalOpen(false);
+                }}>
+                    <div className="platform-modal" role="dialog" aria-modal="true" aria-labelledby="platform-modal-title">
+                        <button type="button" className="platform-modal-close" aria-label="Close dialog" onClick={() => setPlatformModalOpen(false)}><X size={19} /></button>
+                        <div className="platform-modal-icon"><Globe size={22} /></div>
+                        <h2 id="platform-modal-title">Add a platform</h2>
+                        <p>Add a link to your public profile. It will appear as a clickable icon on your profile.</p>
+                        <form onSubmit={addPlatform}>
+                            <label>
+                                Platform name
+                                <input
+                                    autoFocus
+                                    value={platformDraft.platformName}
+                                    onChange={event => setPlatformDraft(current => ({ ...current, platformName: event.target.value }))}
+                                    placeholder="e.g. LinkedIn, LeetCode, GitHub"
+                                    maxLength={60}
+                                    required
+                                />
+                            </label>
+                            <label>
+                                Profile URL
+                                <input
+                                    type="url"
+                                    value={platformDraft.profileUrl}
+                                    onChange={event => setPlatformDraft(current => ({ ...current, profileUrl: event.target.value }))}
+                                    placeholder="https://..."
+                                    required
+                                />
+                            </label>
+                            {platformError && <p className="profile-error" role="alert">{platformError}</p>}
+                            <div className="platform-modal-actions">
+                                <button type="button" onClick={() => setPlatformModalOpen(false)}>Cancel</button>
+                                <button type="submit"><Plus size={16} /> Add platform</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Change Password Section */}
             <div className="profile-card password-card">
