@@ -259,6 +259,7 @@ function AIInterview() {
                                 <p>Difficulty: {difficulty}</p>
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
+                            <p className="interview-privacy-note">Your answers are processed for assessment. Conversation transcripts are not retained; only scores and concise feedback are saved.</p>
                             <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || !role.trim() || skills.length === 0}>Start Personalised AI Interview →</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
