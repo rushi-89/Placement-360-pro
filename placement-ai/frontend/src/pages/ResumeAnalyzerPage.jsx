@@ -19,6 +19,13 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
+    const handleOnboardingCompleted = useCallback(() => {
+        onCompleted?.();
+        if (location.state?.resumeRequired) {
+            navigate("/dashboard", { replace: true, state: { resumeOnboardingComplete: true } });
+        }
+    }, [location.state?.resumeRequired, navigate, onCompleted]);
+
     const loadResumes = useCallback(async ({ silent = false } = {}) => {
         if (!silent) {
             setLoading(true);
@@ -47,13 +54,6 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     }, [handleOnboardingCompleted]);
 
     useEffect(() => { loadResumes(); }, [loadResumes]);
-
-    const handleOnboardingCompleted = useCallback(() => {
-        onCompleted?.();
-        if (location.state?.resumeRequired) {
-            navigate("/dashboard", { replace: true, state: { resumeOnboardingComplete: true } });
-        }
-    }, [location.state?.resumeRequired, navigate, onCompleted]);
 
     const handleUpload = async event => {
         event.preventDefault();
