@@ -150,11 +150,45 @@ const studentId = req.user.id;
     }
 };
 
+export const getMyStudentProfile = async (req, res) => {
+    try {
+        const studentId = req.user.id;
+        if (!mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "Invalid student ID." });
+        }
+
+        const student = await Student.findById(studentId).select(
+            "name email branch graduationYear cgpa skills platforms resumeSkills activeResumeId"
+        );
+        if (!student) {
+            return res.status(404).json({ success: false, message: "Student not found." });
+        }
+
+        return res.status(200).json({
+            success: true,
+            student: {
+                name: student.name,
+                email: student.email,
+                branch: student.branch,
+                graduationYear: student.graduationYear,
+                cgpa: student.cgpa,
+                skills: student.skills || [],
+                platforms: student.platforms || [],
+                resumeSkills: student.resumeSkills || [],
+                activeResumeId: student.activeResumeId || null
+            }
+        });
+    } catch (error) {
+        console.error("Get student profile error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load student profile." });
+    }
+};
+
 export const updateStudentProfile = async (req, res) => {
     try {
         const studentId = req.user.id;
 
-        const { name, cgpa, skills } = req.body;
+        const { name, cgpa, skills, platforms } = req.body;
 
         if (req.body.branch !== undefined || req.body.graduationYear !== undefined) {
             return res.status(403).json({
@@ -224,6 +258,55 @@ export const updateStudentProfile = async (req, res) => {
             ])];
         }
 
+        if (platforms !== undefined) {
+            if (!Array.isArray(platforms) || platforms.length > 20) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Add up to 20 platform links."
+                });
+            }
+
+            const normalizedPlatforms = [];
+            const seenNames = new Set();
+            for (const item of platforms) {
+                const platformName = String(item?.platformName || "").trim();
+                const profileUrl = String(item?.profileUrl || "").trim();
+                if (!platformName || platformName.length > 60 || !profileUrl || profileUrl.length > 2048) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Each platform needs a name and a valid profile URL."
+                    });
+                }
+
+                let parsedUrl;
+                try {
+                    parsedUrl = new URL(profileUrl);
+                } catch {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Enter a valid platform profile URL."
+                    });
+                }
+                if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Platform URLs must start with http:// or https://."
+                    });
+                }
+
+                const key = platformName.toLowerCase();
+                if (seenNames.has(key)) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Each platform can only be added once."
+                    });
+                }
+                seenNames.add(key);
+                normalizedPlatforms.push({ platformName, profileUrl: parsedUrl.toString() });
+            }
+            student.platforms = normalizedPlatforms;
+        }
+
         await student.save();
 
         return res.status(200).json({
@@ -236,6 +319,7 @@ export const updateStudentProfile = async (req, res) => {
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
                 skills: student.skills,
+                platforms: student.platforms || [],
                 manualSkills: student.manualSkills || [],
                 resumeSkills: student.resumeSkills || [],
                 activeResumeId: student.activeResumeId || null
