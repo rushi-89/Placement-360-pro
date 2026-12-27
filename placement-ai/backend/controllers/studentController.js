@@ -99,6 +99,9 @@ const studentId = req.user.id;
               )
             : 0;
 
+        const academic = classifyStudentAcademicYear(student.graduationYear);
+        const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
+
         return res.status(200).json({
             success: true,
 
@@ -108,7 +111,13 @@ const studentId = req.user.id;
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
-                skills: student.skills
+                skills: student.skills,
+                academicYearInfo: {
+                    status: academic.status,
+                    yearOfStudy: academic.yearOfStudy,
+                    yearLabel: yearLabels[academic.yearOfStudy] || "Needs review",
+                    academicYear: academic.academicYear.label
+                }
             },
 
             dashboard: {
