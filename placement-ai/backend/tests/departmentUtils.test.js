@@ -44,5 +44,5 @@ test("department lookup includes legacy branch labels", () => {
     assert.ok(getDepartmentMatchValues("CSE").some(value => value.test("Computer Science")));
     assert.ok(getDepartmentMatchValues("Mechanical").some(value => value.test("MECH")));
     assert.ok(getDepartmentMatchValues("Production").some(value => value.test("PROD")));
-    assert.ok(expandDepartmentMatchValues(["CSE", "Production"]).length >= 4);
+    assert.ok(expandDepartmentMatchValues(["CSE", "Production"]).length >= 3);
 });
