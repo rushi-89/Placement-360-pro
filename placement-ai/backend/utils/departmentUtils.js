@@ -31,6 +31,7 @@ export const normalizeDepartment = value => {
     if (!trimmed) return "";
 
     const key = compact(trimmed);
+    if (key === "COMPUTERSCIENCE" || key === "COMPUTERSCIENCEENGINEERING") return "CSE";
     if (ENTC_ALIAS_KEYS.has(key)) return "ENTC";
     return CANONICAL_DEPARTMENTS.get(key) || trimmed;
 };
