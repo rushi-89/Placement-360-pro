@@ -120,8 +120,11 @@ function VoiceInterviewSession() {
                 if (active) setError(connectError.message || "Unable to connect to the AI interviewer.");
             }
         };
-        connect();
-        return () => { active = false; };
+        // Defer by one tick so React StrictMode's mount/unmount rehearsal cancels
+        // the first attempt before it claims meetingRef. Otherwise, with the SDK
+        // already loaded, the real mount never connects in development.
+        const connectTimer = setTimeout(connect, 0);
+        return () => { active = false; clearTimeout(connectTimer); };
     }, [sdkReady, roomId, token, participantId, attachAudio, addTranscript]);
 
     const finishInterview = async () => {
