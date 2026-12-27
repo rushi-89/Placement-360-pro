@@ -205,7 +205,7 @@ const StudentImport = ({ onImportSuccess }) => {
                             branch, cgpa, yearGap and graduationYear</strong>. Middle name is optional.
                         </p>
                         <p>
-                            Use short branch codes: <strong>CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU or TX</strong>.
+                            Use short branch codes: <strong>CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU, TX or PROD</strong>.
                             Enter CGPA on a 10-point scale and yearGap as a whole number (0 = no gap).
                             Graduation year must belong to one of the four active cohorts.
                         </p>

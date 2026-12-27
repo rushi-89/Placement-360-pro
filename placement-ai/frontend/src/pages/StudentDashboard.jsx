@@ -94,7 +94,7 @@ const fetchDashboard = async () => {
             );
         }
 
-        setStudent(data.student);
+        setStudent(current => ({ ...current, ...data.student }));
         setDashboard(data.dashboard);
         setRecentInterviews(data.recentInterviews || []);
 
@@ -158,7 +158,7 @@ const menuItems = [
 
                         <div>
                             <h4>{student.name || "Student"}</h4>
-                            <p>Student</p>
+                            <p>{student.academicYearInfo?.yearLabel || "Student"}</p>
                         </div>
                     </div>
                 </header>

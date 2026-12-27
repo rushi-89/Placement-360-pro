@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentDashboard from "./StudentDashboard";
-import EarlyYearDashboard from "./EarlyYearDashboard";
+import StudentSidebar from "../components/StudentSidebar";
 
 function AcademicYearNotice({ status }) {
     const message = status === "not_started"
@@ -86,12 +86,8 @@ function StudentDashboardRouter() {
         return <AcademicYearNotice status={academicYear?.status || "needs_review"} />;
     }
 
-    if (academicYear.yearOfStudy === 4) {
+    if ([1, 2, 3, 4].includes(academicYear.yearOfStudy)) {
         return <StudentDashboard />;
-    }
-
-    if ([1, 2, 3].includes(academicYear.yearOfStudy)) {
-        return <EarlyYearDashboard student={result.student} academicYear={academicYear} />;
     }
 
     return <AcademicYearNotice status="needs_review" />;
