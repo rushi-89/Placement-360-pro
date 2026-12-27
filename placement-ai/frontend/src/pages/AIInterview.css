@@ -256,3 +256,5 @@
 @media(max-width:520px){.interview-mode-options{grid-template-columns:1fr}}
 
 .ai-interview-page .interview-form[hidden]{display:none}
+
+.interview-privacy-note{margin:14px 0 0;padding:12px 15px;border:1px solid #dbe6e8;border-radius:10px;background:#f8fbfb;color:#526a72;font-size:13px;line-height:1.55}
