@@ -20,6 +20,7 @@ import {
     createFacultyMentorFeedback,
     updateFacultyMentorFeedbackStatus,
     createPlacementDrive,
+    retryPlacementDriveAnnouncement,
     getPlacementDrives,
     updatePlacementDrive,
     getStudentPlacementDrives,
@@ -50,6 +51,7 @@ router.get("/branch-performance", protect, authorize("placementOfficer", "admin"
 router.post("/drives", protect, authorize("placementOfficer", "admin"), createPlacementDrive);
 router.get("/drives", protect, authorize("placementOfficer", "admin"), getPlacementDrives);
 router.patch("/drives/:id", protect, authorize("placementOfficer", "admin"), updatePlacementDrive);
+router.post("/drives/:id/announce", protect, authorize("placementOfficer", "admin"), retryPlacementDriveAnnouncement);
 router.get("/student/drives", protect, authorize("student"), getStudentPlacementDrives);
 router.post("/student/drives/:id/apply", protect, authorize("student"), applyToPlacementDrive);
 router.get("/student/notifications", protect, authorize("student"), getStudentDriveNotifications);
