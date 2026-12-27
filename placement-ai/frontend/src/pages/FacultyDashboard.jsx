@@ -377,8 +377,8 @@ export default function FacultyDashboard() {
                                                 <p className="faculty-interview-skills">Skills: {(interview.skills || []).join(", ") || "—"}</p>
                                                 {(interview.history || []).map((item, index) => (
                                                     <div className="faculty-answer-review" key={index}>
-                                                        <b>Q{index + 1}. {item.question?.question || "Question"}</b>
-                                                        <p><strong>Student answer:</strong> {item.studentAnswer || "No answer recorded"}</p>
+                                                        <b>{interview.assessment ? "" : `Q${index + 1}. `}{item.question?.question || "Question"}</b>
+                                                        {!interview.assessment && <p><strong>Student answer:</strong> {item.studentAnswer || "No answer recorded"}</p>}
                                                         {item.evaluation && <><p><strong>Score:</strong> {Number(item.evaluation.score || 0).toFixed(1)}/100 · <strong>Feedback:</strong> {item.evaluation.feedback || "—"}</p>
                                                             <p><strong>Strengths:</strong> {(item.evaluation.strengths || []).join(", ") || "—"}</p>
                                                             <p><strong>Missing concepts:</strong> {(item.evaluation.missingConcepts || []).join(", ") || "—"}</p>

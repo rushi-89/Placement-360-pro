@@ -17,6 +17,34 @@ const performanceLabel = score => {
     return "Needs improvement";
 };
 
+function VoiceAssessment({ assessment }) {
+    const areas = [
+        ["Skills", assessment.skillsScore],
+        ["Performance", assessment.performanceScore],
+        ["Communication", assessment.communicationScore]
+    ];
+
+    return (
+        <>
+            <h2>Score Breakdown</h2>
+            {areas.map(([label, value]) => (
+                <div className="score-row" key={label}>
+                    <span>{label}</span>
+                    <div role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${value}%` }} /></div>
+                    <strong>{value}/100</strong>
+                </div>
+            ))}
+            <p>{assessment.summary}</p>
+            {[["Strengths", assessment.strengths], ["What to improve", assessment.improvements]].map(([title, items]) => items?.length > 0 && (
+                <div className="result-question-card" key={title}><h3>{title}</h3><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></div>
+            ))}
+            {assessment.skills?.map(item => (
+                <div className="result-question-card" key={item.skill}><h3>{item.skill} · {item.score}/100</h3><p>{item.feedback}</p></div>
+            ))}
+        </>
+    );
+}
+
 function InterviewResults() {
     const { interviewId } = useParams();
     const navigate = useNavigate();
@@ -52,8 +80,15 @@ function InterviewResults() {
     if (error) return <><StudentSidebar /><div className="results-page"><h2>Unable to load results</h2><p>{error}</p></div></>;
     if (!interview) return <><StudentSidebar /><div className="results-page"><h2>No interview results found.</h2></div></>;
 
+<<<<<<< Updated upstream
     const allStrengths = [...new Set(history.flatMap(item => item?.evaluation?.strengths || []))].slice(0, 6);
     const allGaps = [...new Set(history.flatMap(item => item?.evaluation?.missingConcepts || []))].slice(0, 6);
+=======
+    const history = interview.history || [];
+
+    const score = interview.averageScore || 0;
+    const assessment = interview.assessment;
+>>>>>>> Stashed changes
 
     return (
         <>
@@ -106,6 +141,7 @@ function InterviewResults() {
                             : <p>No major gaps were identified in the saved assessment summaries.</p>}
                     </div>
 
+<<<<<<< Updated upstream
                     <h2>Skill-wise assessment</h2>
                     {history.length === 0 ? (
                         <p>No score summaries are available for this interview.</p>
@@ -127,6 +163,82 @@ function InterviewResults() {
                 </section>
             </main>
         </>
+=======
+                <div className="result-card">
+                    <span>Questions Attempted</span>
+                    <h2>{assessment ? assessment.questionsAnswered : history.length}</h2>
+                </div>
+
+                <div className="result-card">
+                    <span>Interview Status</span>
+                    <h2>
+                        {interview.completed ? "Completed" : "Incomplete"}
+                    </h2>
+                </div>
+
+            </section>
+
+            <section className="results-details">
+                <h2>Performance Review</h2>
+
+                <p>
+                    Department: <strong>{interview.department || interview.studentId?.branch || "Not recorded"}</strong>
+                </p>
+                <p>
+                    Role: <strong>{interview.role}</strong>
+                </p>
+
+                <p>
+                    Skills: <strong>{interview.skills?.join(", ")}</strong>
+                </p>
+
+                {assessment ? <VoiceAssessment assessment={assessment} /> : <>
+                <h2>Question-wise Feedback</h2>
+
+                {history.length === 0 ? (
+                    <EmptyState icon="✎" title="No answers recorded" description="This interview ended before any answer was saved." />
+                ) : (
+                    history.map((item, index) => (
+                        <div className="result-question-card" key={index}>
+
+                            <h3>Question {index + 1}</h3>
+
+                            <p className="result-question">
+                                {item.question?.question ||
+                                    item.question ||
+                                    "Question details unavailable"}
+                            </p>
+
+                            <h4>Your Answer</h4>
+
+                            <p>
+                                {item.studentAnswer ||
+                                    item.answer ||
+                                    "No answer recorded"}
+                            </p>
+
+                            <h4>AI Evaluation</h4>
+
+                            <p>
+                               Score: {item.evaluation?.score ??
+    item.score ?? "N/A"}/100
+                            </p>
+
+                            <p>
+                                Feedback: {item.evaluation?.feedback ||
+                                    item.feedback ||
+                                    "No feedback available"}
+                            </p>
+
+                        </div>
+                    ))
+                )}
+                </>}
+
+            </section>
+
+        </div></>
+>>>>>>> Stashed changes
     );
 }
 

@@ -1376,7 +1376,7 @@ export async function getFacultyStudentPerformance(req, res) {
         }));
 
         const interviews = await Interview.find({ studentId: student._id })
-            .select("role skills averageScore completed totalQuestions history createdAt updatedAt")
+            .select("role skills averageScore completed totalQuestions history assessment createdAt updatedAt")
             .sort({ createdAt: -1 })
             .lean();
 
@@ -1387,8 +1387,7 @@ export async function getFacultyStudentPerformance(req, res) {
 
         const completed = interviews.filter(interview => interview.completed);
         const scoredAnswers = completed.flatMap(interview =>
-            (interview.history || [])
-                .map(item => item.evaluation?.score)
+            (interview.assessment ? [interview.averageScore] : (interview.history || []).map(item => item.evaluation?.score))
                 .filter(score => typeof score === "number")
         );
         const averageAnswerScore = scoredAnswers.length
