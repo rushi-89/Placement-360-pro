@@ -4,6 +4,8 @@ import mongoose from "mongoose";
 import { startInterview, submitAnswer } from "../adaptiveInterview.js";
 import { analyzeSkillGaps } from "../skillGapAnalyzer.js";
 import { generateLearningRoadmap } from "../learningRoadmapGenerator.js";
+import { evaluateAnswer } from "../answerEvaluator.js";
+import jwt from "jsonwebtoken";
 
 import Student from "../models/Student.js";
 import Interview from "../models/Interview.js";
@@ -121,7 +123,170 @@ const studentId = req.user.id;
 }
 
 
-export async function submitInterviewAnswer(req, res) {
+
+const getVideoSdkConfig = () => {
+    const { VIDEOSDK_API_KEY, VIDEOSDK_SECRET, VIDEOSDK_AGENT_ID } = process.env;
+    if (!VIDEOSDK_API_KEY || !VIDEOSDK_SECRET || !VIDEOSDK_AGENT_ID) {
+        throw new Error("Video interview is not configured. Please contact the placement administrator.");
+    }
+    return { apiKey: VIDEOSDK_API_KEY, secret: VIDEOSDK_SECRET, agentId: VIDEOSDK_AGENT_ID };
+};
+
+const createVideoSdkToken = (roomId, participantId, secret, apiKey) => jwt.sign({
+    apikey: apiKey,
+    permissions: ["allow_join"],
+    roomId,
+    participantId
+}, secret, { algorithm: "HS256", expiresIn: "2h" });
+
+async function videoSdkRequest(path, token, body) {
+    const response = await fetch(`https://api.videosdk.live/v2/${path}`, {
+        method: "POST",
+        headers: { Authorization: token, "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(data.message || data.error || `VideoSDK request failed (${response.status}).`);
+    }
+    return data;
+}
+
+export async function startVoiceInterview(req, res) {
+    let savedInterview;
+    try {
+        const { role, skills, difficulty = "medium", totalQuestions = 5 } = req.body;
+        const studentId = req.user.id;
+        if (!studentId || !mongoose.Types.ObjectId.isValid(studentId)) {
+            return res.status(400).json({ success: false, message: "A valid student ID is required." });
+        }
+        const student = await Student.findById(studentId);
+        if (!student) return res.status(404).json({ success: false, message: "Student not found." });
+        const departmentProfile = getDepartmentInterviewProfile(student.branch);
+        if (!departmentProfile) {
+            return res.status(400).json({ success: false, message: "Your profile branch is missing or not supported. Update your branch in My Profile." });
+        }
+        const selectedRole = String(role || "").trim().slice(0, 100);
+        const selectedSkills = Array.isArray(skills)
+            ? [...new Set(skills.map(value => String(value || "").trim()).filter(Boolean))].slice(0, 15).map(value => value.slice(0, 80))
+            : [];
+        if (!selectedRole || !selectedSkills.length) {
+            return res.status(400).json({ success: false, message: "Enter a target role and select at least one skill." });
+        }
+        if (!Number.isInteger(totalQuestions) || totalQuestions < 1 || totalQuestions > 20) {
+            return res.status(400).json({ success: false, message: "Total questions must be between 1 and 20." });
+        }
+        if (!["easy", "medium", "hard"].includes(difficulty)) {
+            return res.status(400).json({ success: false, message: "Choose a valid interview difficulty." });
+        }
+        const config = getVideoSdkConfig();
+        const managementToken = jwt.sign({ apikey: config.apiKey, permissions: ["allow_join"] }, config.secret, { algorithm: "HS256", expiresIn: "10m" });
+        const room = await videoSdkRequest("rooms", managementToken, {});
+        const roomId = room.roomId;
+        if (!roomId) throw new Error("VideoSDK did not return a room ID.");
+        savedInterview = await Interview.create({
+            studentId, role: selectedRole, department: departmentProfile.department,
+            skills: selectedSkills, currentDifficulty: difficulty, totalQuestions,
+            questions: [], history: [], completed: false, interviewMode: "voice",
+            videoSdkRoomId: roomId
+        });
+        const participantId = String(studentId);
+        const token = createVideoSdkToken(roomId, participantId, config.secret, config.apiKey);
+        const dispatch = await videoSdkRequest("agent/dispatch", managementToken, {
+            meetingId: roomId,
+            agentId: config.agentId,
+            metadata: { variables: [
+                { name: "role", value: selectedRole },
+                { name: "branch", value: departmentProfile.department },
+                { name: "skills", value: selectedSkills.join(", ") },
+                { name: "difficulty", value: difficulty },
+                { name: "totalQuestions", value: String(totalQuestions) }
+            ] }
+        });
+        return res.status(201).json({
+            success: true, interviewId: savedInterview._id, roomId, token,
+            apiKey: config.apiKey, participantId, agentId: config.agentId,
+            role: selectedRole, department: departmentProfile.department,
+            skills: selectedSkills, difficulty, totalQuestions,
+            dispatchStatus: dispatch?.data?.status || dispatch?.status || "requested"
+        });
+    } catch (error) {
+        if (savedInterview) {
+            await Interview.findByIdAndDelete(savedInterview._id).catch(() => {});
+        }
+        console.error("Start voice interview error:", error);
+        return res.status(502).json({ success: false, message: error.message || "Could not start the VideoSDK interview." });
+    }
+}
+
+export async function completeVoiceInterview(req, res) {
+    try {
+        const { interviewId, transcript } = req.body;
+        if (!mongoose.Types.ObjectId.isValid(interviewId || "")) {
+            return res.status(400).json({ success: false, message: "A valid interview ID is required." });
+        }
+        if (!Array.isArray(transcript) || transcript.length === 0 || transcript.length > 500) {
+            return res.status(400).json({ success: false, message: "The interview transcript is empty or too large." });
+        }
+        const interview = await Interview.findById(interviewId);
+        if (!interview) return res.status(404).json({ success: false, message: "Interview not found." });
+        if (interview.studentId.toString() !== req.user.id) {
+            return res.status(403).json({ success: false, message: "You are not authorized to access this interview." });
+        }
+        if (interview.interviewMode !== "voice") {
+            return res.status(400).json({ success: false, message: "This is not a voice interview." });
+        }
+        if (interview.completed) {
+            return res.status(200).json({ success: true, interviewId, averageScore: interview.averageScore, completed: true });
+        }
+        const cleanTranscript = transcript.map(item => ({
+            speaker: item?.speaker === "interviewer" ? "interviewer" : "student",
+            text: String(item?.text || "").trim().slice(0, 4000),
+            timestamp: Number.isFinite(Number(item?.timestamp)) ? Number(item.timestamp) : Date.now()
+        })).filter(item => item.text);
+        if (!cleanTranscript.some(item => item.speaker === "student")) {
+            return res.status(400).json({ success: false, message: "No student responses were captured. Please try the interview again." });
+        }
+        const history = [];
+        let latestQuestion = "Please introduce yourself and explain your relevant experience for this role.";
+        for (const item of cleanTranscript) {
+            if (item.speaker === "interviewer") {
+                latestQuestion = item.text;
+                continue;
+            }
+            const evaluation = await evaluateAnswer({
+                question: latestQuestion,
+                expectedConcepts: interview.skills,
+                department: interview.department,
+                role: interview.role,
+                studentAnswer: item.text
+            });
+            history.push({
+                question: { question: latestQuestion, topic: interview.role, expectedConcepts: interview.skills },
+                studentAnswer: item.text,
+                evaluation,
+                timestamp: item.timestamp
+            });
+        }
+        interview.transcript = cleanTranscript;
+        interview.history = history;
+        interview.averageScore = history.length
+            ? history.reduce((sum, item) => sum + Number(item.evaluation.score || 0), 0) / history.length
+            : 0;
+        interview.completed = true;
+        interview.currentQuestion = null;
+        await interview.save();
+        return res.status(200).json({
+            success: true, interviewId, completed: true,
+            averageScore: interview.averageScore, evaluatedResponses: history.length
+        });
+    } catch (error) {
+        console.error("Complete voice interview error:", error);
+        return res.status(500).json({ success: false, message: error.message || "Could not save and evaluate the voice interview." });
+    }
+}
+
+\nexport async function submitInterviewAnswer(req, res) {
     try {
         const { interviewId, answer } = req.body;
 
@@ -442,7 +607,7 @@ export async function getInterviewHistory(req, res) {
         })
             .sort({ createdAt: -1 })
             .select(
-                "role department skills averageScore completed totalQuestions history createdAt"
+                "role department skills averageScore completed totalQuestions history createdAt interviewMode"
             );
 
         return res.status(200).json({
