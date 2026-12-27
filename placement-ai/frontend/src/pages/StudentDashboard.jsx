@@ -7,6 +7,7 @@ import { getDepartmentDisplayName } from "../constants/departments";
 import { StudentWorkspaceSkeleton } from "../components/SkeletonLoader";
 import CountUpNumber from "../components/CountUpNumber";
 import StudentSidebar from "../components/StudentSidebar";
+import TrainingSessions from "../components/TrainingSessions";
 import EmptyState from "../components/ui/EmptyState";
 function StudentDashboard() {
     const navigate = useNavigate();
@@ -305,6 +306,8 @@ const menuItems = [
                             </div>
 
                         </section>
+
+                        <TrainingSessions />
 
                         <section className="mentor-feedback-section" id="mentor-feedback">
                             <div className="mentor-feedback-heading">

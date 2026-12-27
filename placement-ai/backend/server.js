@@ -6,6 +6,7 @@ import mlRoutes from "./routes/mlRoutes.js";
 import connectDB from "./config/db.js";
 dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
+import trainingRoutes from "./routes/trainingRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import placementRoutes from "./routes/placementRoutes.js";
 import githubIntegrationRoutes from "./routes/githubIntegrationRoutes.js";
@@ -33,6 +34,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/interviews", interviewRoutes);
 app.use("/api/ml", mlRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/trainings", trainingRoutes);
 const PORT = process.env.PORT || 5000;
 
 await connectDB();

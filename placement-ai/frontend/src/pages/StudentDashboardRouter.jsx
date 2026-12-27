@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentDashboard from "./StudentDashboard";
 import StudentSidebar from "../components/StudentSidebar";
+import TrainingSessions from "../components/TrainingSessions";
 import { StudentWorkspaceSkeleton } from "../components/SkeletonLoader";
 
 function AcademicYearNotice({ status }) {
@@ -24,6 +25,7 @@ function AcademicYearNotice({ status }) {
                         Your dashboard will be assigned after the record is corrected.
                     </p>
                 </section>
+                <TrainingSessions />
             </main>
         </div>
     );

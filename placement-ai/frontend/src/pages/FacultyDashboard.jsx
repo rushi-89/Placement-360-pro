@@ -5,6 +5,7 @@ import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import { normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyDashboard.css";
 import FacultySidebar from "../components/FacultySidebar";
+import TrainingSessions from "../components/TrainingSessions";
 
 export default function FacultyDashboard() {
     const [data, setData] = useState(null);
@@ -206,6 +207,8 @@ export default function FacultyDashboard() {
                         <div className="faculty-side-foot"><i /> Placement readiness workspace</div>
                     </div>
                 </section>
+
+                <TrainingSessions />
 
                 <section className="faculty-section faculty-current-affairs">
                     <div className="faculty-section-head">

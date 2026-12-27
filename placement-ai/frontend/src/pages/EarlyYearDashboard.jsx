@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, BriefcaseBusiness, Code2, UserRound, History } from "lucide-react";
 import StudentSidebar from "../components/StudentSidebar";
+import TrainingSessions from "../components/TrainingSessions";
 import { getDepartmentDisplayName } from "../constants/departments";
 import "./EarlyYearDashboard.css";
 
@@ -114,6 +115,7 @@ function EarlyYearDashboard({ student, academicYear }) {
                         ))}
                     </div>
                 </section>
+                <TrainingSessions />
                 <footer className="early-year-footer">© 2026 Placement 360 · Student Workspace</footer>
             </main>
         </div>

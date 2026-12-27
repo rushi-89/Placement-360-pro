@@ -1,3 +1,4 @@
+import TrainingSessions from "../components/TrainingSessions";
 import "./PlacementOfficerDashboard.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -57,6 +58,8 @@ const PlacementOfficerDashboard = () => {
                     </div>
                     <Link to="/placement-students" className="hero-action">Manage students <span>→</span></Link>
                 </section>
+
+                <TrainingSessions canManage />
 
                 <section className="dashboard-section">
                     <div className="section-heading"><div><span className="section-kicker">AT A GLANCE</span><h2>Student overview</h2></div><span className="live-tag">Live database stats</span></div>

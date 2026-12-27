@@ -1,0 +1,32 @@
+.ts{box-sizing:border-box;width:100%;margin:24px 0;padding:22px;background:#fff;border:1px solid #e0e9ea;border-radius:18px;color:#173442;text-align:left}
+.ts *{box-sizing:border-box}
+.ts-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.ts-head span{font-size:11px;font-weight:800;letter-spacing:1.3px;color:#087f8c}
+.ts .ts-head h2{margin:5px 0 0;font-size:20px;color:#173442}
+.ts-primary,.ts-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px 15px;border:0;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none}
+.ts .ts-primary{background:#087f8c;color:#fff}.ts .ts-secondary{background:#eaf0f1;color:#3f5b63}.ts .ts-secondary.danger{color:#b42318}
+.ts button:disabled{opacity:.5;cursor:default}
+.ts .ts-error{margin:0 0 14px;padding:10px 13px;border-radius:10px;background:#fdecea;color:#b42318;font-size:13px}
+.ts-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px;padding:16px;border-radius:14px;background:#f5f9f9}
+.ts-form>label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#526a72;min-width:0}
+.ts-wide{grid-column:1/-1}
+.ts-form input:not([type=file]),.ts-form select,.ts-form textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid #d7e3e5;border-radius:9px;background:#fff;color:#173442;font:inherit;font-size:14px}
+.ts-photo-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ts-upload{position:relative;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border:1px dashed #8ac6c9;border-radius:10px;background:#fff;color:#087f8c;font-size:13px;font-weight:700;cursor:pointer}
+.ts-upload input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}.ts-upload:focus-within{outline:2px solid #087f8c}
+.ts-photo-row img{width:96px;height:64px;object-fit:cover;border-radius:8px}
+.ts-link{border:0;background:none;color:#71858c;text-decoration:underline;font-size:12px;cursor:pointer}
+.ts-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
+.ts-card{display:flex;flex-direction:column;min-width:0;border:1px solid #e0e9ea;border-radius:14px;overflow:hidden;background:#fff}
+.ts-card>img,.ts-placeholder{width:100%;height:170px;object-fit:contain;background:#eef5f5}
+.ts-placeholder{display:grid;place-items:center;color:#8ac6c9}
+.ts-body{display:flex;flex-direction:column;gap:7px;padding:15px;flex:1}
+.ts .ts-tag{align-self:flex-start;padding:3px 10px;border-radius:99px;background:#e6f4f4;color:#087f8c;font-size:10px;font-weight:800;text-transform:uppercase}
+.ts .ts-tag.webinar{background:#eef0ff;color:#4338ca}
+.ts .ts-body h3{margin:0;font-size:16px;color:#173442;overflow-wrap:anywhere}
+.ts .ts-meta{display:flex;align-items:center;gap:7px;margin:0;font-size:12px;color:#526a72;overflow-wrap:anywhere}
+.ts .ts-message{margin:2px 0 0;font-size:13px;line-height:1.55;color:#43606a;white-space:pre-line;overflow-wrap:anywhere;max-height:140px;overflow-y:auto}
+.ts-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.ts-empty{padding:26px;text-align:center;border:1px dashed #cfdfe1;border-radius:14px;color:#71858c}
+.ts-empty b{display:block;margin-top:6px;color:#173442}.ts .ts-empty p{margin:4px 0 0;font-size:13px;color:#71858c}
+@media(max-width:700px){.ts{padding:15px}.ts-form{grid-template-columns:minmax(0,1fr);padding:12px}}
