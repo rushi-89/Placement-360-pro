@@ -139,18 +139,26 @@ function AIInterview() {
                 navigate("/login");
                 return;
             }
+            if (interviewMode === "voice") {
+                const data = await apiRequest("/interviews/voice/start", {
+                    method: "POST",
+                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
+                });
+                navigate("/voice-interview-session", { state: data });
+                return;
+            }
             const data = await apiRequest("/interviews/start", {
                 method: "POST",
                 body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
             });
-            navigate(interviewMode === "voice" ? "/voice-interview-session" : "/interview-session", {
+            navigate("/interview-session", {
                 state: {
                     interviewId: data.interviewId,
                     role: data.role,
                     department: data.department,
                     totalQuestions: data.totalQuestions,
                     firstQuestion: data.question,
-                    interviewMode
+                    interviewMode: "text"
                 }
             });
         } catch (error) {
@@ -217,10 +225,10 @@ function AIInterview() {
                                         <strong>Text interview</strong><span>Type answers as usual</span>
                                     </button>
                                     <button type="button" className={interviewMode === "voice" ? "active" : ""} onClick={() => setInterviewMode("voice")}>
-                                        <strong>Voice interview · Prototype</strong><span>Speak answers, hear questions</span>
+                                        <strong>Voice interview · AI agent</strong><span>Live conversation with AI interviewer</span>
                                     </button>
                                 </div>
-                                {interviewMode === "voice" && <p className="voice-mode-note">Uses your browser’s speech recognition and built-in voice. Availability and recognition quality depend on your browser and language settings. No camera or audio recording is stored.</p>}
+                                {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed VideoSDK AI interviewer. Your spoken responses are transcribed for evaluation and saved with your interview history.</p>}
                             </div>
                             <div className="interview-info">
                                 <h3>Interview Overview</h3>
