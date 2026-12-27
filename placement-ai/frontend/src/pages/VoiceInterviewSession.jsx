@@ -21,7 +21,18 @@ function VoiceInterviewSession() {
     const [sdkReady, setSdkReady] = useState(Boolean(window.VideoSDK));
 
     const addTranscript = useCallback((entry) => {
-        transcriptRef.current = [...transcriptRef.current, entry];
+        const current = transcriptRef.current;
+        const previous = current[current.length - 1];
+        // VideoSDK may emit several text chunks for one speaker turn. Combine
+        // adjacent chunks so one spoken answer is evaluated as one response.
+        if (previous && previous.speaker === entry.speaker) {
+            transcriptRef.current = [
+                ...current.slice(0, -1),
+                { ...previous, text: `${previous.text} ${entry.text}`.trim(), timestamp: entry.timestamp }
+            ];
+        } else {
+            transcriptRef.current = [...current, entry];
+        }
         setTranscript(transcriptRef.current);
     }, []);
 
