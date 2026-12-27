@@ -37,6 +37,11 @@ const codolioIntegrationSchema = new mongoose.Schema({
     updatedAt: { type: Date, default: null }
 }, { _id: false });
 
+const studentPlatformSchema = new mongoose.Schema({
+    platformName: { type: String, required: true, trim: true, maxlength: 60 },
+    profileUrl: { type: String, required: true, trim: true, maxlength: 2048 }
+}, { _id: false });
+
 const studentSchema = new mongoose.Schema(
     {
         registrationId: {
@@ -126,6 +131,11 @@ const studentSchema = new mongoose.Schema(
 
         skills: {
             type: [String],
+            default: []
+        },
+
+        platforms: {
+            type: [studentPlatformSchema],
             default: []
         },
 
