@@ -96,3 +96,16 @@
 @media(max-width:1050px){.p360-workspace-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.p360-workspace-panels{grid-template-columns:1fr}}
 @media(max-width:650px){.p360-workspace-header{align-items:flex-start}.p360-workspace-user{display:none}.p360-workspace-hero{padding:22px}.p360-workspace-emblem{display:none}.p360-workspace-stats,.p360-workspace-recent{grid-template-columns:1fr 1fr}.p360-workspace-performance{flex-direction:column;align-items:flex-start}}
 @media(max-width:430px){.p360-workspace-stats,.p360-workspace-recent{grid-template-columns:1fr}}
+
+
+/* Student notifications and profile subsections */
+.p360-notifications-skeleton{display:grid;gap:16px;padding:24px 0}
+.p360-notification-skeleton-card{display:grid;gap:14px;padding:22px;background:#fff;border:1px solid #e0e9ea;border-radius:13px}
+.p360-notification-skeleton-heading,.p360-notification-skeleton-footer{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.p360-notification-skeleton-heading>div{display:grid;gap:10px;flex:1}
+.p360-notification-skeleton-footer{padding-top:10px;border-top:1px solid #edf1f2}
+.p360-notification-skeleton-footer .p360-history-button{flex:none}
+.p360-resume-section-skeleton{padding:10px 0}
+.p360-resume-skeleton-card{display:grid;gap:14px;padding:20px;background:#fff;border:1px solid #e0e9ea;border-radius:12px}
+.p360-resume-skeleton-card>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:600px){.p360-notification-skeleton-heading,.p360-notification-skeleton-footer{align-items:flex-start;flex-direction:column}.p360-resume-skeleton-card>div{grid-template-columns:1fr}}
