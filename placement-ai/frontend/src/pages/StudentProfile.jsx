@@ -355,6 +355,7 @@ function StudentProfile() {
                         </section>
                         <section className="profile-card">
                             <h2>Find me on</h2>
+                            <p className="pf-coding"><Link to="/skills">Manage Codolio and GitHub</Link></p>
                             {student.platforms?.length ? <div className="pf-platforms">
                                 {student.platforms.map(platform => (
                                     <a href={platform.profileUrl} key={platform.platformName} target="_blank" rel="noopener noreferrer">

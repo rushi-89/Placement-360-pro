@@ -28,6 +28,7 @@ import StudentNotifications from "./pages/StudentNotifications";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
 import TechNews from "./pages/TechNews";
 import Skills from "./pages/Skills";
+import StudyPlanner from "./pages/StudyPlanner";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import StudentResumeGate from "./components/StudentResumeGate";
 
@@ -51,6 +52,7 @@ function App() {
                 <Route path="/student/notifications" element={<StudentNotifications />} />
                 <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
                     <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
+                    <Route path="/study-planner" element={<StudyPlanner />} />
                     <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>

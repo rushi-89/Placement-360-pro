@@ -16,6 +16,8 @@ import {
     getStudentAcademicYear
 } from "../controllers/studentController.js";
 
+import { listTasks, createTask, updateTask, deleteTask } from "../controllers/plannerController.js";
+
 import { protect, authorize } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -80,5 +82,11 @@ router.put(
     authorize("student"),
     updateStudentProfile
 );
+
+// Study planner
+router.get("/me/planner", protect, authorize("student"), listTasks);
+router.post("/me/planner", protect, authorize("student"), createTask);
+router.patch("/me/planner/:taskId", protect, authorize("student"), updateTask);
+router.delete("/me/planner/:taskId", protect, authorize("student"), deleteTask);
 
 export default router;

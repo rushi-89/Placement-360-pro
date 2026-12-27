@@ -390,3 +390,4 @@
 @media(max-width:900px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.pf-identity{flex-direction:column;align-items:center;text-align:center;padding:0 16px 20px}.pf-name{min-width:0;width:100%;padding-top:0}.profile-page .pf-name p{justify-content:center;flex-wrap:wrap}.pf-actions{align-items:center;padding-top:0}}
 .pf-wrap>section:not(.pf-hero):not(.profile-card){max-width:none;width:100%;box-sizing:border-box;margin:0}
+.profile-page .pf-coding{margin:-8px 0 14px;font-size:12px}.pf-coding a{color:#087f8c;font-weight:700}
