@@ -47,6 +47,11 @@ jobs:
           node --check models/Student.js
           node --check controllers/githubIntegrationController.js
           node --check routes/githubIntegrationRoutes.js
+          node --check controllers/interviewController.js
+          node --check questionGenerator.js
+          node --check answerEvaluator.js
+          node --check skillGapAnalyzer.js
+          node --check models/Interview.js
           node --check controllers/studentController.js
           node --check controllers/placementController.js
           node --check routes/studentRoutes.js
