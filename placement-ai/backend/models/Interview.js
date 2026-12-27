@@ -58,7 +58,11 @@ const interviewSchema = new mongoose.Schema(
         completed: {
             type: Boolean,
             default: false
-        }
+        },
+
+        interviewMode: { type: String, enum: ["text", "voice"], default: "text" },
+        videoSdkRoomId: { type: String, default: "" },
+        transcript: { type: [mongoose.Schema.Types.Mixed], default: [] }
     },
     { timestamps: true }
 );
