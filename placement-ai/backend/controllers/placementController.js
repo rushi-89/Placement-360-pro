@@ -5,7 +5,7 @@ import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
-import { normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
+import { DEPARTMENTS, normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
 import { getCurrentAcademicYear, classifyStudentAcademicYear } from "../utils/academicYear.js";
 
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
@@ -101,7 +101,9 @@ const IMPORT_BRANCH_ALIASES = new Map([
     ["INSTRUMENTATION", "Instrumentation"],
     ["TX", "Textile"],
     ["TT", "Textile"],
-    ["TEXTILE", "Textile"]
+    ["TEXTILE", "Textile"],
+    ["PROD", "Production"],
+    ["PRODUCTION", "Production"]
 ]);
 
 const normalizeImportBranch = value => {
@@ -177,10 +179,7 @@ const validateStudentUpload = async file => {
         };
     }
 
-    const approvedBranches = new Set([
-        "CSE", "IT", "ENTC", "Mechanical", "Electrical",
-        "Civil", "Chemical", "Instrumentation", "Textile"
-    ].map(value => normalizeDepartment(value)));
+    const approvedBranches = new Set(DEPARTMENTS);
 
     const seenEmails = new Set();
     const seenRegistrationIds = new Set();
@@ -235,7 +234,7 @@ const validateStudentUpload = async file => {
             rowErrors.push("A valid phone number is required (10–15 digits; country code is allowed).");
         }
         if (!rawBranch || !approvedBranches.has(branch)) {
-            rowErrors.push("Branch is missing or not supported. Use CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU or TX.");
+            rowErrors.push("Branch is missing or not supported. Use CSE, IT, ENTC, MECH, EE, CE, CHEM, INSTRU, TX or PROD.");
         }
         if (cgpaText === "" || !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) {
             rowErrors.push("CGPA is required and must be a number between 0 and 10.");
@@ -531,10 +530,7 @@ export const createStudent = async (req, res) => {
             });
         }
 
-        const approvedBranches = new Set([
-            "CSE", "IT", "ENTC", "Mechanical", "Electrical",
-            "Civil", "Chemical", "Instrumentation", "Textile"
-        ]);
+        const approvedBranches = new Set(DEPARTMENTS);
         if (!approvedBranches.has(branch)) {
             return res.status(400).json({
                 success: false,
@@ -650,35 +646,37 @@ export const createStudent = async (req, res) => {
 
 export const getPlacementDashboardStats = async (req, res) => {
     try {
-        const totalStudents = await Student.countDocuments({
-            role: "student"
-        });
+        const academicYear = getCurrentAcademicYear();
+        const isPlacementOfficer = req.user?.role === "placementOfficer";
+        const studentFilter = { role: "student" };
+        if (isPlacementOfficer) studentFilter.graduationYear = academicYear.endYear;
+        const finalYearFilter = { role: "student", graduationYear: academicYear.endYear };
 
-        const activeStudents = await Student.countDocuments({
-            role: "student",
-            isActive: true
-        });
-
-        const inactiveStudents = await Student.countDocuments({
-            role: "student",
-            isActive: false
-        });
-
-        const branchStats = await Student.aggregate([
-            {
-                $match: {
-                    role: "student"
-                }
-            },
-            {
-                $group: {
+        const [
+            totalStudents, activeStudents, inactiveStudents,
+            branchStats, graduationYearGroups, finalYearBranchGroups
+        ] = await Promise.all([
+            Student.countDocuments(studentFilter),
+            Student.countDocuments({ ...studentFilter, isActive: true }),
+            Student.countDocuments({ ...studentFilter, isActive: false }),
+            Student.aggregate([
+                { $match: studentFilter },
+                { $group: { _id: "$branch", count: { $sum: 1 } } },
+                { $sort: { count: -1 } }
+            ]),
+            Student.aggregate([
+                { $match: studentFilter },
+                { $group: { _id: "$graduationYear", count: { $sum: 1 } } },
+                { $sort: { _id: 1 } }
+            ]),
+            Student.aggregate([
+                { $match: finalYearFilter },
+                { $group: {
                     _id: "$branch",
-                    count: { $sum: 1 }
-                }
-            },
-            {
-                $sort: { count: -1 }
-            }
+                    count: { $sum: 1 },
+                    active: { $sum: { $cond: ["$isActive", 1, 0] } }
+                } }
+            ])
         ]);
 
         const combinedBranchStatsMap = new Map();
@@ -690,60 +688,49 @@ export const getPlacementDashboardStats = async (req, res) => {
             .map(([department, count]) => ({ _id: department, count }))
             .sort((a, b) => b.count - a.count);
 
-        const graduationYearGroups = await Student.aggregate([
-            {
-                $match: {
-                    role: "student"
-                }
-            },
-            {
-                $group: {
-                    _id: "$graduationYear",
-                    count: { $sum: 1 }
-                }
-            },
-            {
-                $sort: { _id: 1 }
-            }
-        ]);
-
+        const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
         const graduationYearStats = graduationYearGroups.map(group => {
             const academic = classifyStudentAcademicYear(group._id);
-            const labelByYear = {
-                1: "First year",
-                2: "Second year",
-                3: "Third year",
-                4: "Final year"
-            };
             return {
                 ...group,
                 yearOfStudy: academic.yearOfStudy,
-                yearLabel: labelByYear[academic.yearOfStudy] || "Needs review",
+                yearLabel: yearLabels[academic.yearOfStudy] || "Needs review",
                 academicYear: academic.academicYear.label,
                 status: academic.status
             };
         });
 
-        res.status(200).json({
+        const finalYearCounts = new Map();
+        for (const item of finalYearBranchGroups) {
+            const department = normalizeDepartment(item._id);
+            if (!department) continue;
+            const current = finalYearCounts.get(department) || { count: 0, active: 0 };
+            current.count += item.count;
+            current.active += item.active;
+            finalYearCounts.set(department, current);
+        }
+        const finalYearDepartments = DEPARTMENTS.map(branch => {
+            const item = finalYearCounts.get(branch) || { count: 0, active: 0 };
+            return { branch, count: item.count, active: item.active, inactive: item.count - item.active };
+        });
+
+        return res.status(200).json({
             success: true,
             stats: {
-                totalStudents,
-                activeStudents,
-                inactiveStudents,
+                totalStudents, activeStudents, inactiveStudents,
                 branchStats: combinedBranchStats,
-                graduationYearStats
+                graduationYearStats,
+                finalYearDepartments,
+                finalYearGraduationYear: academicYear.endYear,
+                academicYear: academicYear.label
             }
         });
-
     } catch (error) {
         console.error("Placement dashboard stats error:", error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch placement dashboard statistics."
-        });
+        return res.status(500).json({ success: false, message: "Failed to fetch placement dashboard statistics." });
     }
 };
+
 // Get students with search and filters
 
 export const getPlacementStudents = async (req, res) => {
@@ -779,8 +766,10 @@ export const getPlacementStudents = async (req, res) => {
             filter.branch = { $in: getDepartmentMatchValues(branch) };
         }
 
-        // Filter by graduation year or calculated year of study.
-        if (studyYear) {
+        // Placement Officers are restricted to the current final-year cohort.
+        if (req.user?.role === "placementOfficer") {
+            filter.graduationYear = getCurrentAcademicYear().endYear;
+        } else if (studyYear) {
             const selectedYear = Number(studyYear);
             if (![1, 2, 3, 4].includes(selectedYear)) {
                 return res.status(400).json({ success: false, message: "Study year must be between 1 and 4." });
@@ -867,10 +856,7 @@ export const updateStudentAcademicInfo = async (req, res) => {
         const rawBranch = String(req.body.branch ?? "").trim();
         const branch = normalizeDepartment(rawBranch);
         const graduationYear = Number(req.body.graduationYear);
-        const approvedBranches = new Set([
-            "CSE", "IT", "ENTC", "Mechanical", "Electrical",
-            "Civil", "Chemical", "Instrumentation", "Textile"
-        ]);
+        const approvedBranches = new Set(DEPARTMENTS);
 
         if (!name || name.length > 100) {
             return res.status(400).json({ success: false, message: "Student name is required and must be 100 characters or fewer." });
@@ -1294,9 +1280,17 @@ export const getFacultyDashboard = async (req, res) => {
             const studentInterviews = interviews.filter(item => String(item.studentId) === String(student._id));
             const finished = studentInterviews.filter(item => item.completed && item.averageScore > 0);
             const avg = finished.length ? finished.reduce((sum, item) => sum + item.averageScore, 0) / finished.length : 0;
+            const academic = classifyStudentAcademicYear(student.graduationYear);
+            const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
             return {
                 ...student.toObject(),
                 branch: normalizeDepartment(student.branch),
+                academicYearInfo: {
+                    status: academic.status,
+                    yearOfStudy: academic.yearOfStudy,
+                    yearLabel: yearLabels[academic.yearOfStudy] || "Needs review",
+                    academicYear: academic.academicYear.label
+                },
                 interviewCount: studentInterviews.length,
                 completedInterviews: finished.length,
                 averageScore: Math.round(avg * 10) / 10
@@ -1412,7 +1406,7 @@ export async function createFacultyMentorFeedback(req, res) {
         }
         const assignedBranches = normalizeFacultyBranches(faculty.branches, faculty.branch);
         const student = await Student.findOne({
-            _id: studentId, role: "student", branch: { $in: assignedBranches }
+            _id: studentId, role: "student", branch: { $in: expandDepartmentMatchValues(assignedBranches) }
         }).select("_id");
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
@@ -1460,7 +1454,7 @@ export async function updateFacultyMentorFeedbackStatus(req, res) {
         }
         const assignedBranches = normalizeFacultyBranches(faculty.branches, faculty.branch);
         const student = await Student.findOne({
-            _id: studentId, role: "student", branch: { $in: assignedBranches }
+            _id: studentId, role: "student", branch: { $in: expandDepartmentMatchValues(assignedBranches) }
         }).select("_id");
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
@@ -1482,77 +1476,40 @@ export async function updateFacultyMentorFeedbackStatus(req, res) {
 
 export async function getStudentPerformanceAnalytics(req, res) {
     try {
-        const totalInterviews = await Interview.countDocuments();
-
-        const completedInterviews = await Interview.countDocuments({
-            completed: true
-        });
-
-        const pendingInterviews = await Interview.countDocuments({
-            completed: false
-        });
-
+        const interviewFilter = {};
+        if (req.user?.role === "placementOfficer") {
+            const finalYearIds = await Student.find({
+                role: "student",
+                graduationYear: getCurrentAcademicYear().endYear
+            }).distinct("_id");
+            interviewFilter.studentId = { $in: finalYearIds };
+        }
+        const totalInterviews = await Interview.countDocuments(interviewFilter);
+        const completedInterviews = await Interview.countDocuments({ ...interviewFilter, completed: true });
+        const pendingInterviews = await Interview.countDocuments({ ...interviewFilter, completed: false });
         const scoreStats = await Interview.aggregate([
-            {
-                $match: {
-                    completed: true,
-                    averageScore: { $gt: 0 }
-                }
-            },
-            {
-                $group: {
-                    _id: null,
-                    averageScore: { $avg: "$averageScore" },
-                    highestScore: { $max: "$averageScore" }
-                }
-            }
+            { $match: { ...interviewFilter, completed: true, averageScore: { $gt: 0 } } },
+            { $group: { _id: null, averageScore: { $avg: "$averageScore" }, highestScore: { $max: "$averageScore" } } }
         ]);
-
         return res.status(200).json({
             success: true,
             analytics: {
-                totalInterviews,
-                completedInterviews,
-                pendingInterviews,
+                totalInterviews, completedInterviews, pendingInterviews,
                 overallAverageScore: scoreStats[0]?.averageScore || 0,
                 highestScore: scoreStats[0]?.highestScore || 0
             }
         });
     } catch (error) {
         console.error("Performance Analytics Error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch performance analytics.",
-            error: error.message
-        });
+        return res.status(500).json({ success: false, message: "Failed to fetch performance analytics.", error: error.message });
     }
 }
 
 export async function getTopPerformingStudents(req, res) {
     try {
-        const topStudents = await Interview.aggregate([
-            {
-                $match: {
-                    completed: true,
-                    averageScore: { $gt: 0 }
-                }
-            },
-            {
-                $group: {
-                    _id: "$studentId",
-                    averageScore: { $avg: "$averageScore" },
-                    completedInterviews: { $sum: 1 }
-                }
-            },
-            {
-                $sort: {
-                    averageScore: -1
-                }
-            },
-            {
-                $limit: 10
-            },
+        const pipeline = [
+            { $match: { completed: true, averageScore: { $gt: 0 } } },
+            { $group: { _id: "$studentId", averageScore: { $avg: "$averageScore" }, completedInterviews: { $sum: 1 } } },
             {
                 $lookup: {
                     from: "students",
@@ -1561,9 +1518,19 @@ export async function getTopPerformingStudents(req, res) {
                     as: "student"
                 }
             },
-            {
-                $unwind: "$student"
-            },
+            { $unwind: "$student" }
+        ];
+        if (req.user?.role === "placementOfficer") {
+            pipeline.push({
+                $match: {
+                    "student.role": "student",
+                    "student.graduationYear": getCurrentAcademicYear().endYear
+                }
+            });
+        }
+        pipeline.push(
+            { $sort: { averageScore: -1 } },
+            { $limit: 10 },
             {
                 $project: {
                     _id: 1,
@@ -1574,39 +1541,23 @@ export async function getTopPerformingStudents(req, res) {
                     completedInterviews: 1
                 }
             }
-        ]);
-
+        );
+        const topStudents = await Interview.aggregate(pipeline);
         const normalizedTopStudents = topStudents.map(student => ({
             ...student,
             branch: normalizeDepartment(student.branch)
         }));
-
-        return res.status(200).json({
-            success: true,
-            count: normalizedTopStudents.length,
-            topStudents: normalizedTopStudents
-        });
-
+        return res.status(200).json({ success: true, count: normalizedTopStudents.length, topStudents: normalizedTopStudents });
     } catch (error) {
         console.error("Top Students Analytics Error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch top performing students.",
-            error: error.message
-        });
+        return res.status(500).json({ success: false, message: "Failed to fetch top performing students.", error: error.message });
     }
 }
 
 export async function getBranchPerformanceAnalytics(req, res) {
     try {
-        const branchAnalytics = await Interview.aggregate([
-            {
-                $match: {
-                    completed: true,
-                    averageScore: { $gt: 0 }
-                }
-            },
+        const pipeline = [
+            { $match: { completed: true, averageScore: { $gt: 0 } } },
             {
                 $lookup: {
                     from: "students",
@@ -1615,9 +1566,17 @@ export async function getBranchPerformanceAnalytics(req, res) {
                     as: "student"
                 }
             },
-            {
-                $unwind: "$student"
-            },
+            { $unwind: "$student" }
+        ];
+        if (req.user?.role === "placementOfficer") {
+            pipeline.push({
+                $match: {
+                    "student.role": "student",
+                    "student.graduationYear": getCurrentAcademicYear().endYear
+                }
+            });
+        }
+        pipeline.push(
             {
                 $group: {
                     _id: "$student.branch",
@@ -1626,28 +1585,21 @@ export async function getBranchPerformanceAnalytics(req, res) {
                     highestScore: { $max: "$averageScore" }
                 }
             },
-            {
-                $sort: {
-                    averageScore: -1
-                }
-            }
-        ]);
+            { $sort: { averageScore: -1 } }
+        );
 
+        const branchAnalytics = await Interview.aggregate(pipeline);
         const combinedBranches = new Map();
         for (const item of branchAnalytics) {
             const department = normalizeDepartment(item._id) || "Unknown";
             const existing = combinedBranches.get(department) || {
-                _id: department,
-                totalInterviews: 0,
-                totalScore: 0,
-                highestScore: 0
+                _id: department, totalInterviews: 0, totalScore: 0, highestScore: 0
             };
             existing.totalInterviews += item.totalInterviews;
             existing.totalScore += item.averageScore * item.totalInterviews;
             existing.highestScore = Math.max(existing.highestScore, item.highestScore || 0);
             combinedBranches.set(department, existing);
         }
-
         const normalizedBranchAnalytics = [...combinedBranches.values()]
             .map(item => ({
                 _id: item._id,
@@ -1656,23 +1608,12 @@ export async function getBranchPerformanceAnalytics(req, res) {
                 highestScore: item.highestScore
             }))
             .sort((a, b) => b.averageScore - a.averageScore);
-
-        return res.status(200).json({
-            success: true,
-            branches: normalizedBranchAnalytics
-        });
-
+        return res.status(200).json({ success: true, branches: normalizedBranchAnalytics });
     } catch (error) {
         console.error("Branch Performance Analytics Error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch branch performance analytics.",
-            error: error.message
-        });
+        return res.status(500).json({ success: false, message: "Failed to fetch branch performance analytics.", error: error.message });
     }
 }
-
 
 // Placement drive management (Placement Officer / Admin)
 import PlacementDrive from "../models/PlacementDrive.js";
