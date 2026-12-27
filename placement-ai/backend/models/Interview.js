@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const interviewSchema = new mongoose.Schema(
@@ -8,61 +7,25 @@ const interviewSchema = new mongoose.Schema(
             ref: "Student",
             required: true
         },
+        role: { type: String, required: true },
+        department: { type: String, trim: true, default: "" },
+        skills: { type: [String], default: [] },
 
-        role: {
-            type: String,
-            required: true
-        },
+        // Only the active question is retained while an interview is in progress.
+        // It is cleared when the interview is completed.
+        currentQuestion: { type: mongoose.Schema.Types.Mixed, default: null },
+        currentDifficulty: { type: String, default: "medium" },
+        totalQuestions: { type: Number, default: 5 },
 
-        department: {
-            type: String,
-            trim: true,
-            default: ""
-        },
-
-        skills: {
-            type: [String],
-            default: []
-        },
-
-        currentQuestion: {
-            type: mongoose.Schema.Types.Mixed,
-            default: null
-        },
-
-        currentDifficulty: {
-            type: String,
-            default: "medium"
-        },
-
-        totalQuestions: {
-            type: Number,
-            default: 5
-        },
-
-        questions: {
-            type: [mongoose.Schema.Types.Mixed],
-            default: []
-        },
-
-        history: {
-            type: [mongoose.Schema.Types.Mixed],
-            default: []
-        },
-
-        averageScore: {
-            type: Number,
-            default: 0
-        },
-
-        completed: {
-            type: Boolean,
-            default: false
-        },
-
+        // Stores score summaries and feedback only. Never store candidate answers,
+        // question text, or a conversation transcript here.
+        history: { type: [mongoose.Schema.Types.Mixed], default: [] },
+        averageScore: { type: Number, default: 0 },
+        technicalSkillsScore: { type: Number, default: 0 },
+        communicationScore: { type: Number, default: 0 },
+        completed: { type: Boolean, default: false },
         interviewMode: { type: String, enum: ["text", "voice"], default: "text" },
-        videoSdkRoomId: { type: String, default: "" },
-        transcript: { type: [mongoose.Schema.Types.Mixed], default: [] }
+        videoSdkRoomId: { type: String, default: "" }
     },
     { timestamps: true }
 );
