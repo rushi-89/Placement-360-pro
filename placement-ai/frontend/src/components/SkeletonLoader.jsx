@@ -181,3 +181,15 @@ export function InterviewQuestionSkeleton() {
         <article><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-question-answer-placeholder"/></article>
     </div>;
 }
+
+export function StudentWorkspaceSkeleton() {
+ return <div className="p360-student-workspace-skeleton" role="status" aria-label="Loading student dashboard" aria-busy="true">
+ <span className="p360-sr-only">Loading student dashboard sections…</span>
+ <header className="p360-workspace-header"><div><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-line-title"/></div><div className="p360-workspace-user"><SkeletonBlock className="p360-workspace-avatar"/><div><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-short"/></div></div></header>
+ <section className="p360-workspace-hero"><div><SkeletonBlock className="p360-line-short"/><SkeletonBlock className="p360-workspace-hero-title"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-workspace-button"/></div><SkeletonBlock className="p360-workspace-emblem"/></section>
+ <section className="p360-workspace-stats">{[1,2,3,4].map(item=><article key={item}><SkeletonBlock className="p360-icon-placeholder"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-number"/><SkeletonBlock className="p360-line-short"/></article>)}</section>
+ <section className="p360-workspace-panels"><article><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-medium"/><div className="p360-workspace-performance"><SkeletonBlock className="p360-workspace-score"/><div>{[1,2,3].map(item=><SkeletonBlock className="p360-line-wide" key={item}/>)}</div></div></article><article><SkeletonBlock className="p360-line-heading"/>{[1,2,3].map(item=><div className="p360-workspace-profile-row" key={item}><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/></div>)}</article></section>
+ <section className="p360-workspace-section"><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-wide"/><div className="p360-workspace-feedback"><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-wide"/></div></section>
+ <section className="p360-workspace-section"><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-medium"/><div className="p360-workspace-recent">{[1,2,3].map(item=><article key={item}><SkeletonBlock className="p360-icon-placeholder"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-short"/></article>)}</div></section>
+ </div>;
+}
