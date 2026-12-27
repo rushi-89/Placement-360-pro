@@ -161,7 +161,7 @@ function StudentProfile() {
     };
 
     const addSkill = () => {
-        const skill = skillInput.trim().replace(/\\s+/g, " ");
+        const skill = skillInput.trim().replace(/\s+/g, " ");
         if (!skill) return;
         if (formData.skills.some(item => item.toLowerCase() === skill.toLowerCase())) {
             setSkillInput("");
@@ -187,7 +187,7 @@ function StudentProfile() {
             setPlatformError("Enter both the platform name and profile URL.");
             return;
         }
-        if (!/^https?:\\/\\//i.test(profileUrl)) profileUrl = `https://${profileUrl}`;
+        if (!/^https?:\/\//i.test(profileUrl)) profileUrl = `https://${profileUrl}`;
         try {
             const parsed = new URL(profileUrl);
             if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Invalid protocol");
