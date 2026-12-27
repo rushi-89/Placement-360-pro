@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import "./PlacementDrives.css";
-import { getDepartmentDisplayName } from "../constants/departments";
+import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
 import EmptyState from "../components/ui/EmptyState";
 
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
-    packageLPA: "", eligibleBranches: "", graduationYears: "",
+    packageLPA: "", eligibleBranches: [], graduationYears: "",
     minimumCGPA: "", requiredSkills: "", applicationDeadline: "",
     driveDate: "", status: "draft"
 };
@@ -25,6 +25,7 @@ export default function PlacementDrives() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [retryingDriveId, setRetryingDriveId] = useState("");
+    const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
 
     const loadDrives = useCallback(async () => {
         setLoading(true);
@@ -54,7 +55,7 @@ export default function PlacementDrives() {
                 ...form,
                 packageLPA: form.packageLPA === "" ? null : Number(form.packageLPA),
                 minimumCGPA: form.minimumCGPA === "" ? null : Number(form.minimumCGPA),
-                eligibleBranches: splitValues(form.eligibleBranches),
+                eligibleBranches: form.eligibleBranches,
                 graduationYears: splitValues(form.graduationYears).map(Number),
                 requiredSkills: splitValues(form.requiredSkills)
             };
@@ -138,7 +139,29 @@ export default function PlacementDrives() {
                         <label>Application deadline *<input name="applicationDeadline" type="date" value={form.applicationDeadline} onChange={updateField} min={new Date().toISOString().slice(0, 10)} required /></label>
                         <label>Drive date<input name="driveDate" type="date" value={form.driveDate} onChange={updateField} /></label>
                         <label>Initial status<select name="status" value={form.status} onChange={updateField}><option value="draft">Draft</option><option value="open">Open</option></select></label>
-                        <label className="drive-wide">Eligible branches<input name="eligibleBranches" value={form.eligibleBranches} onChange={updateField} placeholder="CSE, IT, ENTC (EXTC and E&TC are treated as ENTC)" /></label>
+                        <div className="drive-wide drive-branch-field">
+                            <span className="drive-field-label">Eligible branches</span>
+                            <button type="button" className="drive-branch-trigger" aria-expanded={branchDropdownOpen} aria-controls="eligible-branch-options" onClick={() => setBranchDropdownOpen(open => !open)}>
+                                {form.eligibleBranches.length ? `${form.eligibleBranches.length} branches selected` : "Select eligible branches"}
+                                <span aria-hidden="true">{branchDropdownOpen ? "▴" : "▾"}</span>
+                            </button>
+                            {branchDropdownOpen && <div className="drive-branch-options" id="eligible-branch-options">
+                                {DEPARTMENTS.map(branch => <label className="drive-branch-option" key={branch}>
+                                    <input type="checkbox" checked={form.eligibleBranches.includes(branch)} onChange={() => setForm(current => ({
+                                        ...current,
+                                        eligibleBranches: current.eligibleBranches.includes(branch)
+                                            ? current.eligibleBranches.filter(item => item !== branch)
+                                            : [...current.eligibleBranches, branch]
+                                    }))} />
+                                    <span>{getDepartmentDisplayName(branch)}</span>
+                                </label>)}
+                                <div className="drive-branch-actions">
+                                    <button type="button" className="drive-secondary" onClick={() => setForm(current => ({ ...current, eligibleBranches: [] }))}>Clear selection</button>
+                                    <button type="button" className="drive-primary" onClick={() => setBranchDropdownOpen(false)}>Done</button>
+                                </div>
+                            </div>}
+                            <small className="drive-branch-help">Select only the branches eligible for this placement drive. Branch names are saved using the system's canonical values.</small>
+                        </div>
                         <label className="drive-wide">Eligible graduation years<input name="graduationYears" value={form.graduationYears} onChange={updateField} placeholder="2027, 2028 (comma separated)" /></label>
                         <label className="drive-wide">Required skills<input name="requiredSkills" value={form.requiredSkills} onChange={updateField} placeholder="JavaScript, React, SQL (comma separated)" /></label>
                         <label className="drive-wide">Job description<textarea name="jobDescription" rows="3" value={form.jobDescription} onChange={updateField} placeholder="Describe responsibilities and selection process..." /></label>
