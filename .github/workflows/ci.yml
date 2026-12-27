@@ -54,4 +54,5 @@ jobs:
           node --check middleware/uploadMiddleware.js
           node --check utils/academicYear.js
           node --check utils/departmentUtils.js
+          node --check departmentInterviewProfiles.js
           node --test tests/*.test.js
