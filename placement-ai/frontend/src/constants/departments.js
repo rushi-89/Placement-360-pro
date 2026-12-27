@@ -19,6 +19,8 @@ export const normalizeDepartment = value => {
     if (!trimmed) return "";
     const key = compact(trimmed);
 
+    if (["COMPUTERSCIENCE", "COMPUTERSCIENCEENGINEERING"].includes(key)) return "CSE";
+
     if ([
         "ENTC",
         "EXTC",
