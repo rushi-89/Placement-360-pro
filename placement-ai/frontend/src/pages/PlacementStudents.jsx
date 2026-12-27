@@ -232,6 +232,8 @@ const PlacementStudents = () => {
                                     className={"placement-department-card" + (branchFilter === department ? " selected" : "")}
                                     onClick={() => {
                                         setBranchFilter(department);
+                                        setStudents([]);
+                                        setPagination(null);
                                         setPage(1);
                                         setSearch("");
                                         setStatusFilter("all");
