@@ -254,6 +254,11 @@ export async function completeVoiceInterview(req, res) {
                 latestQuestion = item.text;
                 continue;
             }
+            // The opening "which role and skills?" exchange is setup, not an
+            // interview answer, so it must not affect the score.
+            if (!history.length && /role you are preparing for/i.test(latestQuestion)) {
+                continue;
+            }
             const evaluation = await evaluateAnswer({
                 question: latestQuestion,
                 expectedConcepts: interview.skills,

@@ -1,17 +1,63 @@
-.voice-interview-page{box-sizing:border-box;margin-left:252px;min-height:100vh;padding:42px clamp(20px,5vw,64px);background:#f4f7f7;color:#173442}
-.voice-interview-header{max-width:900px;margin:0 auto 28px;display:flex;justify-content:space-between;align-items:center;gap:18px}
-.voice-interview-header>div>span,.voice-question>span{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#087f8c}
-.voice-interview-header h1{margin:9px 0;font-size:30px}.voice-interview-header p{margin:0;color:#71858c}
-.voice-interview-card{max-width:900px;margin:0 auto;padding:clamp(20px,4vw,36px);border:1px solid #e0e9ea;border-radius:18px;background:#fff;box-shadow:0 2px 8px rgba(24,52,66,.035)}
-.voice-session-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;font-weight:700;color:#526a72}.voice-status{color:#087f8c}
-.voice-progress{height:6px;margin:14px 0 30px;border-radius:20px;background:#e8f0f0;overflow:hidden}.voice-progress span{display:block;height:100%;border-radius:20px;background:#087f8c;transition:width .2s}
-.voice-question{padding:24px;border:1px solid #d9e9e8;border-radius:14px;background:#f3f9f8}.voice-question h2{margin:12px 0 0;font-size:22px;line-height:1.55;color:#173f49}
-.voice-controls{display:flex;gap:10px;flex-wrap:wrap;margin:24px 0}.voice-controls button,.voice-end-button,.voice-interview-card>button{border:0;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer}
-.voice-primary-button{background:#087f8c;color:#fff}.voice-stop-button{background:#fff0ed;color:#b34a38}.voice-submit-button{background:#173f49;color:#fff}.voice-repeat-button,.voice-end-button{background:#edf4f4;color:#365b63}
-.voice-controls button:disabled{opacity:.5;cursor:not-allowed}
-.voice-answer-label{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:9px;font-size:14px;font-weight:800}.voice-answer-label span{font-size:12px;font-weight:500;color:#71858c}
-.voice-interview-card textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d7e3e5;border-radius:10px;padding:14px;font:inherit;line-height:1.6;color:#173442;background:#fff}.voice-interview-card textarea:focus{outline:2px solid #b8dada;border-color:#087f8c}
-.voice-privacy-note{margin:18px 0 0;color:#71858c;font-size:12px;line-height:1.6}.voice-error{color:#b42318;font-size:13px}.voice-previous-evaluation{margin-top:18px;padding:15px;border-radius:10px;background:#eef8f5;color:#245c50}.voice-previous-evaluation p{margin-bottom:0;line-height:1.5}
-@media(max-width:760px){.voice-interview-page{margin-left:0;padding:28px 16px}.voice-interview-header{align-items:flex-start;flex-direction:column}.voice-interview-header h1{font-size:25px}.voice-question h2{font-size:19px}}
+.voice-interview-page{box-sizing:border-box;margin-left:252px;min-height:100vh;padding:28px clamp(16px,3vw,42px);background:#f4f7f7;color:#173442}
+.vi-header{max-width:1180px;margin:0 auto 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.vi-header span{font-size:10px;font-weight:800;letter-spacing:1.4px;color:#087f8c}
+.voice-interview-page .vi-header h1{margin:6px 0;font-size:26px;color:#173442}
+.voice-interview-page .vi-header p{margin:0;font-size:13px;color:#71858c;text-transform:none}
+.vi-timer{display:flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid #e0e9ea;border-radius:999px;background:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+.vi-timer i{width:8px;height:8px;border-radius:50%;background:#b8c7cb}.vi-timer.live i{background:#e5484d;animation:vi-blink 1.4s infinite}
+.vi-layout{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px}
+.vi-layout[hidden]{display:none}
+.vi-stage{--level:0;display:flex;flex-direction:column;align-items:center;gap:14px;min-height:590px;padding:30px 22px 24px;border-radius:24px;background:radial-gradient(circle at 50% 28%,#174d5b,#0b2630 55%,#071a22);color:#e8f6f7;text-align:center;overflow:hidden}
+.voice-interview-page .vi-state strong{display:block;font-size:20px;color:#fff;animation:vi-rise .3s ease both}
+.voice-interview-page .vi-state p{min-height:18px;margin:6px 0 0;font-size:13px;color:#9fc4ca}
+.voice-interview-page .vi-question{max-width:560px;min-height:72px;max-height:120px;overflow-y:auto;margin:0;font-size:16px;line-height:1.5;color:#e8f6f7}
+.voice-interview-page .vi-notice{display:flex;align-items:center;gap:8px;margin:0;padding:9px 14px;border:1px solid rgba(255,214,130,.4);border-radius:10px;background:rgba(255,190,70,.12);color:#ffe1a3;font-size:12px}
+.voice-interview-page .vi-notice.error{border-color:rgba(255,140,130,.45);background:rgba(255,90,80,.14);color:#ffc4bd}
+.vi-controls{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:auto}
+.vi-controls button{border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s,background .15s}
+.vi-controls button:hover:not(:disabled){transform:translateY(-2px)}.vi-controls button:disabled{opacity:.4;cursor:not-allowed}
+.vi-round{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff}.vi-round.off{background:#fff;color:#b34a38}.vi-round.leave{background:#d9453f}
+.vi-finish{height:54px;padding:0 22px;border-radius:999px;background:#22a6a6;color:#fff;font-weight:800}
 
-.voice-interview-card[hidden]{display:none}
+/* Avatar */
+.vbot{position:relative;width:240px;height:240px;flex:none;display:grid;place-items:center}
+.vbot-core{position:relative;z-index:2;width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:linear-gradient(145deg,#5ee0d6,#138a96 60%,#1b5f8c);box-shadow:0 0 calc(30px + var(--level)*60px) rgba(94,224,214,.55),inset 0 -10px 24px rgba(0,30,50,.35);transform:scale(calc(1 + var(--level)*.12));transition:transform .08s linear;animation:vi-float 4s ease-in-out infinite}
+.vbot-eyes{display:flex;gap:30px}.vbot-eyes i{width:13px;height:18px;border-radius:9px;background:#fff;animation:vi-eye 4.5s infinite}
+.vbot-mouth{height:24px;display:flex;align-items:center;gap:4px}.vbot-mouth i{width:4px;height:4px;border-radius:4px;background:#fff;transition:height .15s}
+.vbot-ripple{position:absolute;inset:50px;border-radius:50%;border:2px solid #5ee0d6;opacity:0}
+.vbot-orbit{position:absolute;inset:36px;border-radius:50%;border:3px solid transparent;opacity:0}
+.vbot-speaking .vbot-mouth i{height:22px;animation:vi-talk .55s ease-in-out infinite}
+.vbot-mouth i:nth-child(2n){animation-delay:.12s!important}.vbot-mouth i:nth-child(3n){animation-delay:.24s!important}
+.vbot-speaking .vbot-ripple{animation:vi-ripple 1.6s ease-out infinite}
+.vbot-listening .vbot-ripple{animation:vi-ripple 3s ease-out infinite}
+.vbot-ripple:nth-child(2){animation-delay:.5s!important}.vbot-ripple:nth-child(3){animation-delay:1s!important}
+.vbot-thinking .vbot-orbit,.vbot-waiting .vbot-orbit,.vbot-connecting .vbot-orbit{opacity:1;border-top-color:#5ee0d6;border-right-color:rgba(94,224,214,.35);animation:vi-spin 1.1s linear infinite}
+.vbot-thinking .vbot-eyes i{animation:vi-look 1.6s ease-in-out infinite}
+.vbot-connecting .vbot-core,.vbot-offline .vbot-core,.vbot-muted .vbot-core{filter:saturate(.35) brightness(.8)}
+
+/* Transcript */
+.vi-panel{display:flex;flex-direction:column;gap:12px;min-width:0;height:590px;box-sizing:border-box;padding:20px;border:1px solid #e0e9ea;border-radius:24px;background:#fff}
+.voice-interview-page .vi-panel h2{margin:0;font-size:15px;color:#173442}
+.vi-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.vi-bubble{align-self:flex-start;max-width:88%;padding:10px 13px;border-radius:14px 14px 14px 4px;background:#f0f5f6;animation:vi-rise .25s ease both}
+.vi-bubble.student{align-self:flex-end;border-radius:14px 14px 4px 14px;background:#dff3f1}
+.vi-bubble.live{opacity:.65}
+.vi-bubble b{display:block;margin-bottom:3px;font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#087f8c}
+.voice-interview-page .vi-bubble p{margin:0;font-size:13px;line-height:1.55;color:#243f49;overflow-wrap:anywhere}
+.vi-empty{margin:auto;text-align:center;color:#8aa0a7}.voice-interview-page .vi-empty p{max-width:220px;font-size:13px}
+.vi-skills{display:flex;gap:6px;flex-wrap:wrap;max-height:62px;overflow-y:auto}.vi-skills span{padding:5px 9px;border-radius:999px;background:#eaf6f5;color:#17636b;font-size:11px}
+.voice-interview-page .vi-privacy{margin:0;font-size:11px;line-height:1.5;color:#8a9ca2}
+.vi-missing{max-width:520px;margin:60px auto;padding:30px;text-align:center;background:#fff;border:1px solid #e0e9ea;border-radius:18px}
+.vi-missing button{border:0;border-radius:9px;padding:12px 17px;background:#087f8c;color:#fff;font-weight:700;cursor:pointer}
+
+@keyframes vi-blink{50%{opacity:.25}}
+@keyframes vi-float{50%{translate:0 -7px}}
+@keyframes vi-eye{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes vi-look{25%{transform:translate(-6px,-3px)}75%{transform:translate(6px,-3px)}}
+@keyframes vi-talk{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+@keyframes vi-ripple{0%{transform:scale(.9);opacity:.6}100%{transform:scale(1.75);opacity:0}}
+@keyframes vi-spin{to{transform:rotate(1turn)}}
+@keyframes vi-rise{from{opacity:0;transform:translateY(8px)}}
+
+@media(max-width:1050px){.vi-layout{grid-template-columns:minmax(0,1fr)}.vi-panel{height:420px}}
+@media(max-width:760px){.voice-interview-page{margin-left:0;padding:18px 12px}.vi-stage{min-height:520px;padding:20px 14px}.vbot{width:200px;height:200px;margin:0}.vbot-core{width:120px;height:120px}.vbot-ripple{inset:40px}.vbot-orbit{inset:26px}.vi-finish{order:3;width:100%}}
