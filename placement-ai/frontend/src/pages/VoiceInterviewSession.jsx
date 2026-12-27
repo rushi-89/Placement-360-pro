@@ -274,6 +274,8 @@ function VoiceInterviewSession() {
                 method: "POST",
                 body: JSON.stringify({ interviewId, transcript: transcriptRef.current })
             });
+            transcriptRef.current = [];
+            setTranscript([]);
             try { await meetingRef.current?.leave(); } catch { /* best effort */ }
             navigate(`/interview-results/${interviewId}`);
         } catch (saveError) {
@@ -353,7 +355,7 @@ function VoiceInterviewSession() {
                             : <div className="vi-empty"><Mic size={22} /><p>Your conversation appears here as you talk.</p></div>}
                     </div>
                     {skills.length > 0 && <div className="vi-skills">{skills.map(skill => <span key={skill}>{skill}</span>)}</div>}
-                    <p className="vi-privacy">Audio streams live to VideoSDK. The transcript is saved to your history when you finish. Video is off.</p>
+                    <p className="vi-privacy">Audio streams live to VideoSDK. The live transcript is used in memory to score your answers, then discarded. Only scores and concise feedback are saved. Video is off.</p>
                 </aside>
             </div>
         </main></>
