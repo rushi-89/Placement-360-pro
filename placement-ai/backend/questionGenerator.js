@@ -2,7 +2,6 @@ import { Type } from "@google/genai";
 import { ai, GEMINI_MODEL } from "./config/gemini.js";
 import { retryRequest } from "./config/retry.js";
 
-// Define the structure of the response we expect from Gemini
 const QuestionSchema = {
     type: Type.OBJECT,
     properties: {
@@ -11,34 +10,20 @@ const QuestionSchema = {
             items: {
                 type: Type.OBJECT,
                 properties: {
-                    topic: {
-                        type: Type.STRING
-                    },
-                    difficulty: {
-                        type: Type.STRING
-                    },
-                    question: {
-                        type: Type.STRING
-                    },
+                    topic: { type: Type.STRING },
+                    difficulty: { type: Type.STRING },
+                    question: { type: Type.STRING },
                     expectedConcepts: {
                         type: Type.ARRAY,
-                        items: {
-                            type: Type.STRING
-                        }
+                        items: { type: Type.STRING }
                     }
                 },
-                required: [
-                    "topic",
-                    "difficulty",
-                    "question",
-                    "expectedConcepts"
-                ]
+                required: ["topic", "difficulty", "question", "expectedConcepts"]
             }
         }
     },
     required: ["questions"]
 };
-
 
 export async function generateQuestions({
     role,
@@ -47,44 +32,56 @@ export async function generateQuestions({
     difficulty,
     numberOfQuestions
 }) {
+    const selectedSkills = Array.isArray(skills) ? skills.filter(Boolean) : [];
     const prompt = `
-        You are an experienced technical interviewer.
-        Student's academic department: ${department || "Not specified"}.
-        The target job role and selected skills are the primary scope of this interview and may belong to any engineering or technology domain, even if different from the student's academic department.
-        Use the academic department as background context only. Do not force questions into the student's branch when the selected role or skills belong to another domain.
+You are conducting a real campus-placement interview. Generate exactly ${numberOfQuestions} concise interview question(s).
 
-        Generate ${numberOfQuestions} interview questions
-        for the following job role:
+CANDIDATE CONTEXT
+Target role: ${role}
+Selected skills to assess: ${selectedSkills.join(", ")}
+Academic department: ${department || "Not specified"} (background only; never let it override the target role)
+Difficulty: ${difficulty}
 
-        Engineering Department: ${department || "Not specified"}
-        Job Role: ${role}
-        Skills: ${skills.join(", ")}
-        Difficulty: ${difficulty}
+STRICT INTERVIEW RULES
+- Ask only role-specific, skill-specific technical or practical interview questions.
+- Use the selected role and skills as the source of truth.
+- Each question must clearly assess one selected skill and be suitable for the target role.
+- Keep each question short: ideally 8–22 words and never more than 28 words.
+- Ask one clear question only; no multi-part questions, greetings, introductions, or small talk.
+- Never ask "How can I help you today?", "What brings you here?", "Tell me what you do", or ask the candidate to repeat the role or skills.
+- Do not ask generic customer-support or assistant questions.
+- Avoid duplicate questions and vary the selected skill across the interview.
+- Match the requested difficulty.
+- Include 2–5 concise expected concepts for evaluation, not in the spoken question.
+- Do not include answers, explanations, preambles, or markdown.
 
-        Requirements:
-        1. Generate exactly ${numberOfQuestions} questions.
-        2. Questions must be relevant to the selected skills.
-        3. Avoid duplicate questions.
-        4. Match the requested difficulty.
-        5. Include important concepts expected in a good answer.
-        6. Do not include answers to the questions.
-    `;
+Return only the requested JSON structure.
+`;
 
-    const response = await retryRequest(() => {
-        return ai.models.generateContent({
-            model: GEMINI_MODEL,
-            contents: prompt,
-            config: {
-                responseMimeType: "application/json",
-                responseSchema: QuestionSchema
-            }
-        });
-    });
+    const response = await retryRequest(() => ai.models.generateContent({
+        model: GEMINI_MODEL,
+        contents: prompt,
+        config: {
+            responseMimeType: "application/json",
+            responseSchema: QuestionSchema
+        }
+    }));
 
-    if (!response || !response.text) {
-        throw new Error("Gemini returned an empty response.");
+    if (!response?.text) throw new Error("Gemini returned an empty interview question.");
+    const parsed = JSON.parse(response.text);
+    if (!Array.isArray(parsed.questions) || parsed.questions.length !== numberOfQuestions) {
+        throw new Error("The interviewer could not generate the requested number of questions.");
     }
 
-    return JSON.parse(response.text);
-}
+    const invalidQuestion = parsed.questions.find(item => {
+        const question = String(item?.question || "").trim();
+        const wordCount = question.split(/\\s+/).filter(Boolean).length;
+        return !question || wordCount > 28 ||
+            /how can i help|what can i help|what brings you|what do you need help/i.test(question);
+    });
+    if (invalidQuestion) {
+        throw new Error("The generated question was not specific enough. Please start the interview again.");
+    }
 
+    return parsed;
+}
