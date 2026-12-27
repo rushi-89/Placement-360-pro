@@ -96,7 +96,7 @@ function InterviewHistory() {
                                 key={interview._id}
                             >
                                 <div className="history-card-info">
-                                    <h2>{interview.role}</h2>
+                                    <h2>{interview.role}</h2>\n                                    <span className="history-interview-mode">{interview.interviewMode === "voice" ? "Voice interview" : "Text interview"}</span>
                                     {interview.department && <p className="history-department">{interview.department}</p>}
 
                                     <p>
