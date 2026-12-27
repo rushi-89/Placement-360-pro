@@ -132,6 +132,24 @@ export function StudentDrivesSkeleton() {
     </div>;
 }
 
+export function StudentNotificationsSkeleton() {
+    return <section className="p360-notifications-skeleton" role="status" aria-label="Loading notifications" aria-busy="true">
+        <SkeletonStatus label="student notifications" />
+        {[1, 2, 3].map(item => <article className="p360-notification-skeleton-card" key={item}>
+            <div className="p360-notification-skeleton-heading"><div><SkeletonBlock className="p360-line-short" /><SkeletonBlock className="p360-line-heading" /></div><SkeletonBlock className="p360-line-short" /></div>
+            <SkeletonBlock className="p360-line-wide" /><SkeletonBlock className="p360-line-medium" />
+            <div className="p360-notification-skeleton-footer"><SkeletonBlock className="p360-line-medium" /><SkeletonBlock className="p360-history-button" /></div>
+        </article>)}
+    </section>;
+}
+
+export function ResumeSectionSkeleton() {
+    return <div className="p360-resume-section-skeleton" role="status" aria-label="Loading resume analysis" aria-busy="true">
+        <SkeletonStatus label="resume analysis" />
+        <div className="p360-resume-skeleton-card"><SkeletonBlock className="p360-line-heading" /><SkeletonBlock className="p360-line-wide" /><div>{[1,2,3].map(item=><SkeletonBlock className="p360-line-medium" key={item}/>)}</div></div>
+    </div>;
+}
+
 export function InterviewHistorySkeleton() {
     return <div className="p360-interview-history-skeleton" role="status" aria-label="Loading interview history" aria-busy="true">
         <SkeletonStatus label="interview history"/>
