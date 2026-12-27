@@ -286,7 +286,8 @@ export async function completeVoiceInterview(req, res) {
     }
 }
 
-\nexport async function submitInterviewAnswer(req, res) {
+
+export async function submitInterviewAnswer(req, res) {
     try {
         const { interviewId, answer } = req.body;
 
