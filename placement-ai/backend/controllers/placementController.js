@@ -872,8 +872,15 @@ export const updateStudentAcademicInfo = async (req, res) => {
             return res.status(400).json({ success: false, message: "Graduation year must be between 2000 and 2100." });
         }
 
+        const academicYear = getCurrentAcademicYear();
+        if (req.user?.role === "placementOfficer" && graduationYear !== academicYear.endYear) {
+            return res.status(403).json({
+                success: false,
+                message: "Placement Officers can only keep student records in the current final-year cohort. Other cohort records are managed through Faculty."
+            });
+        }
+
         if (classifyStudentAcademicYear(graduationYear).status !== "current") {
-            const academicYear = getCurrentAcademicYear();
             return res.status(400).json({
                 success: false,
                 message: `Graduation year must map to a current student cohort for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`
