@@ -3,6 +3,7 @@ import Interview from "../models/Interview.js";
 import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
+import Resume from "../models/Resume.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
 import { DEPARTMENTS, normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
@@ -1355,11 +1356,24 @@ export async function getFacultyStudentPerformance(req, res) {
             _id: studentId,
             role: "student",
             branch: { $in: expandDepartmentMatchValues(assignedBranches) }
-        }).select("name email branch graduationYear skills isActive");
+        }).select("name email branch graduationYear skills resumeSkills activeResumeId isActive");
 
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found in your assigned departments." });
         }
+
+        const resumeRecords = await Resume.find({
+            studentId: student._id,
+            status: "analyzed"
+        })
+            .select("-fileBuffer -fileHash -errorMessage")
+            .sort({ version: -1 })
+            .limit(10)
+            .lean();
+        const resumes = resumeRecords.map(item => ({
+            ...item,
+            isCurrent: String(item._id) === String(student.activeResumeId)
+        }));
 
         const interviews = await Interview.find({ studentId: student._id })
             .select("role skills averageScore completed totalQuestions history createdAt updatedAt")
@@ -1383,7 +1397,12 @@ export async function getFacultyStudentPerformance(req, res) {
 
         return res.status(200).json({
             success: true,
-            student,
+            student: {
+                ...student.toObject(),
+                resumeSkills: student.resumeSkills || [],
+                activeResumeId: student.activeResumeId || null
+            },
+            resumes,
             summary: {
                 totalInterviews: interviews.length,
                 completedInterviews: completed.length,

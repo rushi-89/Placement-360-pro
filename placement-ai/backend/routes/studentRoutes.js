@@ -1,6 +1,12 @@
 
 import express from "express";
 
+import resumeUploadMiddleware from "../middleware/resumeUploadMiddleware.js";
+import {
+    getMyResumes,
+    uploadMyResume,
+    activateMyResume
+} from "../controllers/resumeController.js";
 import {
     createStudent,
     getStudentDashboard,
@@ -20,6 +26,28 @@ router.get(
     protect,
     authorize("student"),
     getStudentAcademicYear
+);
+
+router.get(
+    "/me/resumes",
+    protect,
+    authorize("student"),
+    getMyResumes
+);
+
+router.post(
+    "/me/resumes",
+    protect,
+    authorize("student"),
+    resumeUploadMiddleware,
+    uploadMyResume
+);
+
+router.patch(
+    "/me/resumes/:resumeId/activate",
+    protect,
+    authorize("student"),
+    activateMyResume
 );
 
 router.get(

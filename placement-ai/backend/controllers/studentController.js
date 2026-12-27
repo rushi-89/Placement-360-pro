@@ -112,6 +112,8 @@ const studentId = req.user.id;
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
                 skills: student.skills,
+                resumeSkills: student.resumeSkills || [],
+                activeResumeId: student.activeResumeId || null,
                 academicYearInfo: {
                     status: academic.status,
                     yearOfStudy: academic.yearOfStudy,
@@ -207,9 +209,13 @@ export const updateStudentProfile = async (req, res) => {
                 });
             }
 
-            student.skills = skills
+            student.manualSkills = [...new Set(skills
                 .map(skill => skill.trim())
-                .filter(Boolean);
+                .filter(Boolean))];
+            student.skills = [...new Set([
+                ...student.manualSkills,
+                ...(student.resumeSkills || [])
+            ])];
         }
 
         await student.save();
@@ -223,7 +229,10 @@ export const updateStudentProfile = async (req, res) => {
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
-                skills: student.skills
+                skills: student.skills,
+                manualSkills: student.manualSkills || [],
+                resumeSkills: student.resumeSkills || [],
+                activeResumeId: student.activeResumeId || null
             }
         });
 

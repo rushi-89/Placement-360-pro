@@ -129,6 +129,22 @@ const studentSchema = new mongoose.Schema(
             default: []
         },
 
+        manualSkills: {
+            type: [String],
+            default: undefined
+        },
+
+        resumeSkills: {
+            type: [String],
+            default: []
+        },
+
+        activeResumeId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Resume",
+            default: null
+        },
+
         branch: {
             type: String
         },
