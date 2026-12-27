@@ -1677,6 +1677,7 @@ export async function getBranchPerformanceAnalytics(req, res) {
 // Placement drive management (Placement Officer / Admin)
 import PlacementDrive from "../models/PlacementDrive.js";
 import DriveNotification from "../models/DriveNotification.js";
+import DriveAnnouncementEmail from "../models/DriveAnnouncementEmail.js";
 
 export async function createPlacementDrive(req, res) {
     try {
@@ -1727,6 +1728,22 @@ export async function createPlacementDrive(req, res) {
     } catch (error) {
         console.error("Create placement drive error:", error);
         return res.status(500).json({ success: false, message: "Failed to create placement drive." });
+    }
+}
+
+export async function retryPlacementDriveAnnouncement(req, res) {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
+        const drive = await PlacementDrive.findById(id);
+        if (!drive) return res.status(404).json({ success: false, message: "Placement drive not found." });
+        if (drive.status !== "open") return res.status(409).json({ success: false, message: "Only open placement drives can be announced." });
+        console.info("[DriveAnnouncement] Manual retry requested", { driveId: String(drive._id), companyName: drive.companyName });
+        schedulePlacementDriveAnnouncement(drive);
+        return res.status(202).json({ success: true, message: "Announcement retry queued. Previously accepted recipients will be skipped." });
+    } catch (error) {
+        console.error("[DriveAnnouncement] Retry request failed", { error: error.message });
+        return res.status(500).json({ success: false, message: "Unable to queue announcement retry." });
     }
 }
 
@@ -1891,19 +1908,40 @@ async function dispatchPlacementDriveAnnouncement(drive) {
     const tasks = finalYearStudents.map(person => ({ person, audience: "student", departments: [] }))
         .concat(facultyTargets.map(target => ({ person: target.faculty, audience: "faculty", departments: target.departments })));
     for (const task of tasks) {
+        const recipientEmail = String(task.person.email || "").trim().toLowerCase();
         try {
+            await DriveAnnouncementEmail.updateOne(
+                { driveId: drive._id, recipientEmail },
+                { $setOnInsert: { driveId: drive._id, recipientEmail, recipientRole: task.audience, status: "pending" } },
+                { upsert: true }
+            );
+            const claimed = await DriveAnnouncementEmail.findOneAndUpdate(
+                { driveId: drive._id, recipientEmail, status: { $in: ["pending", "failed"] } },
+                { $set: { status: "sending", lastError: "" }, $inc: { attempts: 1 } },
+                { new: true }
+            );
+            if (!claimed) {
+                console.info("[DriveAnnouncement] Recipient already sent or currently processing", { driveId, audience: task.audience });
+                continue;
+            }
             console.info("[DriveAnnouncement] Sending recipient", { driveId, audience: task.audience });
             await sendPlacementDriveAnnouncementEmail({
-                email: task.person.email, name: task.person.name, companyName: drive.companyName,
+                email: recipientEmail, name: task.person.name, companyName: drive.companyName,
                 jobRole: drive.jobRole, location: drive.location, applicationDeadline: drive.applicationDeadline,
                 driveDate: drive.driveDate, audience: task.audience, departments: task.departments
             });
+            await DriveAnnouncementEmail.updateOne(
+                { _id: claimed._id },
+                { $set: { status: "sent", sentAt: new Date(), lastError: "" } }
+            );
             if (task.audience === "student") studentEmailsSent += 1;
             else facultyEmailsSent += 1;
         } catch (error) {
-            console.error("[DriveAnnouncement] Recipient send failed", {
-                driveId, audience: task.audience, error: error.message
-            });
+            await DriveAnnouncementEmail.updateOne(
+                { driveId: drive._id, recipientEmail },
+                { $set: { status: "failed", lastError: String(error.message || "Email send failed").slice(0, 1000) } }
+            ).catch(persistError => console.error("[DriveAnnouncement] Could not persist failure", { driveId, error: persistError.message }));
+            console.error("[DriveAnnouncement] Recipient send failed", { driveId, audience: task.audience, error: error.message });
         }
     }
     console.info("[DriveAnnouncement] Dispatch completed", {
