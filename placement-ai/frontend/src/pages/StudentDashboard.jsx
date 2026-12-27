@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import "./StudentDashboard.css";
 import { getInterviewHistory } from "../services/interviewService";
 import { getDepartmentDisplayName } from "../constants/departments";
-import { StudentDashboardContentSkeleton } from "../components/SkeletonLoader";
+import { StudentWorkspaceSkeleton } from "../components/SkeletonLoader";
 import CountUpNumber from "../components/CountUpNumber";
 import StudentSidebar from "../components/StudentSidebar";
 function StudentDashboard() {
@@ -138,6 +138,10 @@ const menuItems = [
     { icon: "↗", name: "Learning Roadmap" }
 ];
 
+    if (loading) {
+        return <div className="student-layout"><StudentSidebar /><main className="student-main"><StudentWorkspaceSkeleton /></main></div>;
+    }
+
     return (
         <div className="student-layout">
 
@@ -191,9 +195,7 @@ const menuItems = [
                     </div>
                 </section>
 
-                {loading ? (
-                    <StudentDashboardContentSkeleton />
-                ) : error ? (
+                {error ? (
                     <p style={{ color: "#ff6b6b" }}>{error}</p>
                 ) : (
                     <>
