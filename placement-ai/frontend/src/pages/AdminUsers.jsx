@@ -66,7 +66,8 @@ export default function AdminUsers() {
                     limit: String(PAGE_SIZE),
                     search: search.trim(),
                     branch: department,
-                    studyYear
+                    studyYear,
+                    includeAllYears: "true"
                 });
 
                 if (accountStatus !== "all") {
@@ -74,7 +75,7 @@ export default function AdminUsers() {
                 }
 
                 // This API returns student accounts only, never faculty accounts.
-                // Admin access includes all academic years unless a year filter is selected.
+                // Placement Office directory includes all academic years unless a year filter is selected.
                 const result = await apiRequest("/placement/students?" + params.toString());
 
                 if (active) {
@@ -117,7 +118,7 @@ export default function AdminUsers() {
             <main className="admin-users-page">
                 <header className="admin-users-header">
                     <div>
-                        <span className="admin-users-eyebrow">ADMINISTRATION</span>
+                        <span className="admin-users-eyebrow">PLACEMENT OFFICE</span>
                         <h1>Users</h1>
                         <p>View student accounts across all academic years. Faculty accounts are excluded.</p>
                     </div>

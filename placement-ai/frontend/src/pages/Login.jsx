@@ -22,7 +22,6 @@ import "./Login.css";
 const roleOptions = [
   { value: "student", label: "Student" },
   { value: "faculty", label: "Faculty" },
-  { value: "admin", label: "Admin" },
   { value: "placementOfficer", label: "Placement Officer" },
 ];
 

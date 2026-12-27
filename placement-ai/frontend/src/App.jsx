@@ -57,10 +57,8 @@ function App() {
                 <Route path="/ai-interview" element={<AIInterview />} />
                 <Route path="/interview-session" element={<InterviewSession />} />
                 <Route path="/voice-interview-session" element={<VoiceInterviewSession />} />
-                <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-                    <Route path="/admin-users" element={<AdminUsers />} />
-                </Route>
                 <Route element={<ProtectedRoute allowedRoles={["placementOfficer", "admin"]} />}>
+                    <Route path="/placement-users" element={<AdminUsers />} />
                     <Route path="/placement-analytics" element={<StudentPerformanceAnalytics />} />
                     <Route path="/placement-dashboard" element={<PlacementOfficerDashboard />} />
                     <Route path="/placement-students" element={<PlacementStudents />} />

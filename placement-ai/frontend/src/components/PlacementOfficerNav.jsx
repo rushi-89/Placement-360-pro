@@ -6,11 +6,11 @@ export default function PlacementOfficerNav() {
     const location = useLocation();
     const navigate = useNavigate();
     const currentUser = JSON.parse(localStorage.getItem("user") || "null");
-    const isAdmin = currentUser?.role === "admin";
+    const canViewUsers = ["placementOfficer", "admin"].includes(currentUser?.role);
     const links = [
         { to: "/placement-dashboard", label: "Dashboard", icon: "▦" },
         { to: "/placement-students", label: "Manage Students", icon: "♙" },
-        ...(isAdmin ? [{ to: "/admin-users", label: "Users", icon: <Users size={17} strokeWidth={2} /> }] : []),
+        ...(canViewUsers ? [{ to: "/placement-users", label: "Users", icon: <Users size={17} strokeWidth={2} /> }] : []),
         { to: "/placement-faculty", label: "Faculty", icon: "♧" },
         { to: "/placement-analytics", label: "Analytics", icon: "▥" },
         { to: "/placement-drives", label: "Placement Drives", icon: "↗" }
@@ -23,10 +23,10 @@ export default function PlacementOfficerNav() {
     };
 
     return (
-        <aside className="placement-officer-sidebar shared-placement-nav" aria-label={isAdmin ? "Admin navigation" : "Placement officer navigation"}>
+        <aside className="placement-officer-sidebar shared-placement-nav" aria-label="Placement office navigation">
             <Link to="/placement-dashboard" className="placement-brand">
                 <span className="brand-mark">P</span>
-                <span className="placement-brand-copy">Placement<span className="brand-highlight">360</span><small>{isAdmin ? "ADMIN PORTAL" : "OFFICER PORTAL"}</small></span>
+                <span className="placement-brand-copy">Placement<span className="brand-highlight">360</span><small>OFFICER PORTAL</small></span>
             </Link>
 
             <div className="placement-sidebar-divider" />

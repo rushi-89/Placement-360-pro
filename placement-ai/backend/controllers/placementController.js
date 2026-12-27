@@ -770,8 +770,11 @@ export const getPlacementStudents = async (req, res) => {
             filter.branch = { $in: getDepartmentMatchValues(branch) };
         }
 
-        // Placement Officers are restricted to the current final-year cohort.
-        if (req.user?.role === "placementOfficer") {
+        // The Placement Officer's Users directory is read-only and may request
+        // all student cohorts. The regular Manage Students endpoint remains final-year-only.
+        const includeAllYears = req.user?.role === "placementOfficer" &&
+            req.query.includeAllYears === "true";
+        if (req.user?.role === "placementOfficer" && !includeAllYears) {
             filter.graduationYear = getCurrentAcademicYear().endYear;
         } else if (studyYear) {
             const selectedYear = Number(studyYear);
