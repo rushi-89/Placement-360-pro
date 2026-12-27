@@ -209,9 +209,15 @@ export const updateStudentProfile = async (req, res) => {
                 });
             }
 
+            // The profile editor submits the combined skill list. Remove the
+            // active resume-derived entries before saving manual skills so a later
+            // resume switch can replace them cleanly.
+            const resumeSkillKeys = new Set(
+                (student.resumeSkills || []).map(skill => String(skill).trim().toLowerCase())
+            );
             student.manualSkills = [...new Set(skills
                 .map(skill => skill.trim())
-                .filter(Boolean))];
+                .filter(skill => skill && !resumeSkillKeys.has(skill.toLowerCase())))];
             student.skills = [...new Set([
                 ...student.manualSkills,
                 ...(student.resumeSkills || [])

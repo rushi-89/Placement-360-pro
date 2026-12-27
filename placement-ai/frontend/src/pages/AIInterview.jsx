@@ -28,8 +28,17 @@ function AIInterview() {
     }, []);
     const department = normalizeDepartment(student.branch);
     const departmentOptions = DEPARTMENT_INTERVIEW_OPTIONS[department];
+    const resumeSkills = Array.isArray(student.resumeSkills) ? student.resumeSkills : [];
+    const profileSkills = Array.isArray(student.skills) ? student.skills : [];
     const [role, setRole] = useState(departmentOptions?.roles[0] || "");
-    const [skills, setSkills] = useState(() => departmentOptions?.skills.slice(0, 5) || []);
+    const [skills, setSkills] = useState(() => {
+        const preferred = resumeSkills.length
+            ? resumeSkills
+            : profileSkills.length
+                ? profileSkills
+                : departmentOptions?.skills || [];
+        return [...new Set(preferred.map(skill => String(skill).trim()).filter(Boolean))].slice(0, 10);
+    });
     const [roleSearch, setRoleSearch] = useState("");
     const [skillSearch, setSkillSearch] = useState("");
     const [roleMatches, setRoleMatches] = useState(() => ALL_ROLES.slice(0, 8));

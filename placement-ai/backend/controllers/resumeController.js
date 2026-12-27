@@ -173,10 +173,14 @@ export async function uploadMyResume(req, res) {
     } catch (error) {
         console.error("Resume upload and analysis error:", error);
         if (record) {
-            record.status = "failed";
-            record.isCurrent = false;
-            record.errorMessage = String(error.message || "Resume analysis failed.").slice(0, 500);
-            await record.save().catch(saveError => console.error("Could not save resume failure status:", saveError));
+            const errorMessage = String(error.message || "Resume analysis failed.").slice(0, 500);
+            await Resume.updateOne(
+                { _id: record._id, studentId: record.studentId },
+                {
+                    $set: { status: "failed", isCurrent: false, errorMessage },
+                    $unset: { fileBuffer: 1 }
+                }
+            ).catch(saveError => console.error("Could not save resume failure status:", saveError));
         }
         return res.status(422).json({
             success: false,
