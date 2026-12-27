@@ -1717,7 +1717,12 @@ export async function createPlacementDrive(req, res) {
             requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
             driveDate: scheduledDate, status, createdBy: req.user.id
         });
-        if (drive.status === "open") await dispatchPlacementDriveAnnouncement(drive);
+        if (drive.status === "open") {
+            console.info("[DriveAnnouncement] Open drive created; queueing announcement", {
+                driveId: String(drive._id), companyName: drive.companyName
+            });
+            schedulePlacementDriveAnnouncement(drive);
+        }
         return res.status(201).json({ success: true, message: "Placement drive created.", drive });
     } catch (error) {
         console.error("Create placement drive error:", error);
@@ -1770,7 +1775,12 @@ export async function updatePlacementDrive(req, res) {
         if (!previousDrive) return res.status(404).json({ success: false, message: "Placement drive not found." });
         const drive = await PlacementDrive.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
         if (!drive) return res.status(404).json({ success: false, message: "Placement drive not found." });
-        if (updates.status === "open" && previousDrive.status !== "open") await dispatchPlacementDriveAnnouncement(drive);
+        if (updates.status === "open" && previousDrive.status !== "open") {
+            console.info("[DriveAnnouncement] Drive opened; queueing announcement", {
+                driveId: String(drive._id), companyName: drive.companyName
+            });
+            schedulePlacementDriveAnnouncement(drive);
+        }
         return res.status(200).json({ success: true, drive });
     } catch (error) {
         console.error("Update placement drive error:", error);
@@ -1850,6 +1860,8 @@ export async function applyToPlacementDrive(req, res) {
 }
 
 async function dispatchPlacementDriveAnnouncement(drive) {
+    const driveId = String(drive._id);
+    console.info("[DriveAnnouncement] Dispatch started", { driveId, companyName: drive.companyName, status: drive.status });
     const students = await Student.find({ role: "student", email: { $exists: true, $ne: "" } }).select("name email branch graduationYear");
     const finalYearStudents = students.filter(student => {
         const academic = classifyStudentAcademicYear(student.graduationYear);
@@ -1860,6 +1872,10 @@ async function dispatchPlacementDriveAnnouncement(drive) {
         faculty,
         departments: normalizeFacultyBranches(faculty.branches, faculty.branch)
     })).filter(target => target.departments.length);
+    console.info("[DriveAnnouncement] Recipients resolved", {
+        driveId, studentRecords: students.length, studentRecipients: finalYearStudents.length,
+        facultyRecords: facultyRecords.length, facultyRecipients: facultyTargets.length
+    });
     const title = drive.companyName + " placement drive";
     const message = "A new placement opportunity from " + drive.companyName + " is available. Review the roles, eligibility criteria and application deadline in Placement 360.";
     const facultyNotifications = facultyTargets.flatMap(target => target.departments.map(department => ({
@@ -1876,6 +1892,7 @@ async function dispatchPlacementDriveAnnouncement(drive) {
         .concat(facultyTargets.map(target => ({ person: target.faculty, audience: "faculty", departments: target.departments })));
     for (const task of tasks) {
         try {
+            console.info("[DriveAnnouncement] Sending recipient", { driveId, audience: task.audience });
             await sendPlacementDriveAnnouncementEmail({
                 email: task.person.email, name: task.person.name, companyName: drive.companyName,
                 jobRole: drive.jobRole, location: drive.location, applicationDeadline: drive.applicationDeadline,
@@ -1884,12 +1901,25 @@ async function dispatchPlacementDriveAnnouncement(drive) {
             if (task.audience === "student") studentEmailsSent += 1;
             else facultyEmailsSent += 1;
         } catch (error) {
-            console.error("Placement announcement email failed for " + task.person.email + ":", error.message);
+            console.error("[DriveAnnouncement] Recipient send failed", {
+                driveId, audience: task.audience, error: error.message
+            });
         }
     }
-    console.info("Placement drive announcements", {
-        driveId: String(drive._id), studentRecipients: finalYearStudents.length,
-        studentEmailsSent, facultyRecipients: facultyTargets.length, facultyEmailsSent
+    console.info("[DriveAnnouncement] Dispatch completed", {
+        driveId, studentRecipients: finalYearStudents.length, studentEmailsAccepted: studentEmailsSent,
+        facultyRecipients: facultyTargets.length, facultyEmailsAccepted: facultyEmailsSent
+    });
+}
+
+function schedulePlacementDriveAnnouncement(drive) {
+    const snapshot = drive.toObject ? drive.toObject() : drive;
+    setImmediate(() => {
+        dispatchPlacementDriveAnnouncement(snapshot).catch(error => {
+            console.error("[DriveAnnouncement] Dispatch crashed", {
+                driveId: String(snapshot._id), error: error.message, stack: error.stack
+            });
+        });
     });
 }
 
