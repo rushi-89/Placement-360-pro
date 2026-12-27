@@ -75,7 +75,7 @@ Return only the requested JSON structure.
 
     const invalidQuestion = parsed.questions.find(item => {
         const question = String(item?.question || "").trim();
-        const wordCount = question.split(/\\s+/).filter(Boolean).length;
+        const wordCount = question.split(/\s+/).filter(Boolean).length;
         return !question || wordCount > 28 ||
             /how can i help|what can i help|what brings you|what do you need help/i.test(question);
     });
