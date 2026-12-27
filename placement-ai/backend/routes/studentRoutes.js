@@ -10,6 +10,7 @@ import {
 import {
     createStudent,
     getStudentDashboard,
+    getMyStudentProfile,
     updateStudentProfile,
     getStudentMentorFeedback,
     getStudentAcademicYear
@@ -62,6 +63,14 @@ router.get(
     protect,
     authorize("student"),
     getStudentMentorFeedback
+);
+
+// Read the authenticated student's editable profile data.
+router.get(
+    "/me/profile",
+    protect,
+    authorize("student"),
+    getMyStudentProfile
 );
 
 // Update student profile
