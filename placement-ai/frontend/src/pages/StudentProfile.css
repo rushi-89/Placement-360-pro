@@ -320,3 +320,39 @@
 .resume-profile-manage{flex-shrink:0;text-decoration:none;padding:10px 13px;border-radius:9px;background:#5145d9;color:#fff;font-size:12px;font-weight:700}
 .resume-profile-message{color:#cbd5e1!important;font-size:13px}
 @media(max-width:650px){.resume-profile-heading{flex-direction:column}.resume-profile-manage{width:100%;text-align:center}}
+
+/* Skills and platform profile controls */
+.profile-skills-detail,.profile-platforms-detail{align-items:flex-start!important}
+.profile-skill-list,.profile-platform-list{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+.profile-skill-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid #dce9e9;border-radius:9px;background:#f5f9f9;color:#234650;font-size:13px;font-weight:600}
+.profile-skill-chip>svg{color:#07858c;flex-shrink:0}
+.profile-platform-icon{display:inline-flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #dce9e9;border-radius:11px;background:#f8fbfb;color:#176b78;text-decoration:none;font-size:13px;font-weight:650;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.profile-platform-icon:hover{background:#eaf6f6;border-color:#a9d5d7;transform:translateY(-1px)}
+.profile-platform-icon>svg:first-child{color:#087f8c}
+.profile-editor-section{display:flex;flex-direction:column;gap:10px}
+.profile-editor-section>label,.profile-platform-heading label{color:#526a72;font-size:14px;font-weight:650}
+.profile-editor-section small,.profile-platform-heading small{color:#71858c;font-size:12px;line-height:1.5}
+.profile-skill-entry{display:flex;gap:10px;align-items:center}
+.profile-skill-entry input{flex:1;min-width:0}
+.profile-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex-shrink:0;padding:11px 14px;border:0;border-radius:9px;background:#087f8c;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+.profile-add-btn:hover{background:#066d78}
+.profile-skill-list-edit{margin-top:2px}
+.profile-skill-list-edit .profile-skill-chip button,.profile-platform-edit-item button{display:inline-flex;align-items:center;justify-content:center;margin-left:3px;padding:2px;border:0;border-radius:5px;background:transparent;color:#71858c;cursor:pointer}
+.profile-skill-list-edit .profile-skill-chip button:hover,.profile-platform-edit-item button:hover{background:#e3eeee;color:#b34444}
+.profile-platform-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.profile-platform-heading>div{display:flex;flex-direction:column;gap:5px}
+.profile-platform-edit-item{background:#f8fbfb}
+.platform-modal-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(15,31,38,.48);backdrop-filter:blur(3px)}
+.platform-modal{position:relative;width:min(100%,460px);box-sizing:border-box;padding:30px;border:1px solid #e0e9ea;border-radius:18px;background:#fff;box-shadow:0 22px 70px rgba(13,39,48,.22);color:#173442}
+.platform-modal-close{position:absolute;top:17px;right:17px;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:9px;background:#f1f6f6;color:#587078;cursor:pointer}
+.platform-modal-icon{display:grid;place-items:center;width:44px;height:44px;margin-bottom:15px;border-radius:13px;background:#e6f4f4;color:#087f8c}
+.platform-modal h2{margin:0 0 8px;color:#173442;font-size:21px}
+.platform-modal>p{margin:0 0 22px;color:#71858c;font-size:13px;line-height:1.55}
+.platform-modal form{display:flex;flex-direction:column;gap:16px}
+.platform-modal form label{display:flex;flex-direction:column;gap:7px;color:#526a72;font-size:13px;font-weight:650}
+.platform-modal form input{width:100%;box-sizing:border-box;padding:12px 13px;border:1px solid #d7e3e5;border-radius:9px;background:#fff;color:#173442;font-size:14px}
+.platform-modal form input:focus{outline:0;border-color:#15939b;box-shadow:0 0 0 3px rgba(21,147,155,.1)}
+.platform-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:6px}
+.platform-modal-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border:0;border-radius:9px;background:#edf2f2;color:#526a72;font-weight:650;cursor:pointer}
+.platform-modal-actions button[type=submit]{background:#087f8c;color:#fff}
+@media(max-width:560px){.profile-skill-entry{align-items:stretch;flex-direction:column}.profile-add-btn{width:100%}.profile-platform-heading{align-items:flex-start;flex-direction:column}.platform-modal{padding:25px 20px}}
