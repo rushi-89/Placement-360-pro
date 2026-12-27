@@ -70,7 +70,7 @@ function StudentDashboardRouter() {
 
     if (loading) {
         return (
-            <div className="early-year-layout"><StudentSidebar audience="earlyYear" /><main className="early-year-main"><StudentWorkspaceSkeleton /></main></div>
+            <div className="student-layout"><StudentSidebar /><main className="student-main"><StudentWorkspaceSkeleton /></main></div>
         );
     }
 

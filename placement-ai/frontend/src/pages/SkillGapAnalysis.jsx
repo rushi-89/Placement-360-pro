@@ -5,6 +5,7 @@ import { analyzeInterview } from "../services/interviewService";
 import "./SkillGapAnalysis.css";
 import StudentSidebar from "../components/StudentSidebar";
 import { SkillGapSkeleton } from "../components/SkeletonLoader";
+import EmptyState from "../components/ui/EmptyState";
 
 function SkillGapAnalysis() {
     const { interviewId } = useParams();
@@ -37,19 +38,21 @@ function SkillGapAnalysis() {
         );
     }
 
-    if (error) {
+    if (error || !analysis) {
         return (
-            <div className="skill-analysis-page">
-                <div className="analysis-error">
-                    <h2>Analysis Failed</h2>
-                    <p>{error}</p>
-                </div>
-            </div>
+            <><StudentSidebar /><div className="skill-analysis-page">
+                <EmptyState
+                    icon="◎"
+                    title={error ? "Analysis failed" : "No analysis yet"}
+                    description={error || "Complete a mock interview to get your skill gap analysis."}
+                    action={<button type="button" className="p360-button" onClick={() => navigate("/interview-history")}>Back to interview history</button>}
+                />
+            </div></>
         );
     }
 
     return (
-        <div className="skill-analysis-page">
+        <><StudentSidebar /><div className="skill-analysis-page">
             <header className="analysis-header">
                 <div>
                     <h1>Skill Gap Analysis</h1>
@@ -66,7 +69,8 @@ function SkillGapAnalysis() {
                 <section className="analysis-card strong-card">
                     <h2>Strong Areas</h2>
 
-                    {analysis.strongAreas.map((area, index) => (
+                    {!analysis.strongAreas?.length && <p className="p360-inline-empty">No strong areas identified yet.</p>}
+                    {analysis.strongAreas?.map((area, index) => (
                         <div className="analysis-item" key={index}>
                             <span>✓</span>
                             {area}
@@ -77,7 +81,8 @@ function SkillGapAnalysis() {
                 <section className="analysis-card weak-card">
                     <h2>Areas to Improve</h2>
 
-                    {analysis.weakAreas.map((area, index) => (
+                    {!analysis.weakAreas?.length && <p className="p360-inline-empty">No weak areas identified.</p>}
+                    {analysis.weakAreas?.map((area, index) => (
                         <div className="analysis-item" key={index}>
                             <span>!</span>
                             {area}
@@ -90,7 +95,8 @@ function SkillGapAnalysis() {
                 <h2>Personalized Learning Recommendations</h2>
 
                 <div className="recommendations-grid">
-                    {analysis.recommendations.map((item, index) => (
+                    {!analysis.recommendations?.length && <p className="p360-inline-empty">No recommendations for this interview.</p>}
+                    {analysis.recommendations?.map((item, index) => (
                         <div className="recommendation-card" key={index}>
                             <div className="recommendation-top">
                                 <h3>{item.topic}</h3>
@@ -121,7 +127,7 @@ function SkillGapAnalysis() {
 >
     Generate My Learning Roadmap
 </button>
-        </div>
+        </div></>
     );
 }
 

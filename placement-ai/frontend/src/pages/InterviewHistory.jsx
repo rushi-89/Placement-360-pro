@@ -43,8 +43,8 @@ function InterviewHistory() {
             )}
 
             {error && (
-                <div className="history-error">
-                    {error}
+                <div className="history-error" role="alert">
+                    {error} <button type="button" className="p360-button" onClick={() => window.location.reload()}>Try again</button>
                 </div>
             )}
 

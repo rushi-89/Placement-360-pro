@@ -160,3 +160,8 @@
 /* Student portal light canvas beside persistent navigation. */
 .results-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
 @media(max-width:760px){.results-page{margin-left:0}}
+
+/* Light cards to match the page theme (the dark originals left text unreadable). */
+.results-page .results-details,.results-page .result-question-card{background:#fff;border:1px solid #e0e9ea}
+.results-page :is(.results-details,.result-question-card) :is(h2,h3,h4,strong){color:#173442}
+.results-page :is(.results-details,.result-question-card) p{color:#526a72}

@@ -211,3 +211,22 @@ export function StudentWorkspaceSkeleton() {
  <section className="p360-workspace-section"><SkeletonBlock className="p360-line-heading"/><SkeletonBlock className="p360-line-medium"/><div className="p360-workspace-recent">{[1,2,3].map(item=><article key={item}><SkeletonBlock className="p360-icon-placeholder"/><SkeletonBlock className="p360-line-medium"/><SkeletonBlock className="p360-line-wide"/><SkeletonBlock className="p360-line-short"/></article>)}</div></section>
  </div>;
 }
+
+export function StudentPageSkeleton() {
+    return <main className="p360-page-skeleton" aria-busy="true">
+        <SkeletonStatus label="page" />
+        <SkeletonBlock className="p360-line-title" /><SkeletonBlock className="p360-line-wide" />
+        <div className="p360-page-skeleton-grid">{[1, 2, 3, 4].map(item => <article key={item}><SkeletonBlock className="p360-line-heading" /><SkeletonBlock className="p360-line-wide" /><SkeletonBlock className="p360-line-medium" /></article>)}</div>
+    </main>;
+}
+
+export function IntegrationSkeleton() {
+    return <div className="p360-integration-skeleton" aria-busy="true">
+        <SkeletonStatus label="connection details" />
+        <SkeletonBlock className="p360-line-wide" /><SkeletonBlock className="p360-line-medium" /><SkeletonBlock className="p360-history-button" />
+    </div>;
+}
+
+export function BadgeSkeleton() {
+    return <SkeletonBlock className="p360-badge-placeholder" />;
+}

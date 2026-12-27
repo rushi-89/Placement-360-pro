@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { getDepartmentDisplayName } from "../constants/departments";
 import "./StudentPlacementDrives.css";
-import { StudentDrivesSkeleton } from "../components/SkeletonLoader";
+import { StudentDrivesSkeleton, BadgeSkeleton } from "../components/SkeletonLoader";
 import EmptyState from "../components/ui/EmptyState";
 import StudentSidebar from "../components/StudentSidebar";
 
@@ -16,8 +16,8 @@ export default function StudentPlacementDrives() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    const loadDrives = useCallback(async () => {
-        setLoading(true);
+    const loadDrives = useCallback(async ({ silent = false } = {}) => {
+        if (!silent) setLoading(true);
         setError("");
         try {
             const data = await apiRequest("/placement/student/drives");
@@ -42,14 +42,14 @@ export default function StudentPlacementDrives() {
                 ? { ...item, application: { status: "submitted", optimistic: true } }
                 : item
         ));
-        setMessage("Application submitted. Confirming with the server…");
+        setMessage("Application submitted.");
         try {
             const data = await apiRequest(`/placement/student/drives/${drive._id}/apply`, {
                 method: "POST",
                 body: JSON.stringify({})
             });
             setMessage(data.notice ? `${data.message} ${data.notice}` : data.message);
-            await loadDrives();
+            await loadDrives({ silent: true });
         } catch (err) {
             setDrives(previousDrives);
             setMessage("");
@@ -70,7 +70,7 @@ export default function StudentPlacementDrives() {
         <main className="student-drives-main">
             <header className="student-drives-header">
                 <div><span>CAREER OPPORTUNITIES</span><h1>Placement drives</h1><p>Explore company openings and apply to opportunities matching your profile.</p></div>
-                <div className="student-drive-count"><strong>{drives.length}</strong><small>Open drives</small></div>
+                <div className="student-drive-count"><strong>{loading ? <BadgeSkeleton /> : drives.length}</strong><small>Open drives</small></div>
             </header>
             <section className="student-drive-profile">
                 <div><b>Your profile</b><p>{student.branch ? getDepartmentDisplayName(student.branch) : "Branch not set"} · Batch {student.graduationYear || "Not set"}</p></div>
@@ -87,7 +87,7 @@ export default function StudentPlacementDrives() {
                         <div className="student-drive-eligibility"><b>{drive.eligibility?.eligible ? "✓ Profile matches listed criteria" : "Eligibility check"}</b>{drive.eligibility?.reasons?.length ? <ul>{drive.eligibility.reasons.map((reason,index)=><li key={index}>{reason}</li>)}</ul> : <p>Branch, batch and required skills match this drive.</p>}</div>
                         {drive.eligibleBranches?.length > 0 && <p className="student-drive-tags"><b>Branches:</b> {drive.eligibleBranches.map(getDepartmentDisplayName).join(", ")}</p>}
                         {drive.requiredSkills?.length > 0 && <p className="student-drive-tags"><b>Required skills:</b> {drive.requiredSkills.join(", ")}</p>}
-                        {drive.application ? <button className="student-applied-btn" disabled>✓ Applied · {drive.application.status}</button> : <button className="student-apply-btn" disabled={!drive.eligibility?.eligible || applying === drive._id} onClick={() => apply(drive)}>{applying === drive._id ? "Submitting…" : drive.eligibility?.eligible ? "Apply now →" : "Not eligible"}</button>}
+                        {drive.application ? <button className="student-applied-btn" disabled>✓ Applied · {drive.application.status}</button> : <button className="student-apply-btn" disabled={!drive.eligibility?.eligible || applying === drive._id} onClick={() => apply(drive)}>{drive.eligibility?.eligible ? "Apply now →" : "Not eligible"}</button>}
                     </article>)}
                 </section>}
             <footer>Placement360 · Student Portal <span>Find your next opportunity.</span></footer>

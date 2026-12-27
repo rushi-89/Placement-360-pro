@@ -254,3 +254,5 @@
 .interview-mode-options strong{font-size:13px}.interview-mode-options span{font-size:12px;color:#71858c}
 .voice-mode-note{margin:12px 0 0;font-size:12px;line-height:1.55;color:#71858c}
 @media(max-width:520px){.interview-mode-options{grid-template-columns:1fr}}
+
+.ai-interview-page .interview-form[hidden]{display:none}

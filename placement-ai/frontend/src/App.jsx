@@ -1,5 +1,6 @@
 import PlacementOfficerDashboard from "./pages/PlacementOfficerDashboard";
 import AIInterview from "./pages/AIInterview";
+import { useLayoutEffect } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import Dashboard from "./pages/Dashboard";
 import Landing from "./Landing";
@@ -31,10 +32,11 @@ import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import StudentResumeGate from "./components/StudentResumeGate";
 
 function App() {
-    const location = useLocation();
+    const { pathname } = useLocation();
+    useLayoutEffect(() => { window.scrollTo(0, 0); }, [pathname]);
 
     return (
-        <div className="p360-page-transition" key={location.pathname}>
+        <div className="p360-page-transition">
         <Routes>
             <Route path="/" element={<Landing />} />
             <Route element={<PublicRoute />}>

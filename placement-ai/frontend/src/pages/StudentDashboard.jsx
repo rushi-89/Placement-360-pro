@@ -7,6 +7,7 @@ import { getDepartmentDisplayName } from "../constants/departments";
 import { StudentWorkspaceSkeleton } from "../components/SkeletonLoader";
 import CountUpNumber from "../components/CountUpNumber";
 import StudentSidebar from "../components/StudentSidebar";
+import EmptyState from "../components/ui/EmptyState";
 function StudentDashboard() {
     const navigate = useNavigate();
 
@@ -382,7 +383,7 @@ const menuItems = [
                                         </div>
                                     ))
                                 ) : (
-                                    <p>No interviews yet. Start your first AI interview!</p>
+                                    <EmptyState icon="✧" title="No interviews yet" description="Your latest practice sessions will show up here." action={<button type="button" className="p360-button" onClick={() => navigate("/ai-interview")}>Start your first interview</button>} className="p360-empty-wide" />
                                 )}
                             </div>
                         </section>

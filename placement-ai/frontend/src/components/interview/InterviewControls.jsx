@@ -13,7 +13,7 @@ function InterviewControls({
                 onClick={onSubmit}
                 disabled={loading || disabled}
             >
-                {loading ? "Evaluating Answer..." : "Submit Answer"}
+                Submit Answer
             </button>
 
             <button

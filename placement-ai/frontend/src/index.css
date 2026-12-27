@@ -136,8 +136,11 @@ table { max-width: 100%; }
 }
 
 /* Smooth route changes without delaying navigation or interaction. */
-.p360-page-transition {
-  min-height: 100vh;
+/* Only page content fades; the student sidebar stays visually still. */
+html { scrollbar-gutter: stable; }
+.p360-page-transition { min-height: 100vh; }
+.p360-page-transition > *:not(.p360-student-sidebar):not(:has(> .p360-student-sidebar)),
+.p360-page-transition .p360-student-sidebar ~ * {
   animation: p360-page-enter 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

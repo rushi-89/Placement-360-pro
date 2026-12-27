@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import "./GithubIntegrationCard.css";
+import { IntegrationSkeleton, BadgeSkeleton } from "./SkeletonLoader";
 
 const formatDate = value => value
     ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
@@ -13,8 +14,8 @@ export default function GithubIntegrationCard() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    const loadStatus = useCallback(async () => {
-        setLoading(true);
+    const loadStatus = useCallback(async ({ silent = false } = {}) => {
+        if (!silent) setLoading(true);
         setError("");
         try {
             const data = await apiRequest("/integrations/github/status");
@@ -62,7 +63,7 @@ export default function GithubIntegrationCard() {
         try {
             const data = await apiRequest("/integrations/github/sync", { method: "POST" });
             setMessage(data.message || "Repositories synchronized.");
-            await loadStatus();
+            await loadStatus({ silent: true });
         } catch (err) {
             setError(err.message || "Unable to synchronize repositories.");
         } finally {
@@ -75,11 +76,14 @@ export default function GithubIntegrationCard() {
         setWorking("disconnect");
         setError("");
         setMessage("");
+        const previousStatus = status;
+        setStatus({ connected: false });
         try {
             const data = await apiRequest("/integrations/github/disconnect", { method: "DELETE" });
             setMessage(data.message || "GitHub disconnected.");
-            await loadStatus();
+            await loadStatus({ silent: true });
         } catch (err) {
+            setStatus(previousStatus);
             setError(err.message || "Unable to disconnect GitHub.");
         } finally {
             setWorking("");
@@ -94,14 +98,14 @@ export default function GithubIntegrationCard() {
                 <p>Connect repositories to build an evidence-backed technical profile.</p>
             </div>
             <span className={status?.connected ? "github-status connected" : "github-status"}>
-                {loading ? "Checking" : status?.connected ? "Connected" : "Not connected"}
+                {loading ? <BadgeSkeleton /> : status?.connected ? "Connected" : "Not connected"}
             </span>
         </div>
 
         {message && <p className="github-feedback success" role="status">{message}</p>}
         {error && <p className="github-feedback error" role="alert">{error}</p>}
 
-        {loading ? <div className="github-loading">Loading GitHub connection…</div> : !status?.connected ? (
+        {loading ? <IntegrationSkeleton /> : !status?.connected ? (
             <div className="github-connect-body">
                 <p>Authorize Placement 360 to read your public GitHub profile and repositories. Your GitHub password is never shared with Placement 360.</p>
                 <button type="button" className="github-primary-button" onClick={connect} disabled={Boolean(working)}>

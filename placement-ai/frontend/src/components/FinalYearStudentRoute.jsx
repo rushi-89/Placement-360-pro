@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import { StudentPageSkeleton } from "./SkeletonLoader";
+import StudentSidebar from "./StudentSidebar";
+
+const cachedFinalYear = () => {
+    try {
+        const info = JSON.parse(localStorage.getItem("user") || "{}").academicYearInfo;
+        return info?.status === "current" && Number(info.yearOfStudy) === 4 ? true : null;
+    } catch { return null; }
+};
 
 function FinalYearStudentRoute({ children }) {
-    const [allowed, setAllowed] = useState(null);
+    const [allowed, setAllowed] = useState(cachedFinalYear);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -26,9 +35,7 @@ function FinalYearStudentRoute({ children }) {
     }, []);
 
     if (allowed === null) {
-        return <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#58727a", background: "#f4f7f7" }}>
-            Verifying placement eligibility…
-        </main>;
+        return <><StudentSidebar /><StudentPageSkeleton /></>;
     }
 
     if (!allowed) {

@@ -1,4 +1,5 @@
 import "./ResumeAnalysisList.css";
+import EmptyState from "./ui/EmptyState";
 
 const groups = [
     ["Technical skills", "technicalSkills"],
@@ -25,7 +26,7 @@ export default function ResumeAnalysisList({
     activatingId,
     emptyMessage = "No resume has been analysed yet."
 }) {
-    if (!resumes.length) return <div className="resume-analysis-empty">{emptyMessage}</div>;
+    if (!resumes.length) return <EmptyState icon="▤" title={emptyMessage} description="Analysed resumes and their extracted skills appear here." />;
 
     return <div className="resume-analysis-list">
         {resumes.map(resume => {

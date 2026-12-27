@@ -219,3 +219,9 @@
 /* Student portal light canvas beside persistent navigation. */
 .skill-analysis-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
 @media(max-width:760px){.skill-analysis-page{margin-left:0}}
+
+/* Light cards to match the page theme (the dark originals left text unreadable). */
+.skill-analysis-page .analysis-summary,.skill-analysis-page .recommendation-card{background:#fff;border:1px solid #e0e9ea}
+.skill-analysis-page .analysis-item{background:#f4f8f8;color:#243f49}
+.skill-analysis-page :is(.analysis-summary,.recommendation-card) :is(h2,h3,strong){color:#173442}
+.skill-analysis-page :is(.analysis-summary,.recommendation-card) p{color:#526a72}

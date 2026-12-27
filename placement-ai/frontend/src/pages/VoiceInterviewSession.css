@@ -13,3 +13,5 @@
 .voice-interview-card textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #d7e3e5;border-radius:10px;padding:14px;font:inherit;line-height:1.6;color:#173442;background:#fff}.voice-interview-card textarea:focus{outline:2px solid #b8dada;border-color:#087f8c}
 .voice-privacy-note{margin:18px 0 0;color:#71858c;font-size:12px;line-height:1.6}.voice-error{color:#b42318;font-size:13px}.voice-previous-evaluation{margin-top:18px;padding:15px;border-radius:10px;background:#eef8f5;color:#245c50}.voice-previous-evaluation p{margin-bottom:0;line-height:1.5}
 @media(max-width:760px){.voice-interview-page{margin-left:0;padding:28px 16px}.voice-interview-header{align-items:flex-start;flex-direction:column}.voice-interview-header h1{font-size:25px}.voice-question h2{font-size:19px}}
+
+.voice-interview-card[hidden]{display:none}

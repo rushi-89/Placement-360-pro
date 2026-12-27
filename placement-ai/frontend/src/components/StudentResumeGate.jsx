@@ -4,6 +4,8 @@ import { RefreshCw, ShieldCheck } from "lucide-react";
 import { apiRequest } from "../services/api";
 import ResumeAnalyzerPage from "../pages/ResumeAnalyzerPage";
 import "./StudentResumeGate.css";
+import { StudentPageSkeleton } from "./SkeletonLoader";
+import StudentSidebar from "./StudentSidebar";
 
 export default function StudentResumeGate() {
     const navigate = useNavigate();
@@ -48,7 +50,7 @@ export default function StudentResumeGate() {
     }, []);
 
     if (access === "checking") {
-        return <main className="resume-gate-loading">Checking your placement-readiness requirements…</main>;
+        return <><StudentSidebar /><StudentPageSkeleton /></>;
     }
     if (access === "error") {
         return <main className="resume-gate-error"><section>

@@ -4,6 +4,7 @@ import { apiRequest } from "../services/api";
 import StudentSidebar from "../components/StudentSidebar";
 import { StudentNotificationsSkeleton } from "../components/SkeletonLoader";
 import "./DriveAnnouncements.css";
+import EmptyState from "../components/ui/EmptyState";
 
 export default function StudentNotifications() {
     const [items, setItems] = useState([]);
@@ -26,10 +27,13 @@ export default function StudentNotifications() {
     useEffect(() => { load(); }, [load]);
 
     const markRead = async id => {
+        const setReadAt = readAt => setItems(current => current.map(item => item._id === id ? { ...item, readAt } : item));
+        setError("");
+        setReadAt(new Date().toISOString());
         try {
             await apiRequest("/placement/student/notifications/" + id + "/read", { method: "PATCH", body: JSON.stringify({}) });
-            setItems(current => current.map(item => item._id === id ? { ...item, readAt: new Date().toISOString() } : item));
         } catch (err) {
+            setReadAt(null);
             setError(err.message || "Unable to update notification.");
         }
     };
@@ -40,7 +44,7 @@ export default function StudentNotifications() {
             <header><span>STUDENT WORKSPACE</span><h1>Notifications</h1><p>Placement announcements shared by your department faculty.</p></header>
             {error && <div className="da-alert error" role="alert">{error}</div>}
             {loading ? <StudentNotificationsSkeleton /> :
-                items.length === 0 ? <div className="da-empty"><h2>You’re all caught up</h2><p>Department placement announcements will appear here.</p></div> :
+                items.length === 0 ? (!error && <EmptyState icon="✉" title="You’re all caught up" description="Department placement announcements will appear here." />) :
                 <section className="da-list">{items.map(item => <article className={"da-card " + (!item.readAt ? "unread" : "")} key={item._id}>
                     <div className="da-card-heading"><div><span className="da-label">{item.readAt ? "Read" : "New announcement"}</span>
                         <h2>{item.driveId?.companyName || item.title}</h2></div><time>{new Date(item.createdAt).toLocaleDateString("en-IN")}</time></div>

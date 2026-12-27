@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./AIInterview.css";
 import StudentSidebar from "../components/StudentSidebar";
-import { InterviewSearchSkeleton } from "../components/SkeletonLoader";
+import { InterviewSearchSkeleton, InterviewQuestionSkeleton } from "../components/SkeletonLoader";
 import { getDepartmentDisplayName, normalizeDepartment } from "../constants/departments";
 
 const DEPARTMENT_INTERVIEW_OPTIONS = {
@@ -180,7 +180,8 @@ function AIInterview() {
                         <h1>AI Mock Interview</h1>
                         <p>Choose any role and skills you want to practise. Your academic department is used as context, while your interview can cover other domains too.</p>
                     </div>
-                    <div className="interview-form">
+                    {loading && <div className="interview-form"><InterviewQuestionSkeleton /></div>}
+                    <div className="interview-form" hidden={loading}>
                         <div className="department-interview-banner">
                             <span>YOUR DETECTED DEPARTMENT</span>
                             <strong>{department ? getDepartmentDisplayName(department) : "Branch not set"}</strong>
@@ -195,7 +196,7 @@ function AIInterview() {
                                 {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label="Matching job roles">
                                     {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); if (option.code) loadOccupationSkills(option.code); }}>{option.label}</button>)}
                                 </div>}
-                                <small>{catalogLoading ? "Searching ESCO occupations…" : "Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role."}</small>
+                                <small>Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role.</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess</label>
@@ -238,7 +239,7 @@ function AIInterview() {
                                 <p>Difficulty: {difficulty}</p>
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || !role.trim() || skills.length === 0}>{loading ? "Generating Your First Question..." : "Start Personalised AI Interview →"}</button>
+                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || !role.trim() || skills.length === 0}>Start Personalised AI Interview →</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
                 </main>

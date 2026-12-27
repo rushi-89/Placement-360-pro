@@ -6,6 +6,7 @@ import { getInterviewResult } from "../services/interviewService";
 import "./InterviewResults.css";
 import StudentSidebar from "../components/StudentSidebar";
 import { InterviewResultsSkeleton } from "../components/SkeletonLoader";
+import EmptyState from "../components/ui/EmptyState";
 
 function InterviewResults() {
     const { interviewId } = useParams();
@@ -38,20 +39,16 @@ function InterviewResults() {
         );
     }
 
-    if (error) {
+    if (error || !interview) {
         return (
-            <div className="results-page">
-                <h2>Unable to load results</h2>
-                <p>{error}</p>
-            </div>
-        );
-    }
-
-    if (!interview) {
-        return (
-            <div className="results-page">
-                <h2>No interview results found.</h2>
-            </div>
+            <><StudentSidebar /><div className="results-page">
+                <EmptyState
+                    icon="▤"
+                    title={error ? "Unable to load results" : "No interview results found"}
+                    description={error || "Finish a mock interview to see your results here."}
+                    action={<button type="button" className="p360-button" onClick={() => navigate("/interview-history")}>Back to interview history</button>}
+                />
+            </div></>
         );
     }
 
@@ -60,7 +57,7 @@ function InterviewResults() {
     const score = interview.averageScore || 0;
 
     return (
-        <div className="results-page">
+        <><StudentSidebar /><div className="results-page">
 
             <header className="results-header">
                 <div>
@@ -107,7 +104,7 @@ function InterviewResults() {
                 <h2>Question-wise Feedback</h2>
 
                 {history.length === 0 ? (
-                    <p>No answer history available.</p>
+                    <EmptyState icon="✎" title="No answers recorded" description="This interview ended before any answer was saved." />
                 ) : (
                     history.map((item, index) => (
                         <div className="result-question-card" key={index}>
@@ -147,7 +144,7 @@ function InterviewResults() {
 
             </section>
 
-        </div>
+        </div></>
     );
 }
 

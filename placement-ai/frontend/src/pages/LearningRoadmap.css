@@ -218,3 +218,9 @@
 /* Student portal light canvas beside persistent navigation. */
 .roadmap-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
 @media(max-width:760px){.roadmap-page{margin-left:0}}
+
+/* Light cards to match the page theme (the dark originals left text unreadable). */
+.roadmap-page :is(.roadmap-setup,.roadmap-summary,.roadmap-day,.roadmap-advice){background:#fff;border:1px solid #e0e9ea}
+.roadmap-page :is(.roadmap-setup,.roadmap-summary,.roadmap-day,.roadmap-advice) :is(h2,h3,strong){color:#173442}
+.roadmap-page :is(.roadmap-setup,.roadmap-summary,.roadmap-day,.roadmap-advice) :is(p,li){color:#526a72}
+.roadmap-page .roadmap-setup select{background:#fff;color:#173442;border:1px solid #d5e2e4}

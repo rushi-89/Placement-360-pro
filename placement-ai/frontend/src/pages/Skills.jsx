@@ -3,6 +3,7 @@ import { apiRequest } from "../services/api";
 import StudentSidebar from "../components/StudentSidebar";
 import GithubIntegrationCard from "../components/GithubIntegrationCard";
 import "./Skills.css";
+import { IntegrationSkeleton, BadgeSkeleton } from "../components/SkeletonLoader";
 
 const formatDate = value => value
     ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })
@@ -35,7 +36,9 @@ function CodolioCard() {
         event.preventDefault();
         setWorking(true);
         setError("");
-        setMessage("");
+        setMessage("Codolio profile link saved.");
+        const username = profileUrl.replace(/\/+$/, "").split("/").pop();
+        setAccount({ username, profileUrl, connectedAt: new Date().toISOString() });
         try {
             const data = await apiRequest("/integrations/codolio/profile", {
                 method: "PUT",
@@ -45,6 +48,8 @@ function CodolioCard() {
             setProfileUrl(data.account.profileUrl);
             setMessage(data.message || "Codolio profile link saved.");
         } catch (err) {
+            setAccount(null);
+            setMessage("");
             setError(err.message || "Unable to save Codolio profile.");
         } finally {
             setWorking(false);
@@ -55,13 +60,17 @@ function CodolioCard() {
         if (!window.confirm("Remove this Codolio profile link from Placement 360?")) return;
         setWorking(true);
         setError("");
-        setMessage("");
+        const previousAccount = account;
+        const previousUrl = profileUrl;
+        setAccount(null);
+        setProfileUrl("");
+        setMessage("Codolio profile link removed.");
         try {
             await apiRequest("/integrations/codolio/profile", { method: "DELETE" });
-            setAccount(null);
-            setProfileUrl("");
-            setMessage("Codolio profile link removed.");
         } catch (err) {
+            setAccount(previousAccount);
+            setProfileUrl(previousUrl);
+            setMessage("");
             setError(err.message || "Unable to remove Codolio profile.");
         } finally {
             setWorking(false);
@@ -76,14 +85,14 @@ function CodolioCard() {
                 <p>One public portfolio for coding practice across multiple platforms</p>
             </div>
             <span className={account ? "p360-skill-connected" : "p360-skill-disconnected"}>
-                {loading ? "Checking" : account ? "Profile added" : "Not added"}
+                {loading ? <BadgeSkeleton /> : account ? "Profile added" : "Not added"}
             </span>
         </header>
 
         {error && <p className="p360-skill-error" role="alert">{error}</p>}
         {message && <p className="p360-skill-success" role="status">{message}</p>}
 
-        {loading ? <div className="p360-skill-loading"><span/><span/><span/></div> : !account ? (
+        {loading ? <IntegrationSkeleton /> : !account ? (
             <form className="p360-skill-connect-form" onSubmit={save}>
                 <label htmlFor="codolio-profile-url">Your public Codolio profile URL</label>
                 <div>

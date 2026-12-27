@@ -103,7 +103,7 @@ function InterviewSession() {
     }
 
     return (
-        <div className="interview-session">
+        <><StudentSidebar /><div className="interview-session">
 
             <header className="interview-header">
                 <div>
@@ -156,7 +156,7 @@ function InterviewSession() {
                 />
 
             </main>
-        </div>
+        </div></>
     );
 }
 

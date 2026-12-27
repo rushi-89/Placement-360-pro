@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import { apiRequest } from "../services/api";
 import "./VoiceInterviewSession.css";
+import { BadgeSkeleton, InterviewResultsSkeleton, InterviewQuestionSkeleton } from "../components/SkeletonLoader";
 
 function VoiceInterviewSession() {
     const location = useLocation();
@@ -176,12 +177,15 @@ function VoiceInterviewSession() {
                 <div><span>PLACEMENT 360 · LIVE AI INTERVIEW</span><h1>AI Mock Interview</h1><p>{role} · {department}</p></div>
                 <button className="voice-end-button" onClick={leaveWithoutSaving}>Leave session</button>
             </header>
-            <section className="voice-interview-card">
-                <div className="voice-session-meta"><span>Up to {totalQuestions} questions</span><span className="voice-status">{status}</span></div>
-                <div className="voice-question"><span>LIVE VOICE SESSION</span><h2>{joined ? "Speak naturally. Your AI interviewer is listening." : "Connecting securely to your AI interviewer…"}</h2></div>
+            {saving && <InterviewResultsSkeleton />}
+            <section className="voice-interview-card" hidden={saving}>
+                <div className="voice-session-meta"><span>Up to {totalQuestions} questions</span><span className="voice-status">{joined || error ? status : <BadgeSkeleton />}</span></div>
+                {joined || error
+                    ? <div className="voice-question"><span>LIVE VOICE SESSION</span><h2>{joined ? "Speak naturally. Your AI interviewer is listening." : "Unable to connect to your AI interviewer."}</h2></div>
+                    : <InterviewQuestionSkeleton />}
                 <div className="voice-controls">
                     <button className={micEnabled ? "voice-primary-button" : "voice-stop-button"} onClick={toggleMic} disabled={!joined}>{micEnabled ? "Mute microphone" : "Unmute microphone"}</button>
-                    <button className="voice-submit-button" onClick={finishInterview} disabled={!joined || saving}>{saving ? "Saving and evaluating…" : "Finish & view results"}</button>
+                    <button className="voice-submit-button" onClick={finishInterview} disabled={!joined || saving}>Finish & view results</button>
                 </div>
                 {error && <p className="voice-error" role="alert">{error}</p>}
                 <div className="voice-transcript-panel">

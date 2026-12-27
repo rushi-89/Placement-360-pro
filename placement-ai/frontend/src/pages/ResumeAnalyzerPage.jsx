@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText, UploadCloud, ShieldCheck, Sparkles, RefreshCw } from "lucide-react";
+import { FileText, UploadCloud, ShieldCheck, Sparkles } from "lucide-react";
 import { apiRequest } from "../services/api";
 import { useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import "./ResumeAnalyzerPage.css";
+import { ResumeSectionSkeleton, BadgeSkeleton } from "../components/SkeletonLoader";
 
 export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }) {
     const navigate = useNavigate();
@@ -16,9 +17,11 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    const loadResumes = useCallback(async () => {
-        setLoading(true);
-        setError("");
+    const loadResumes = useCallback(async ({ silent = false } = {}) => {
+        if (!silent) {
+            setLoading(true);
+            setError("");
+        }
         try {
             const data = await apiRequest("/students/me/resumes", { redirectOn401: false });
             setResumeData({
@@ -63,22 +66,25 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             const result = await apiRequest("/students/me/resumes", { method: "POST", body: payload, redirectOn401: false });
             setMessage(result.message || "Resume analysed successfully.");
             setSelectedFile(null);
-            await loadResumes();
+            await loadResumes({ silent: true });
             onCompleted?.();
         } catch (err) {
             setError(err.status === 401
                 ? "Your sign-in session was rejected during resume upload. Please sign in again and retry. Your existing resume versions are unchanged."
                 : err.message || "Resume upload or analysis failed.");
-            await loadResumes();
+            await loadResumes({ silent: true });
         } finally {
             setUploading(false);
         }
     };
 
     const handleActivate = async resumeId => {
+        const previousActive = resumeData.activeResume;
+        const nextActive = resumeData.resumes.find(item => item._id === resumeId) || previousActive;
         setActivatingId(resumeId);
         setError("");
         setMessage("");
+        setResumeData(current => ({ ...current, activeResume: nextActive }));
         try {
             const result = await apiRequest(`/students/me/resumes/${resumeId}/activate`, { method: "PATCH", redirectOn401: false });
             const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -88,8 +94,9 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                 activeResumeId: resumeId
             }));
             setMessage(result.message || "Active resume updated.");
-            await loadResumes();
+            await loadResumes({ silent: true });
         } catch (err) {
+            setResumeData(current => ({ ...current, activeResume: previousActive }));
             setError(err.message || "Unable to switch active resume.");
         } finally {
             setActivatingId("");
@@ -134,7 +141,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         <small>{selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "Select a file from your device"}</small>
                     </label>
                     <button type="submit" disabled={uploading || !selectedFile}>
-                        {uploading ? <><RefreshCw size={16} className="resume-spinning" /> Analysing resume…</> : <><Sparkles size={16} /> Analyse resume</>}
+                        <Sparkles size={16} /> Analyse resume
                     </button>
                 </form>
                 <p className="resume-ai-disclosure">The resume is processed by Gemini AI to extract the information shown below. AI extraction can make mistakes; review the details before relying on them.</p>
@@ -152,9 +159,10 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             <section className="resume-history-section">
                 <div className="resume-history-heading">
                     <div><h2>Your resume versions</h2><p>Previous uploads are retained separately. Switching versions changes which extracted skills are active for preparation.</p></div>
-                    <span>{resumeData.resumes.length} {resumeData.resumes.length === 1 ? "version" : "versions"}</span>
+                    <span>{loading ? <BadgeSkeleton /> : `${resumeData.resumes.length} ${resumeData.resumes.length === 1 ? "version" : "versions"}`}</span>
                 </div>
-                {loading ? <div className="resume-loading">Loading resume versions…</div> :
+                {uploading && <ResumeSectionSkeleton />}
+                {loading ? <ResumeSectionSkeleton /> :
                     <ResumeAnalysisList
                         resumes={resumeData.resumes}
                         activeResumeId={resumeData.activeResume?._id}

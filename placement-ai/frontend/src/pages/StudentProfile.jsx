@@ -116,7 +116,7 @@ function StudentProfile() {
             setStudent(optimisticStudent);
             localStorage.setItem("user", JSON.stringify(optimisticStudent));
             setIsEditing(false);
-            setMessage("Profile updated. Saving…");
+            setMessage("Profile updated.");
 
             try {
                 const data = await updateStudentProfile(profileData);
@@ -310,7 +310,7 @@ function StudentProfile() {
 
                         <div className="profile-form-buttons">
                             <button type="submit" disabled={loading}>
-                                {loading ? "Saving..." : "Save Changes"}
+                                Save Changes
                             </button>
 
                             <button
