@@ -1897,10 +1897,14 @@ async function dispatchPlacementDriveAnnouncement(drive) {
             matchesBranch && matchesGraduationYear && isDeliverableEmail(student.email);
     });
     const facultyRecords = await Student.find({ role: "faculty", isActive: true, email: { $exists: true, $ne: "" } }).select("name email branch branches");
-    const facultyTargets = facultyRecords.map(faculty => ({
-        faculty,
-        departments: normalizeFacultyBranches(faculty.branches, faculty.branch)
-    })).filter(target => target.departments.length);
+    const facultyTargets = facultyRecords.map(faculty => {
+        const assignedDepartments = normalizeFacultyBranches(faculty.branches, faculty.branch);
+        // Notify faculty only for departments included in this drive's eligible branch list.
+        const matchingDepartments = eligibleBranches.length
+            ? assignedDepartments.filter(department => eligibleBranches.includes(department))
+            : assignedDepartments;
+        return { faculty, departments: matchingDepartments };
+    }).filter(target => target.departments.length);
     console.info("[DriveAnnouncement] Recipients resolved", {
         driveId, studentRecords: students.length, eligibleBranches, eligibleGraduationYears,
         studentRecipients: finalYearStudents.length,
