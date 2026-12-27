@@ -174,7 +174,7 @@ export default function PlacementDrives() {
                                     <div className="drive-card-actions">
                                         <label>Update status<select value={drive.status} onChange={event => changeStatus(drive, event.target.value)}><option value="draft">Draft</option><option value="open">Open</option><option value="closed">Closed</option><option value="completed">Completed</option></select></label>
                                         <span>{drive.graduationYears?.length ? `Batch: ${drive.graduationYears.join(", ")}` : "All graduation years"}</span>
-                                        {drive.status === "open" && <button type="button" className="secondary-button" onClick={() => retryAnnouncement(drive)} disabled={retryingDriveId === drive._id}>{retryingDriveId === drive._id ? "Queueing…" : "Retry announcement"}</button>}
+                                        {drive.status === "open" && <button type="button" className="drive-secondary" onClick={() => retryAnnouncement(drive)} disabled={retryingDriveId === drive._id}>{retryingDriveId === drive._id ? "Queueing…" : "Retry announcement"}</button>}
                                     </div>
                                 </article>
                             ))}
