@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import StudentSidebar from "../components/StudentSidebar";
+import { StudentNotificationsSkeleton } from "../components/SkeletonLoader";
 import "./DriveAnnouncements.css";
 
 export default function StudentNotifications() {
@@ -38,7 +39,7 @@ export default function StudentNotifications() {
         <main className="drive-announcements-main">
             <header><span>STUDENT WORKSPACE</span><h1>Notifications</h1><p>Placement announcements shared by your department faculty.</p></header>
             {error && <div className="da-alert error" role="alert">{error}</div>}
-            {loading ? <div className="da-state">Loading notifications…</div> :
+            {loading ? <StudentNotificationsSkeleton /> :
                 items.length === 0 ? <div className="da-empty"><h2>You’re all caught up</h2><p>Department placement announcements will appear here.</p></div> :
                 <section className="da-list">{items.map(item => <article className={"da-card " + (!item.readAt ? "unread" : "")} key={item._id}>
                     <div className="da-card-heading"><div><span className="da-label">{item.readAt ? "Read" : "New announcement"}</span>
