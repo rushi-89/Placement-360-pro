@@ -1,7 +1,10 @@
 
 import { useEffect, useState } from "react";
-import { Code2, Plus, X, Globe, Briefcase, GitBranch, ExternalLink, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers, BookOpen, Trophy } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Code2, Plus, X, Globe, ExternalLink, Camera, GraduationCap, Mail, Pencil, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers } from "lucide-react";
+import PlatformLogo from "../components/PlatformLogo";
+import { getHost } from "../utils/getHost";
+import { toProfilePhoto } from "../utils/profilePhoto";
+import { Link } from "react-router-dom";
 import { getStudentProfile, updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
 import { apiRequest } from "../services/api";
@@ -13,14 +16,13 @@ import { getDepartmentDisplayName } from "../constants/departments";
 import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
 
 function StudentProfile() {
-    const navigate = useNavigate();
-
     const [student, setStudent] = useState(
         JSON.parse(localStorage.getItem("user")) || {}
     );
 
     const [formData, setFormData] = useState({
         name: student.name || "",
+        collegeName: student.collegeName || "",
         branch: student.branch || "",
         graduationYear: student.graduationYear || "",
         cgpa: student.cgpa ?? "",
@@ -93,6 +95,7 @@ function StudentProfile() {
     const handleEdit = () => {
         setFormData({
             name: student.name || "",
+            collegeName: student.collegeName || "",
             branch: student.branch || "",
             graduationYear: student.graduationYear || "",
             cgpa: student.cgpa ?? "",
@@ -122,6 +125,7 @@ function StudentProfile() {
         try {
             const profileData = {
                 name: formData.name,
+                collegeName: formData.collegeName.trim(),
                 cgpa: formData.cgpa === "" ? null : Number(formData.cgpa),
                 skills: formData.skills,
                 platforms: formData.platforms
@@ -227,14 +231,35 @@ function StudentProfile() {
         return <Code2 size={17} />;
     };
 
-    const getPlatformIcon = (name) => {
-        const value = name.toLowerCase();
-        if (value.includes("linkedin")) return <Briefcase size={22} />;
-        if (value.includes("github")) return <GitBranch size={22} />;
-        if (value.includes("leetcode")) return <Code2 size={22} />;
-        if (value.includes("codechef") || value.includes("codeforces") || value.includes("hackerrank")) return <Trophy size={22} />;
-        if (value.includes("medium") || value.includes("blog")) return <BookOpen size={22} />;
-        return <Globe size={22} />;
+    const savePhoto = async (photo) => {
+        const previous = student.photo || "";
+        const apply = value => setStudent(current => {
+            const next = { ...current, photo: value };
+            try { localStorage.setItem("user", JSON.stringify(next)); } catch { /* storage full */ }
+            return next;
+        });
+        setMessage("");
+        setError("");
+        apply(photo);
+        try {
+            const data = await updateStudentProfile({ photo });
+            // An older server ignores the field and returns no photo.
+            if (typeof data.student?.photo !== "string") throw new Error("The server has not finished updating. Try again in a minute.");
+        } catch (err) {
+            apply(previous);
+            setError(err.message || "Unable to save your photo.");
+        }
+    };
+
+    const choosePhoto = async (event) => {
+        const file = event.target.files?.[0];
+        event.target.value = "";
+        if (!file) return;
+        try {
+            await savePhoto(await toProfilePhoto(file));
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     // Handle Password Input
@@ -286,89 +311,65 @@ function StudentProfile() {
     };
 
     return (
-        <><StudentSidebar /><div className="profile-page">
-            <div className="profile-header">
-
-                <h1>My Profile</h1>
-                <p>View and manage your academic and personal information.</p>
-            </div>
-
-            <div className="profile-card">
-                <div className="profile-avatar">
-                    {student.name?.charAt(0)?.toUpperCase() || "S"}
+        <><StudentSidebar /><div className="profile-page"><div className="pf-wrap">
+            <section className="pf-hero">
+                <div className="pf-cover" />
+                <div className="pf-identity">
+                    <div className="pf-photo">
+                        {student.photo ? <img src={student.photo} alt={`${student.name || "Student"}`} /> : <span>{student.name?.charAt(0)?.toUpperCase() || "S"}</span>}
+                        <label className="pf-photo-button" title="Upload photo">
+                            <Camera size={17} />
+                            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} aria-label="Upload profile photo" />
+                        </label>
+                    </div>
+                    <div className="pf-name">
+                        <h1>{student.name || "Student"}</h1>
+                        <p><GraduationCap size={16} /> {student.collegeName || "Add your college name"}</p>
+                        <p className="pf-sub">{student.branch ? getDepartmentDisplayName(student.branch) : "Branch not recorded"}{student.graduationYear ? ` · Class of ${student.graduationYear}` : ""}</p>
+                        <p className="pf-sub"><Mail size={14} /> {student.email || "Email not available"}</p>
+                    </div>
+                    <div className="pf-actions">
+                        {!isEditing && <button type="button" className="pf-edit" onClick={handleEdit}><Pencil size={15} /> Edit profile</button>}
+                        {student.photo && <button type="button" className="pf-link" onClick={() => savePhoto("")}>Remove photo</button>}
+                    </div>
                 </div>
+            </section>
 
-                <h2>{student.name || "Student"}</h2>
-                <p>{student.email || "Email not available"}</p>
+            {message && <p className="profile-success">{message}</p>}
+            {error && <p className="profile-error" role="alert">{error}</p>}
 
-                {message && (
-                    <p className="profile-success">{message}</p>
-                )}
-
-                {error && (
-                    <p className="profile-error">{error}</p>
-                )}
-
-                {!isEditing ? (
-                    <>
-                        <div className="profile-details">
-                            <div>
-                                <span>Branch</span>
-                                <strong>{student.branch ? getDepartmentDisplayName(student.branch) : "Not available"}</strong>
-                            </div>
-
-                            <div>
-                                <span>Graduation Year</span>
-                                <strong>
-                                    {student.graduationYear || "Not available"}
-                                </strong>
-                            </div>
-
-                            <div>
-                                <span>CGPA</span>
-                                <strong>{student.cgpa != null ? Number(student.cgpa).toFixed(2) : "Not provided"}</strong>
-                            </div>
-
-                            <div className="profile-skills-detail">
-                                <span>Skills</span>
-                                <div className="profile-skill-list">
-                                    {student.skills?.length ? student.skills.map(skill => (
-                                        <span className="profile-skill-chip" key={skill}>
-                                            {getSkillIcon(skill)} {skill}
-                                        </span>
-                                    )) : <strong>No skills added</strong>}
-                                </div>
-                            </div>
-                            <div className="profile-platforms-detail">
-                                <span>Platforms</span>
-                                <div className="profile-platform-list">
-                                    {student.platforms?.length ? student.platforms.map(platform => (
-                                        <a
-                                            className="profile-platform-icon"
-                                            href={platform.profileUrl}
-                                            key={platform.platformName}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label={`Open ${platform.platformName} profile`}
-                                            title={platform.platformName}
-                                        >
-                                            {getPlatformIcon(platform.platformName)}
-                                            <span>{platform.platformName}</span>
-                                            <ExternalLink size={12} />
-                                        </a>
-                                    )) : <strong>No platforms added</strong>}
-                                </div>
-                            </div>
-                        </div>
-
-                        <button
-                            className="profile-edit-btn"
-                            onClick={handleEdit}
-                        >
-                            ✎ Edit Profile
-                        </button>
-                    </>
-                ) : (
+            {!isEditing ? (
+                <>
+                    <dl className="pf-stats">
+                        <div><dt>CGPA</dt><dd>{student.cgpa != null ? Number(student.cgpa).toFixed(2) : "—"}</dd></div>
+                        <div><dt>Graduation</dt><dd>{student.graduationYear || "—"}</dd></div>
+                        <div><dt>Skills</dt><dd>{student.skills?.length || 0}</dd></div>
+                        <div><dt>Profiles</dt><dd>{student.platforms?.length || 0}</dd></div>
+                    </dl>
+                    <div className="pf-grid">
+                        <section className="profile-card">
+                            <h2>Skills</h2>
+                            {student.skills?.length ? <div className="profile-skill-list">
+                                {student.skills.map(skill => <span className="profile-skill-chip" key={skill}>{getSkillIcon(skill)} {skill}</span>)}
+                            </div> : <p>No skills added yet. Use Edit profile to add them.</p>}
+                        </section>
+                        <section className="profile-card">
+                            <h2>Find me on</h2>
+                            {student.platforms?.length ? <div className="pf-platforms">
+                                {student.platforms.map(platform => (
+                                    <a href={platform.profileUrl} key={platform.platformName} target="_blank" rel="noopener noreferrer">
+                                        <span className="pf-logo"><PlatformLogo name={platform.platformName} url={platform.profileUrl} /></span>
+                                        <span><strong>{platform.platformName}</strong><small>{getHost(platform.profileUrl)}</small></span>
+                                        <ExternalLink size={14} />
+                                    </a>
+                                ))}
+                            </div> : <p>No platform links yet. Use Edit profile to add them.</p>}
+                        </section>
+                    </div>
+                </>
+            ) : (
+                <div className="profile-card">
+                    <h2>Edit profile</h2>
                     <form className="profile-edit-form" onSubmit={handleSave}>
                         <label>
                             Full Name
@@ -379,6 +380,11 @@ function StudentProfile() {
                                 onChange={handleChange}
                                 required
                             />
+                        </label>
+
+                        <label>
+                            College Name
+                            <input type="text" name="collegeName" value={formData.collegeName} onChange={handleChange} maxLength={150} placeholder="e.g. Government Engineering College" />
                         </label>
 
                         <label>
@@ -464,7 +470,7 @@ function StudentProfile() {
                             <div className="profile-platform-list profile-platform-list-edit">
                                 {formData.platforms.map(platform => (
                                     <span className="profile-platform-icon profile-platform-edit-item" key={platform.platformName}>
-                                        {getPlatformIcon(platform.platformName)}
+                                        <PlatformLogo name={platform.platformName} url={platform.profileUrl} />
                                         <span>{platform.platformName}</span>
                                         <button type="button" aria-label={`Remove ${platform.platformName}`} onClick={() => removePlatform(platform.platformName)}><X size={14} /></button>
                                     </span>
@@ -486,8 +492,8 @@ function StudentProfile() {
                             </button>
                         </div>
                     </form>
-                )}
-            </div>
+                </div>
+            )}
 
             <section className="profile-card resume-profile-card">
                 <div className="resume-profile-heading">
@@ -602,9 +608,7 @@ function StudentProfile() {
 
                     <div className="profile-form-buttons">
                         <button type="submit" disabled={passwordLoading}>
-                            {passwordLoading
-                                ? "Changing Password..."
-                                : "Change Password"}
+                            Change Password
                         </button>
 
                         <button
@@ -625,7 +629,7 @@ function StudentProfile() {
                     </div>
                 </form>
             </div>
-        </div></>
+        </div></div></>
     );
 }
 

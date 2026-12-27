@@ -356,3 +356,37 @@
 .platform-modal-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 15px;border:0;border-radius:9px;background:#edf2f2;color:#526a72;font-weight:650;cursor:pointer}
 .platform-modal-actions button[type=submit]{background:#087f8c;color:#fff}
 @media(max-width:560px){.profile-skill-entry{align-items:stretch;flex-direction:column}.profile-add-btn{width:100%}.profile-platform-heading{align-items:flex-start;flex-direction:column}.platform-modal{padding:25px 20px}}
+
+/* Portfolio layout */
+.pf-wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.pf-wrap .profile-card{max-width:none;width:100%;box-sizing:border-box;margin:0;min-width:0}
+.pf-hero{background:#fff;border:1px solid #e0e9ea;border-radius:20px;overflow:hidden}
+.pf-cover{height:130px;background:linear-gradient(120deg,#0b3b47,#087f8c 60%,#5ec8c0)}
+.pf-identity{display:flex;gap:22px;align-items:flex-start;padding:0 28px 24px;flex-wrap:wrap}
+.pf-photo{position:relative;width:132px;height:132px;margin-top:-56px;flex:none}
+.pf-photo>img,.pf-photo>span{width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:5px solid #fff;object-fit:cover;display:grid;place-items:center;background:#dff1f1;color:#087f8c;font-size:46px;font-weight:800}
+.pf-photo-button{position:absolute;right:4px;bottom:6px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#087f8c;color:#fff;border:3px solid #fff;cursor:pointer}
+.pf-photo-button input{position:absolute;opacity:0;width:1px;height:1px}
+.pf-photo-button:focus-within{outline:3px solid #5ec8c0}
+.pf-name{flex:1;min-width:220px;padding-top:14px}
+.profile-page .pf-name h1{margin:0 0 6px;font-size:28px;color:#173442;overflow-wrap:anywhere}
+.profile-page .pf-name p{display:flex;align-items:center;gap:7px;margin:3px 0;color:#173442;overflow-wrap:anywhere}
+.profile-page .pf-name .pf-sub{color:#71858c;font-size:13px}
+.pf-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:16px}
+.pf-edit{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border:0;border-radius:10px;background:#087f8c;color:#fff;font-weight:700;cursor:pointer}
+.pf-link{border:0;background:none;color:#71858c;font-size:12px;cursor:pointer;text-decoration:underline}
+.pf-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0}
+.pf-stats div{padding:16px 18px;background:#fff;border:1px solid #e0e9ea;border-radius:14px}
+.pf-stats dt{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#71858c}
+.pf-stats dd{margin:6px 0 0;font-size:22px;font-weight:800;color:#173442}
+.pf-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.pf-wrap .profile-card h2{margin:0 0 16px;font-size:18px}
+.pf-platforms{display:flex;flex-direction:column;gap:10px}
+.pf-platforms a{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid #e0e9ea;border-radius:12px;text-decoration:none;color:#173442;transition:border-color .15s,transform .15s}
+.pf-platforms a:hover{border-color:#8ac6c9;transform:translateY(-1px)}
+.pf-platforms a>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column}
+.pf-platforms small{color:#71858c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-logo{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:10px;background:#f2f7f7}
+@media(max-width:900px){.pf-grid{grid-template-columns:minmax(0,1fr)}.pf-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pf-identity{flex-direction:column;align-items:center;text-align:center;padding:0 16px 20px}.pf-name{min-width:0;width:100%;padding-top:0}.profile-page .pf-name p{justify-content:center;flex-wrap:wrap}.pf-actions{align-items:center;padding-top:0}}
+.pf-wrap>section:not(.pf-hero):not(.profile-card){max-width:none;width:100%;box-sizing:border-box;margin:0}

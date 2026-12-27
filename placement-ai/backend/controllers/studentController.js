@@ -158,7 +158,7 @@ export const getMyStudentProfile = async (req, res) => {
         }
 
         const student = await Student.findById(studentId).select(
-            "name email branch graduationYear cgpa skills platforms resumeSkills activeResumeId"
+            "name email collegeName +photo branch graduationYear cgpa skills platforms resumeSkills activeResumeId"
         );
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found." });
@@ -169,6 +169,8 @@ export const getMyStudentProfile = async (req, res) => {
             student: {
                 name: student.name,
                 email: student.email,
+                collegeName: student.collegeName || "",
+                photo: student.photo || "",
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
@@ -188,7 +190,7 @@ export const updateStudentProfile = async (req, res) => {
     try {
         const studentId = req.user.id;
 
-        const { name, cgpa, skills, platforms } = req.body;
+        const { name, cgpa, skills, platforms, collegeName, photo } = req.body;
 
         if (req.body.branch !== undefined || req.body.graduationYear !== undefined) {
             return res.status(403).json({
@@ -206,7 +208,7 @@ export const updateStudentProfile = async (req, res) => {
         }
 
         // Find student
-        const student = await Student.findById(studentId);
+        const student = await Student.findById(studentId).select("+photo");
 
         if (!student) {
             return res.status(404).json({
@@ -224,6 +226,21 @@ export const updateStudentProfile = async (req, res) => {
                 });
             }
             student.name = name.trim();
+        }
+
+        if (collegeName !== undefined) {
+            if (typeof collegeName !== "string" || collegeName.trim().length > 150) {
+                return res.status(400).json({ success: false, message: "College name must be 150 characters or fewer." });
+            }
+            student.collegeName = collegeName.trim();
+        }
+
+        if (photo !== undefined) {
+            if (typeof photo !== "string" || photo.length > 90000 ||
+                (photo && !/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))) {
+                return res.status(400).json({ success: false, message: "Upload a small JPG, PNG or WebP photo." });
+            }
+            student.photo = photo;
         }
 
         if (cgpa !== undefined) {
@@ -315,6 +332,8 @@ export const updateStudentProfile = async (req, res) => {
             student: {
                 name: student.name,
                 email: student.email,
+                collegeName: student.collegeName || "",
+                photo: student.photo || "",
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,

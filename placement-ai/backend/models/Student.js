@@ -134,6 +134,19 @@ const studentSchema = new mongoose.Schema(
             default: []
         },
 
+        collegeName: {
+            type: String,
+            trim: true,
+            maxlength: 150,
+            default: ""
+        },
+
+        // Small resized image; excluded from queries unless asked for.
+        photo: {
+            type: String,
+            select: false
+        },
+
         platforms: {
             type: [studentPlatformSchema],
             default: []
