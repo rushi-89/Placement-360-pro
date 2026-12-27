@@ -1,7 +1,21 @@
 .resume-page{min-height:100vh;background:#f4f7fb;color:#1d2b43;display:flex}
-.resume-page-main{width:100%;max-width:1420px;margin:0 auto;padding:38px clamp(20px,4vw,56px) 64px}
+/* The student sidebar is fixed on desktop, so the page content must reserve its width. */
+.resume-page-main{
+    box-sizing:border-box;
+    flex:1 1 auto;
+    min-width:0;
+    width:calc(100% - 252px);
+    max-width:1420px;
+    margin:0 auto 0 252px;
+    padding:38px clamp(20px,4vw,56px) 64px;
+}
 .resume-page-required{display:block}
-.resume-page-required .resume-page-main{max-width:1040px;padding-top:clamp(36px,8vh,86px)}
+.resume-page-required .resume-page-main{
+    width:100%;
+    max-width:1040px;
+    margin:0 auto;
+    padding-top:clamp(36px,8vh,86px);
+}
 .resume-page-header{display:flex;justify-content:space-between;align-items:center;gap:24px;margin-bottom:24px}
 .resume-page-eyebrow{color:#4f46e5;font-size:11px;font-weight:800;letter-spacing:.13em}
 .resume-page-header h1{font-size:clamp(29px,4vw,40px);letter-spacing:-.04em;margin:10px 0 8px;color:#17243a}
@@ -33,4 +47,9 @@
 .resume-loading{padding:30px;text-align:center;color:#718096;font-size:13px}
 .resume-spinning{animation:resume-spin 1s linear infinite}
 @keyframes resume-spin{to{transform:rotate(360deg)}}
+@media(max-width:760px){
+    .resume-page{flex-direction:column}
+    .resume-page-main{width:100%;max-width:none;margin:0;padding:30px 20px 48px}
+    .resume-page-required .resume-page-main{width:100%;max-width:1040px;margin:0 auto}
+}
 @media(max-width:650px){.resume-page-main{padding:24px 16px 42px}.resume-upload-form{flex-direction:column}.resume-upload-form>button{min-height:48px}.resume-file-picker{flex-wrap:wrap}.resume-file-picker small{margin-left:32px}.resume-page-header-icon{width:52px;height:52px}}
