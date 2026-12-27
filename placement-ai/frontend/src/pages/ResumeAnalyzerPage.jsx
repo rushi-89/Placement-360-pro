@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileText, UploadCloud, ShieldCheck, Sparkles } from "lucide-react";
 import { apiRequest } from "../services/api";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import "./ResumeAnalyzerPage.css";
@@ -9,6 +9,8 @@ import { ResumeSectionSkeleton, BadgeSkeleton } from "../components/SkeletonLoad
 
 export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }) {
     const navigate = useNavigate();
+    const location = useLocation();
+    const showRequiredOnboarding = requiredMode || location.state?.resumeRequired === true;
     const [resumeData, setResumeData] = useState({ requirement: null, resumes: [], activeResume: null });
     const [selectedFile, setSelectedFile] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -36,15 +38,22 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                 resumeSkills: data.resumeSkills || [],
                 activeResumeId: data.activeResume?._id || null
             }));
-            if (data.requirement?.completed) onCompleted?.();
+            if (data.requirement?.completed) handleOnboardingCompleted();
         } catch (err) {
             setError(err.message || "Unable to load resume history.");
         } finally {
             setLoading(false);
         }
-    }, [onCompleted]);
+    }, [handleOnboardingCompleted]);
 
     useEffect(() => { loadResumes(); }, [loadResumes]);
+
+    const handleOnboardingCompleted = useCallback(() => {
+        onCompleted?.();
+        if (location.state?.resumeRequired) {
+            navigate("/dashboard", { replace: true, state: { resumeOnboardingComplete: true } });
+        }
+    }, [location.state?.resumeRequired, navigate, onCompleted]);
 
     const handleUpload = async event => {
         event.preventDefault();
@@ -67,7 +76,6 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             setMessage(result.message || "Resume analysed successfully.");
             setSelectedFile(null);
             await loadResumes({ silent: true });
-            onCompleted?.();
         } catch (err) {
             setError(err.status === 401
                 ? "Your sign-in session was rejected during resume upload. Please sign in again and retry. Your existing resume versions are unchanged."
@@ -103,14 +111,14 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         }
     };
 
-    return <div className={requiredMode ? "resume-page resume-page-required" : "resume-page"}>
-        {!requiredMode && <StudentSidebar />}
+    return <div className={showRequiredOnboarding ? "resume-page resume-page-required" : "resume-page"}>
+        {!showRequiredOnboarding && <StudentSidebar />}
         <main className="resume-page-main">
             <header className="resume-page-header">
                 <div>
                     <span className="resume-page-eyebrow">PLACEMENT READINESS · AI RESUME ENGINE</span>
-                    <h1>{requiredMode ? "Start with your resume" : "Resume Analyzer"}</h1>
-                    <p>{requiredMode
+                    <h1>{showRequiredOnboarding ? "Start with your resume" : "Resume Analyzer"}</h1>
+                    <p>{showRequiredOnboarding
                         ? "Upload a current resume to unlock your Third Year or Final Year student workspace."
                         : "Analyse each resume separately and use the version that best matches your current career goal."}</p>
                     {resumeData.requirement?.required && <span className="resume-required-label">Required for {resumeData.requirement.yearLabel}</span>}
@@ -118,7 +126,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                 <div className="resume-page-header-icon"><FileText size={30} /></div>
             </header>
 
-            {requiredMode && <section className="resume-required-note">
+            {showRequiredOnboarding && <section className="resume-required-note">
                 <ShieldCheck size={19} />
                 <p>Resume analysis is a required placement-readiness step for Third Year and Final Year students. Your resume stays in your account, and its extracted profile is shared with faculty assigned to your department.</p>
             </section>}

@@ -77,6 +77,43 @@ function Login() {
         navigate("/faculty-dashboard", { replace: true });
       } else if (data.user.role === "placementOfficer" || data.user.role === "admin") {
         navigate("/placement-dashboard", { replace: true });
+      } else if (data.user.role === "student") {
+        // Resolve mandatory resume onboarding before routing the student into
+        // the dashboard. StudentResumeGate still verifies eligibility on
+        // every protected entry, and interview APIs enforce it server-side.
+        try {
+          const resumeStatus = await apiRequest("/students/me/resumes", {
+            redirectOn401: false,
+          });
+
+          const currentUser = {
+            ...data.user,
+            skills: resumeStatus.studentSkills || data.user.skills || [],
+            resumeSkills: resumeStatus.resumeSkills || [],
+            activeResumeId: resumeStatus.activeResume?._id || null,
+          };
+          localStorage.setItem("user", JSON.stringify(currentUser));
+
+          if (resumeStatus.requirement?.required && !resumeStatus.requirement?.completed) {
+            navigate("/resume-analyzer", {
+              replace: true,
+              state: { resumeRequired: true },
+            });
+          } else {
+            navigate("/dashboard", { replace: true });
+          }
+        } catch (resumeCheckError) {
+          // Don't let a temporary verification failure silently skip the
+          // mandatory step. The protected route gate will retry/show details.
+          navigate("/resume-analyzer", {
+            replace: true,
+            state: {
+              resumeRequired: true,
+              resumeCheckFailed: true,
+              resumeCheckMessage: resumeCheckError.message || "Unable to verify resume requirement.",
+            },
+          });
+        }
       } else {
         navigate("/dashboard", { replace: true });
       }
