@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import StudentDashboard from "./StudentDashboard";
 import StudentSidebar from "../components/StudentSidebar";
+import { StudentWorkspaceSkeleton } from "../components/SkeletonLoader";
 
 function AcademicYearNotice({ status }) {
     const message = status === "not_started"
@@ -69,9 +70,7 @@ function StudentDashboardRouter() {
 
     if (loading) {
         return (
-            <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: "#58727a", background: "#f4f7f7" }}>
-                Loading your academic workspace…
-            </main>
+            <div className="early-year-layout"><StudentSidebar audience="earlyYear" /><main className="early-year-main"><StudentWorkspaceSkeleton /></main></div>
         );
     }
 
