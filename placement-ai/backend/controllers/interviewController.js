@@ -11,6 +11,30 @@ import Student from "../models/Student.js";
 import Interview from "../models/Interview.js";
 import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
 
+const scoreSummary = (entry) => ({
+    topic: String(entry?.evaluation?.assessedSkill || entry?.question?.topic || "General").slice(0, 100),
+    evaluation: {
+        score: Number(entry?.evaluation?.score) || 0,
+        technicalSkillsScore: Number(entry?.evaluation?.technicalSkillsScore) || 0,
+        communicationScore: Number(entry?.evaluation?.communicationScore ?? entry?.evaluation?.communication ?? entry?.evaluation?.clarity) || 0,
+        correctness: Number(entry?.evaluation?.correctness) || 0,
+        understanding: Number(entry?.evaluation?.understanding) || 0,
+        completeness: Number(entry?.evaluation?.completeness) || 0,
+        clarity: Number(entry?.evaluation?.clarity) || 0,
+        communication: Number(entry?.evaluation?.communicationScore ?? entry?.evaluation?.communication ?? entry?.evaluation?.clarity) || 0,
+        assessedSkill: String(entry?.evaluation?.assessedSkill || entry?.question?.topic || "General").slice(0, 100),
+        strengths: Array.isArray(entry?.evaluation?.strengths) ? entry.evaluation.strengths.slice(0, 5) : [],
+        missingConcepts: Array.isArray(entry?.evaluation?.missingConcepts) ? entry.evaluation.missingConcepts.slice(0, 5) : [],
+        feedback: String(entry?.evaluation?.feedback || "").slice(0, 500),
+        nextTopic: String(entry?.evaluation?.nextTopic || "").slice(0, 100)
+    }
+});
+
+const averageMetric = (history, field) => {
+    if (!history.length) return 0;
+    return Math.round(history.reduce((sum, item) => sum + Number(item?.evaluation?.[field] || 0), 0) / history.length);
+};
+
 
 export async function createInterview(req, res) {
     try {
@@ -96,7 +120,6 @@ const studentId = req.user.id;
             currentQuestion: interviewSession.currentQuestion,
             currentDifficulty: interviewSession.currentDifficulty,
             totalQuestions,
-            questions: [interviewSession.currentQuestion],
             history: [],
             completed: false
         });
@@ -228,6 +251,7 @@ export async function completeVoiceInterview(req, res) {
         if (!Array.isArray(transcript) || transcript.length === 0 || transcript.length > 500) {
             return res.status(400).json({ success: false, message: "The interview transcript is empty or too large." });
         }
+
         const interview = await Interview.findById(interviewId);
         if (!interview) return res.status(404).json({ success: false, message: "Interview not found." });
         if (interview.studentId.toString() !== req.user.id) {
@@ -237,28 +261,36 @@ export async function completeVoiceInterview(req, res) {
             return res.status(400).json({ success: false, message: "This is not a voice interview." });
         }
         if (interview.completed) {
-            return res.status(200).json({ success: true, interviewId, averageScore: interview.averageScore, completed: true });
+            return res.status(200).json({
+                success: true,
+                interviewId,
+                averageScore: interview.averageScore,
+                technicalSkillsScore: interview.technicalSkillsScore,
+                communicationScore: interview.communicationScore,
+                completed: true
+            });
         }
-        const cleanTranscript = transcript.map(item => ({
+
+        // Transcript stays in request memory only. Persist score summaries, never
+        // interviewer/student utterances or question text.
+        const sessionTranscript = transcript.map(item => ({
             speaker: item?.speaker === "interviewer" ? "interviewer" : "student",
-            text: String(item?.text || "").trim().slice(0, 4000),
-            timestamp: Number.isFinite(Number(item?.timestamp)) ? Number(item.timestamp) : Date.now()
+            text: String(item?.text || "").trim().slice(0, 4000)
         })).filter(item => item.text);
-        if (!cleanTranscript.some(item => item.speaker === "student")) {
+
+        if (!sessionTranscript.some(item => item.speaker === "student")) {
             return res.status(400).json({ success: false, message: "No student responses were captured. Please try the interview again." });
         }
-        const history = [];
-        let latestQuestion = "Please introduce yourself and explain your relevant experience for this role.";
-        for (const item of cleanTranscript) {
+
+        const scoreHistory = [];
+        let latestQuestion = "";
+        for (const item of sessionTranscript) {
             if (item.speaker === "interviewer") {
                 latestQuestion = item.text;
                 continue;
             }
-            // The opening "which role and skills?" exchange is setup, not an
-            // interview answer, so it must not affect the score.
-            if (!history.length && /role you are preparing for/i.test(latestQuestion)) {
-                continue;
-            }
+            if (!latestQuestion || scoreHistory.length >= interview.totalQuestions) continue;
+
             const evaluation = await evaluateAnswer({
                 question: latestQuestion,
                 expectedConcepts: interview.skills,
@@ -266,31 +298,39 @@ export async function completeVoiceInterview(req, res) {
                 role: interview.role,
                 studentAnswer: item.text
             });
-            history.push({
-                question: { question: latestQuestion, topic: interview.role, expectedConcepts: interview.skills },
-                studentAnswer: item.text,
-                evaluation,
-                timestamp: item.timestamp
-            });
+            scoreHistory.push(scoreSummary({
+                question: { topic: evaluation.assessedSkill },
+                evaluation
+            }));
         }
-        interview.transcript = cleanTranscript;
-        interview.history = history;
-        interview.averageScore = history.length
-            ? history.reduce((sum, item) => sum + Number(item.evaluation.score || 0), 0) / history.length
-            : 0;
+
+        if (!scoreHistory.length) {
+            return res.status(400).json({ success: false, message: "No role-specific interview answers were available to score." });
+        }
+
+        interview.history = scoreHistory;
+        interview.averageScore = averageMetric(scoreHistory, "score");
+        interview.technicalSkillsScore = averageMetric(scoreHistory, "technicalSkillsScore");
+        interview.communicationScore = averageMetric(scoreHistory, "communicationScore");
         interview.completed = true;
         interview.currentQuestion = null;
         await interview.save();
+
         return res.status(200).json({
-            success: true, interviewId, completed: true,
-            averageScore: interview.averageScore, evaluatedResponses: history.length
+            success: true,
+            interviewId,
+            completed: true,
+            averageScore: interview.averageScore,
+            technicalSkillsScore: interview.technicalSkillsScore,
+            communicationScore: interview.communicationScore,
+            evaluatedResponses: scoreHistory.length,
+            transcriptStored: false
         });
     } catch (error) {
         console.error("Complete voice interview error:", error);
-        return res.status(500).json({ success: false, message: error.message || "Could not save and evaluate the voice interview." });
+        return res.status(500).json({ success: false, message: error.message || "Could not evaluate the voice interview." });
     }
 }
-
 
 export async function submitInterviewAnswer(req, res) {
     try {
@@ -344,64 +384,28 @@ export async function submitInterviewAnswer(req, res) {
             totalQuestions: savedInterview.totalQuestions
         };
 
-        // Evaluate answer and generate next question
-    const result = await submitAnswer(interviewSession, answer);
-    console.log("History after evaluation:",
-    interviewSession.history
-);
+        // Evaluate in request memory, then persist score summaries only.
+        const result = await submitAnswer(interviewSession, answer);
+        const scoreHistory = interviewSession.history.map(scoreSummary);
 
-console.log("History length:",
-    interviewSession.history.length
-);
-    
+        savedInterview.history = scoreHistory;
+        savedInterview.currentQuestion = result.completed ? null : interviewSession.currentQuestion;
+        savedInterview.currentDifficulty = interviewSession.currentDifficulty;
+        savedInterview.completed = result.completed;
+        savedInterview.averageScore = averageMetric(scoreHistory, "score");
+        savedInterview.technicalSkillsScore = averageMetric(scoreHistory, "technicalSkillsScore");
+        savedInterview.communicationScore = averageMetric(scoreHistory, "communicationScore");
 
-
-
-// Update interview session details
-savedInterview.currentQuestion = interviewSession.currentQuestion;
-savedInterview.currentDifficulty = interviewSession.currentDifficulty;
-savedInterview.completed = result.completed;
-
-// Save the next question
-if (result.nextQuestion) {
-    savedInterview.questions.push(result.nextQuestion);
-}
-
-// Calculate average score
-const totalScore = savedInterview.history.reduce(
-    (sum, item) => sum + item.evaluation.score,
-    0
-);
-
-savedInterview.averageScore =
-    totalScore / savedInterview.history.length;
-    console.log("History before MongoDB save:",
-    savedInterview.history
-);
-console.log("History before MongoDB save:",
-    savedInterview.history
-);
-
-await savedInterview.save();
-
-const verifiedInterview = await Interview.findById(interviewId).lean();
-
-console.log(
-    "History actually stored in MongoDB:",
-    verifiedInterview.history
-);
-
-console.log("History after MongoDB save:",
-    savedInterview.history
-);
+        await savedInterview.save();
 
         return res.status(200).json({
             success: true,
-            message: "Answer evaluated successfully!",
+            message: "Answer evaluated successfully. The answer text was not stored.",
             evaluation: result.evaluation,
             nextQuestion: result.nextQuestion,
             nextDifficulty: result.nextDifficulty,
-            completed: result.completed
+            completed: result.completed,
+            transcriptStored: false
         });
 
     } catch (error) {
