@@ -106,3 +106,17 @@
 @keyframes faculty-news-shimmer{to{background-position-x:-200%}}
 @media(max-width:900px){.faculty-news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.faculty-news-card:last-child{display:none}}
 @media(max-width:600px){.faculty-current-affairs{padding:15px 12px}.faculty-section-head:has(.faculty-news-link){align-items:flex-start;flex-direction:column}.faculty-news-grid{grid-template-columns:1fr}.faculty-news-card:last-child{display:flex}}
+
+
+/* Academic cohort cards in the faculty student workspace. */
+.faculty-year-filter{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 10px}
+.faculty-year-filter-card{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;padding:15px 16px;border:1px solid #e2eaf3;border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:border-color .18s ease,background .18s ease,transform .18s ease}
+.faculty-year-filter-card:hover{border-color:#91b4dd;transform:translateY(-2px)}
+.faculty-year-filter-card.active{border-color:#477ebc;background:#f0f6ff;box-shadow:0 0 0 2px #dceaff}
+.faculty-year-filter-card span{color:#5f7798;font-size:11px;font-weight:800;letter-spacing:.7px}
+.faculty-year-filter-card strong{color:#1d3658;font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums}
+.faculty-year-filter-card small{color:#8190a4;font-size:10px}
+.faculty-year-filter-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 16px;color:#77879b;font-size:11px}
+.faculty-year-filter-actions button{border:1px solid #dce6f1;border-radius:20px;padding:7px 12px;background:#fff;color:#526985;font:inherit;font-weight:700;cursor:pointer}
+.faculty-year-filter-actions button.active{border-color:#92b6df;background:#edf5ff;color:#315f96}
+@media(max-width:600px){.faculty-year-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.faculty-year-filter-card{padding:12px}}

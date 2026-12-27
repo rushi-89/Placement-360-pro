@@ -7,6 +7,7 @@ import FacultySidebar from "../components/FacultySidebar";
 
 export default function FacultyDashboard() {
     const [data, setData] = useState(null);
+    const [selectedStudyYear, setSelectedStudyYear] = useState("all");
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState("");
@@ -112,6 +113,18 @@ export default function FacultyDashboard() {
 
     const stats = data?.stats || {};
     const students = Array.isArray(data?.students) ? data.students : [];
+    const yearCounts = {
+        1: students.filter(student => student.academicYearInfo?.yearOfStudy === 1).length,
+        2: students.filter(student => student.academicYearInfo?.yearOfStudy === 2).length,
+        3: students.filter(student => student.academicYearInfo?.yearOfStudy === 3).length,
+        4: students.filter(student => student.academicYearInfo?.yearOfStudy === 4).length
+    };
+    const visibleStudents = selectedStudyYear === "all"
+        ? students
+        : students.filter(student => student.academicYearInfo?.yearOfStudy === Number(selectedStudyYear));
+    const selectedYearLabel = selectedStudyYear === "all"
+        ? "all academic years"
+        : ({ 1: "FY", 2: "SY", 3: "TY", 4: "Final Year" }[selectedStudyYear] || "selected year");
     const facultyName = data?.faculty?.name || "Faculty member";
     const branches = normalizeDepartmentList(
         Array.isArray(data?.faculty?.branches) && data.faculty.branches.length
@@ -260,27 +273,60 @@ export default function FacultyDashboard() {
                         <div><p className="faculty-section-kicker">STUDENT PROGRESS</p><h2>Student performance</h2>
                             <p className="faculty-description">Mock interview activity and readiness indicators for students in {branchLabel}.</p>
                         </div>
-                        <span className="faculty-count">{students.length} {students.length === 1 ? "student" : "students"}</span>
+                        <span className="faculty-count">{visibleStudents.length} {visibleStudents.length === 1 ? "student" : "students"}</span>
                     </div>
-                    {students.length === 0 ? (
+                    <div className="faculty-year-filter" aria-label="Filter students by academic year">
+                        {[
+                            { value: "1", label: "FY", description: "First Year" },
+                            { value: "2", label: "SY", description: "Second Year" },
+                            { value: "3", label: "TY", description: "Third Year" },
+                            { value: "4", label: "Final", description: "Final Year" }
+                        ].map(year => (
+                            <button
+                                type="button"
+                                key={year.value}
+                                className={"faculty-year-filter-card" + (selectedStudyYear === year.value ? " active" : "")}
+                                onClick={() => setSelectedStudyYear(year.value)}
+                                aria-pressed={selectedStudyYear === year.value}
+                            >
+                                <span>{year.label}</span>
+                                <strong>{yearCounts[year.value]}</strong>
+                                <small>{year.description}</small>
+                            </button>
+                        ))}
+                    </div>
+                    <div className="faculty-year-filter-actions">
+                        <span>Showing {selectedYearLabel}</span>
+                        <button
+                            type="button"
+                            onClick={() => setSelectedStudyYear("all")}
+                            className={selectedStudyYear === "all" ? "active" : ""}
+                        >
+                            All years · {students.length}
+                        </button>
+                    </div>
+                    {visibleStudents.length === 0 ? (
                         <div className="faculty-empty">
                             <div className="faculty-empty-art">
                                 <span className="person person-a" /><span className="person person-b" /><span className="person person-c" /><b>+</b>
                             </div>
-                            <h3>No students in {branchLabel} yet</h3>
-                            <p>Students will appear here automatically when the Placement Officer adds them with the <strong>{branchLabel}</strong> branch assigned.</p>
+                            <h3>{students.length === 0 ? "No students in your assigned department yet" : "No students in this academic year"}</h3>
+                            <p>{students.length === 0
+                                ? <>Students will appear here automatically when the Placement Officer adds them with the <strong>{branchLabel}</strong> branch assigned.</>
+                                : "There are currently no students in the selected cohort."}</p>
                             <div className="faculty-empty-hint"><b>i</b> This dashboard only shows students from your assigned department.</div>
                         </div>
                     ) : (
                         <div className="faculty-table-wrap">
                             <table className="faculty-table">
-                                <thead><tr><th>STUDENT</th><th>GRADUATION</th><th>INTERVIEWS</th><th>COMPLETED</th><th>AVERAGE SCORE</th><th>ACCOUNT</th><th>PERFORMANCE</th></tr></thead>
-                                <tbody>{students.map(student => {
+                                <thead><tr><th>STUDENT</th><th>STUDY YEAR</th><th>GRADUATION</th><th>INTERVIEWS</th><th>COMPLETED</th><th>AVERAGE SCORE</th><th>ACCOUNT</th><th>PERFORMANCE</th></tr></thead>
+                                <tbody>{visibleStudents.map(student => {
                                     const studentInitials = (student.name || "S").split(/\s+/).filter(Boolean).slice(0,2).map(p => p[0]).join("").toUpperCase();
                                     const hasScore = student.completedInterviews > 0;
                                     const score = Number(student.averageScore || 0);
                                     return <tr key={student._id}>
                                         <td><div className="faculty-student"><span>{studentInitials}</span><div><b>{student.name}</b><small>{student.email}</small></div></div></td>
+                                        <td>{student.academicYearInfo?.yearLabel || "Needs review"}</td>
                                         <td>{student.graduationYear || "—"}</td>
                                         <td><b className="faculty-number">{student.interviewCount}</b></td>
                                         <td>{student.completedInterviews}</td>
