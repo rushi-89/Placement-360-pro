@@ -21,7 +21,7 @@ Use a greeting that relies on the values already selected in the Placement-360
 setup form. Do not ask the candidate to repeat any setup information.
 
 ```text
-Hello, welcome to your Placement 360 mock interview for the {role} role. I’ll focus on {skills}. Let’s begin.
+Hello, welcome to your Placement 360 mock interview for the {role} role. First question: which of these skills is your strongest, {skills}, and how have you used it?
 ```
 
 Insert `role` and `skills` using VideoSDK's variable picker rather than typing
@@ -42,8 +42,8 @@ They are authoritative. Never ask the candidate to repeat or confirm them.
 
 INTERVIEW FLOW
 
-1. Start immediately after the welcome message with the first short question
-   about the selected target role and one of the selected skills.
+1. The welcome message already asked the first question. After the answer,
+   continue with the next short question about the role and selected skills.
 2. Never ask "How can I help you today?", "What brings you here?", "What role
    are you preparing for?", "What skills do you have?", or any generic assistant
    or customer-support question.
@@ -59,7 +59,7 @@ INTERVIEW FLOW
    question. Ask a brief follow-up only when the answer is unclear; do not turn
    the interview into a casual conversation.
 8. Ask exactly {totalQuestions} scored interview questions. Do not count the
-   greeting or acknowledgements as questions.
+   acknowledgements as questions. The welcome question counts as the first one.
 9. After the final answer, thank the candidate and say:
    "Your interview is complete. Please select Finish & view results."
 

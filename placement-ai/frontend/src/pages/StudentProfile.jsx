@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Code2, Plus, X, Globe, Linkedin, Github, ExternalLink, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers, BookOpen, Trophy } from "lucide-react";
+import { Code2, Plus, X, Globe, Briefcase, GitBranch, ExternalLink, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers, BookOpen, Trophy } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { getStudentProfile, updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
@@ -229,8 +229,8 @@ function StudentProfile() {
 
     const getPlatformIcon = (name) => {
         const value = name.toLowerCase();
-        if (value.includes("linkedin")) return <Linkedin size={22} />;
-        if (value.includes("github")) return <Github size={22} />;
+        if (value.includes("linkedin")) return <Briefcase size={22} />;
+        if (value.includes("github")) return <GitBranch size={22} />;
         if (value.includes("leetcode")) return <Code2 size={22} />;
         if (value.includes("codechef") || value.includes("codeforces") || value.includes("hackerrank")) return <Trophy size={22} />;
         if (value.includes("medium") || value.includes("blog")) return <BookOpen size={22} />;
