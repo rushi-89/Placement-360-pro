@@ -1880,9 +1880,21 @@ async function dispatchPlacementDriveAnnouncement(drive) {
     const driveId = String(drive._id);
     console.info("[DriveAnnouncement] Dispatch started", { driveId, companyName: drive.companyName, status: drive.status });
     const students = await Student.find({ role: "student", email: { $exists: true, $ne: "" } }).select("name email branch graduationYear");
+    const eligibleBranches = normalizeDepartmentList(drive.eligibleBranches || []);
+    const eligibleGraduationYears = Array.isArray(drive.graduationYears) ? drive.graduationYears.map(Number).filter(Number.isInteger) : [];
+    const isDeliverableEmail = value => {
+        const email = String(value || "").trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+        const domain = email.split("@")[1];
+        return !/(^|\.)((example|test|invalid|localhost))(\.|$)/i.test(domain);
+    };
     const finalYearStudents = students.filter(student => {
         const academic = classifyStudentAcademicYear(student.graduationYear);
-        return academic.status === "current" && academic.yearOfStudy === 4 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(student.email || "").trim());
+        const branch = normalizeDepartment(student.branch);
+        const matchesBranch = eligibleBranches.length === 0 || eligibleBranches.includes(branch);
+        const matchesGraduationYear = eligibleGraduationYears.length === 0 || eligibleGraduationYears.includes(Number(student.graduationYear));
+        return academic.status === "current" && academic.yearOfStudy === 4 &&
+            matchesBranch && matchesGraduationYear && isDeliverableEmail(student.email);
     });
     const facultyRecords = await Student.find({ role: "faculty", isActive: true, email: { $exists: true, $ne: "" } }).select("name email branch branches");
     const facultyTargets = facultyRecords.map(faculty => ({
@@ -1890,7 +1902,8 @@ async function dispatchPlacementDriveAnnouncement(drive) {
         departments: normalizeFacultyBranches(faculty.branches, faculty.branch)
     })).filter(target => target.departments.length);
     console.info("[DriveAnnouncement] Recipients resolved", {
-        driveId, studentRecords: students.length, studentRecipients: finalYearStudents.length,
+        driveId, studentRecords: students.length, eligibleBranches, eligibleGraduationYears,
+        studentRecipients: finalYearStudents.length,
         facultyRecords: facultyRecords.length, facultyRecipients: facultyTargets.length
     });
     const title = drive.companyName + " placement drive";
