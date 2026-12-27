@@ -499,9 +499,9 @@ function StudentProfile() {
                 <div className="resume-profile-heading">
                     <div>
                         <h2>Resume analysis & skill profile</h2>
-                        <p>Each uploaded version keeps its own extracted skills, projects and experience. Your active resume controls the resume-derived skills used for preparation.</p>
+                        <p>Your latest resume sets the resume-derived skills used for preparation. A new upload replaces it.</p>
                     </div>
-                    <Link to="/resume-analyzer" className="resume-profile-manage">Manage resumes</Link>
+                    <Link to="/resume-analyzer" className="resume-profile-manage">Update resume</Link>
                 </div>
                 {resumeLoading ? <ResumeSectionSkeleton /> :
                     resumeError ? <p className="profile-error">{resumeError}</p> :

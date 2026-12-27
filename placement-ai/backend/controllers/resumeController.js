@@ -47,10 +47,8 @@ export async function getMyResumes(req, res) {
                 .select("-fileBuffer -fileHash").sort({ version: -1 }).lean();
         }
 
-        const resumes = await Resume.find({ studentId: student._id })
-            .select("-fileBuffer -fileHash")
-            .sort({ version: -1 })
-            .lean();
+        // Only the resume in use is shown; uploading a new one replaces it.
+        const resumes = activeResume ? [activeResume] : [];
         const required = isRequiredYear(academic.yearOfStudy);
 
         return res.status(200).json({
@@ -101,8 +99,9 @@ export async function uploadMyResume(req, res) {
         const duplicate = await Resume.findOne({ studentId: student._id, fileHash, status: "analyzed" })
             .select("-fileBuffer");
 
-        if (duplicate) {
-            await Resume.updateMany({ studentId: student._id }, { $set: { isCurrent: false } });
+        // Older analyses have no ATS score, so those files are analysed again.
+        if (duplicate?.analysis?.ats) {
+            await Resume.deleteMany({ studentId: student._id, _id: { $ne: duplicate._id } });
             duplicate.isCurrent = true;
             await duplicate.save();
             setStudentSkillSources(student, getResumeSkillList(duplicate.analysis));
@@ -145,7 +144,6 @@ export async function uploadMyResume(req, res) {
             throw new Error("No skills could be reliably extracted. Please upload a clearer or more complete resume.");
         }
 
-        await Resume.updateMany({ studentId: student._id }, { $set: { isCurrent: false } });
         record.status = "analyzed";
         record.isCurrent = true;
         record.analysis = result.analysis;
@@ -158,29 +156,23 @@ export async function uploadMyResume(req, res) {
         student.activeResumeId = record._id;
         await student.save();
 
-        const versions = await Resume.find({ studentId: student._id })
-            .select("-fileBuffer -fileHash")
-            .sort({ version: -1 })
-            .lean();
+        // The new resume is saved and active, so earlier uploads can be removed.
+        await Resume.deleteMany({ studentId: student._id, version: { $lt: record.version } })
+            .catch(error => console.error("Could not remove earlier resumes:", error));
 
         return res.status(201).json({
             success: true,
             message: "Resume analysed successfully. Your active resume skills are now available for preparation.",
             activeResume: withoutPrivateFields(record),
-            resumes: versions,
+            resumes: [withoutPrivateFields(record)],
             studentSkills: student.skills
         });
     } catch (error) {
         console.error("Resume upload and analysis error:", error);
         if (record) {
-            const errorMessage = String(error.message || "Resume analysis failed.").slice(0, 500);
-            await Resume.updateOne(
-                { _id: record._id, studentId: record.studentId },
-                {
-                    $set: { status: "failed", isCurrent: false, errorMessage },
-                    $unset: { fileBuffer: 1 }
-                }
-            ).catch(saveError => console.error("Could not save resume failure status:", saveError));
+            // A failed attempt is not kept; the previous resume stays active.
+            await Resume.deleteOne({ _id: record._id, studentId: record.studentId, status: "analyzing" })
+                .catch(deleteError => console.error("Could not remove the failed resume:", deleteError));
         }
         return res.status(422).json({
             success: false,

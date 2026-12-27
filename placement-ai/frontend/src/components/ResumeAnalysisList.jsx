@@ -19,6 +19,38 @@ function TagList({ values }) {
     return <div className="resume-analysis-tags">{values.map((value, index) => <span key={value + index}>{value}</span>)}</div>;
 }
 
+const atsLabels = { keywords: "Keywords", experience: "Experience & projects", skills: "Skills", structure: "Structure", readability: "Readability" };
+
+function AtsReport({ ats }) {
+    if (!ats) return <p className="ats-missing">Upload this resume again to get its ATS score and suggestions.</p>;
+    const level = ats.score >= 75 ? "good" : ats.score >= 50 ? "fair" : "weak";
+    const verdict = { good: "Strong", fair: "Needs work", weak: "Weak" }[level];
+
+    return <section className={`ats-report ats-${level}`}>
+        <div className="ats-top">
+            <div className="ats-ring" style={{ "--score": ats.score }} role="img" aria-label={`ATS score ${ats.score} out of 100`}>
+                <span><b>{ats.score}</b><small>/100</small></span>
+            </div>
+            <div className="ats-bars">
+                <h4>ATS score · {verdict}</h4>
+                {Object.entries(atsLabels).map(([key, label]) => <div className="ats-bar" key={key}>
+                    <span>{label}</span><i><em style={{ width: `${ats.breakdown?.[key] || 0}%` }} /></i><b>{ats.breakdown?.[key] ?? "—"}</b>
+                </div>)}
+            </div>
+        </div>
+        {ats.suggestions?.length > 0 && <>
+            <h4>How to improve your score</h4>
+            <ul className="ats-suggestions">
+                {ats.suggestions.map((item, index) => <li key={index}>
+                    <span className={`ats-priority ${String(item.priority).toLowerCase()}`}>{item.priority}</span>
+                    <div><b>{item.title}</b><p>{item.detail}</p></div>
+                </li>)}
+            </ul>
+        </>}
+        <p className="ats-note">This is an AI estimate. Real applicant tracking systems differ between companies.</p>
+    </section>;
+}
+
 export default function ResumeAnalysisList({
     resumes = [],
     activeResumeId,
@@ -40,7 +72,7 @@ export default function ResumeAnalysisList({
                     <div className="resume-analysis-file-icon">CV</div>
                     <div className="resume-analysis-file-copy">
                         <strong>{resume.originalName || "Student resume"}</strong>
-                        <small>Version {resume.version || "—"} · Uploaded {formatDate(resume.createdAt)}</small>
+                        <small>Uploaded {formatDate(resume.createdAt)}</small>
                     </div>
                     <span className={isCurrent ? "resume-analysis-current" : "resume-analysis-version"}>
                         {isCurrent ? "Active resume" : "Previous version"}
@@ -51,6 +83,7 @@ export default function ResumeAnalysisList({
                     <p className="resume-analysis-failed">Analysis could not be completed: {resume.errorMessage || "Please upload a readable PDF, DOCX or TXT file."}</p>
                 ) : (
                     <>
+                        <AtsReport ats={analysis.ats} />
                         {analysis.profileSummary && <p className="resume-analysis-summary">{analysis.profileSummary}</p>}
 
                         {analysis.targetRoles?.length > 0 && <section className="resume-analysis-section">

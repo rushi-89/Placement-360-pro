@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import "./ResumeAnalyzerPage.css";
-import { ResumeSectionSkeleton, BadgeSkeleton } from "../components/SkeletonLoader";
+import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
 
 export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }) {
     const navigate = useNavigate();
@@ -78,7 +78,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             await loadResumes({ silent: true });
         } catch (err) {
             setError(err.status === 401
-                ? "Your sign-in session was rejected during resume upload. Please sign in again and retry. Your existing resume versions are unchanged."
+                ? "Your sign-in session was rejected during resume upload. Please sign in again and retry. Your current resume is unchanged."
                 : err.message || "Resume upload or analysis failed.");
             await loadResumes({ silent: true });
         } finally {
@@ -120,7 +120,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                     <h1>{showRequiredOnboarding ? "Start with your resume" : "Resume Analyzer"}</h1>
                     <p>{showRequiredOnboarding
                         ? "Upload a current resume to unlock your Third Year or Final Year student workspace."
-                        : "Analyse each resume separately and use the version that best matches your current career goal."}</p>
+                        : "Get an ATS score and suggestions for your resume."}</p>
                     {resumeData.requirement?.required && <span className="resume-required-label">Required for {resumeData.requirement.yearLabel}</span>}
                 </div>
                 <div className="resume-page-header-icon"><FileText size={30} /></div>
@@ -166,8 +166,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
 
             <section className="resume-history-section">
                 <div className="resume-history-heading">
-                    <div><h2>Your resume versions</h2><p>Previous uploads are retained separately. Switching versions changes which extracted skills are active for preparation.</p></div>
-                    <span>{loading ? <BadgeSkeleton /> : `${resumeData.resumes.length} ${resumeData.resumes.length === 1 ? "version" : "versions"}`}</span>
+                    <div><h2>Your resume</h2><p>Your ATS score, suggestions and extracted skills. Uploading a new resume replaces this one.</p></div>
                 </div>
                 {uploading && <ResumeSectionSkeleton />}
                 {loading ? <ResumeSectionSkeleton /> :
