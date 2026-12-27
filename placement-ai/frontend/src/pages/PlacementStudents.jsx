@@ -9,6 +9,14 @@ import PlacementOfficerNav from "../components/PlacementOfficerNav";
 import EmptyState from "../components/ui/EmptyState";
 
 const PlacementStudents = () => {
+    const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+    const isPlacementOfficer = currentUser?.role === "placementOfficer";
+    const initialBranch = isPlacementOfficer
+        ? (new URLSearchParams(window.location.search).get("branch") || "")
+        : "";
+    const [departmentSummary, setDepartmentSummary] = useState([]);
+    const [departmentSummaryLoading, setDepartmentSummaryLoading] = useState(isPlacementOfficer);
+    const [departmentSummaryError, setDepartmentSummaryError] = useState("");
     const [students, setStudents] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -16,8 +24,8 @@ const PlacementStudents = () => {
     const [statusFilter, setStatusFilter] = useState("all");
     const [page, setPage] = useState(1);
     const [pagination, setPagination] = useState(null);
-    const [branchFilter, setBranchFilter] = useState("");
-    const [yearFilter, setYearFilter] = useState("");
+    const [branchFilter, setBranchFilter] = useState(initialBranch);
+    const [yearFilter, setYearFilter] = useState(isPlacementOfficer ? "4" : "");
     const [refreshKey, setRefreshKey] = useState(0);
     const [editingAcademicStudent, setEditingAcademicStudent] = useState(null);
     const [academicForm, setAcademicForm] = useState({ name: "", branch: "", graduationYear: "" });
@@ -26,6 +34,13 @@ const PlacementStudents = () => {
     const [academicSuccess, setAcademicSuccess] = useState("");
 
     const fetchStudents = async () => {
+        if (isPlacementOfficer && !branchFilter) {
+            setStudents([]);
+            setPagination(null);
+            setError("");
+            setLoading(false);
+            return;
+        }
         try {
             setError("");
 
@@ -54,6 +69,20 @@ const PlacementStudents = () => {
             setError(err.message);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const fetchDepartmentSummary = async () => {
+        if (!isPlacementOfficer) return;
+        setDepartmentSummaryLoading(true);
+        setDepartmentSummaryError("");
+        try {
+            const result = await apiRequest("/placement/dashboard-stats");
+            setDepartmentSummary(result.stats?.finalYearDepartments || []);
+        } catch (summaryError) {
+            setDepartmentSummaryError(summaryError.message || "Unable to load final-year department counts.");
+        } finally {
+            setDepartmentSummaryLoading(false);
         }
     };
 
@@ -138,6 +167,10 @@ const PlacementStudents = () => {
         return () => clearTimeout(timer);
     }, [page, search, statusFilter, branchFilter, yearFilter, refreshKey]);
 
+    useEffect(() => {
+        if (isPlacementOfficer) fetchDepartmentSummary();
+    }, [isPlacementOfficer, refreshKey]);
+
     if (loading) {
         return <><PlacementOfficerNav /><StudentDirectorySkeleton /></>;
     }
@@ -151,7 +184,9 @@ const PlacementStudents = () => {
 
             <header className="students-header">
                 <h1>Student Management</h1>
-                <p>View, search, filter, and manage registered students.</p>
+                <p>{isPlacementOfficer
+                    ? "Browse final-year students by department. Faculty manages FY, SY and TY."
+                    : "View, search, filter, and manage registered students across all academic years."}</p>
             </header>
 
             <section className="students-section student-add-section">
@@ -169,9 +204,65 @@ const PlacementStudents = () => {
                 />
             </section>
 
-            <section className="students-section">
+            {isPlacementOfficer && (
+                <section className="students-section placement-final-year-departments">
+                    <div className="placement-directory-heading">
+                        <div>
+                            <span className="section-kicker">FINAL-YEAR STUDENT DIRECTORY</span>
+                            <h2>Select a department</h2>
+                            <p>Placement Officers can view final-year students only. Choose a department to open its directory.</p>
+                        </div>
+                        {branchFilter && (
+                            <button type="button" className="placement-directory-back" onClick={() => {
+                                setBranchFilter("");
+                                setPage(1);
+                                window.history.replaceState({}, "", "/placement-students");
+                            }}>← All departments</button>
+                        )}
+                    </div>
+                    {departmentSummaryError && <p className="analytics-error">{departmentSummaryError}</p>}
+                    <div className="placement-department-card-grid">
+                        {DEPARTMENTS.map(department => {
+                            const item = departmentSummary.find(entry => entry.branch === department);
+                            const count = item?.count || 0;
+                            return (
+                                <button
+                                    type="button"
+                                    key={department}
+                                    className={"placement-department-card" + (branchFilter === department ? " selected" : "")}
+                                    onClick={() => {
+                                        setBranchFilter(department);
+                                        setPage(1);
+                                        setSearch("");
+                                        setStatusFilter("all");
+                                        window.history.replaceState({}, "", "/placement-students?branch=" + encodeURIComponent(department));
+                                    }}
+                                    aria-pressed={branchFilter === department}
+                                >
+                                    <span className="placement-department-mark" aria-hidden="true">⌂</span>
+                                    <strong>{getDepartmentDisplayName(department)}</strong>
+                                    <span className="placement-department-count">{departmentSummaryLoading ? "—" : count}</span>
+                                    <small>Final-year students</small>
+                                    <span className="placement-department-open">View directory →</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </section>
+            )}
 
-                <h2>Student Directory</h2>
+            {(!isPlacementOfficer || branchFilter) && (
+            <section className="students-section">
+                <div className="placement-directory-heading">
+                    <h2>{isPlacementOfficer ? getDepartmentDisplayName(branchFilter) + " · Final-year students" : "Student Directory"}</h2>
+                    {isPlacementOfficer && (
+                        <button type="button" className="placement-directory-back" onClick={() => {
+                            setBranchFilter("");
+                            setPage(1);
+                            window.history.replaceState({}, "", "/placement-students");
+                        }}>← Back to departments</button>
+                    )}
+                </div>
                 {academicSuccess && <p className="student-form-success" role="status">{academicSuccess}</p>}
 
                 <div className="students-filter-bar">
@@ -198,32 +289,35 @@ const PlacementStudents = () => {
                         <option value="inactive">Inactive Students</option>
                     </select>
 
-                    <select
-                        value={branchFilter}
-                        onChange={(e) => {
-                            setBranchFilter(e.target.value);
-                            setPage(1);
-                        }}
-                    >
-                        <option value="">All Branches</option>
-                        {DEPARTMENTS.map(department => (
-                            <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
-                        ))}
-                    </select>
-
-                    <select
-                        value={yearFilter}
-                        onChange={(e) => {
-                            setYearFilter(e.target.value);
-                            setPage(1);
-                        }}
-                    >
-                        <option value="">All Study Years</option>
-                        <option value="1">First year</option>
-                        <option value="2">Second year</option>
-                        <option value="3">Third year</option>
-                        <option value="4">Final year</option>
-                    </select>
+                    {!isPlacementOfficer && (
+                        <>
+                            <select
+                                value={branchFilter}
+                                onChange={(e) => {
+                                    setBranchFilter(e.target.value);
+                                    setPage(1);
+                                }}
+                            >
+                                <option value="">All Branches</option>
+                                {DEPARTMENTS.map(department => (
+                                    <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
+                                ))}
+                            </select>
+                            <select
+                                value={yearFilter}
+                                onChange={(e) => {
+                                    setYearFilter(e.target.value);
+                                    setPage(1);
+                                }}
+                            >
+                                <option value="">All Study Years</option>
+                                <option value="1">First year</option>
+                                <option value="2">Second year</option>
+                                <option value="3">Third year</option>
+                                <option value="4">Final year</option>
+                            </select>
+                        </>
+                    )}
 
                 </div>
 
@@ -343,6 +437,7 @@ const PlacementStudents = () => {
                 )}
 
             </section>
+            )}
 
         </div></>
     );
