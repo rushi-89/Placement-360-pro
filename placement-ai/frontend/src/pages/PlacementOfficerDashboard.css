@@ -134,3 +134,17 @@
     }
 }
 
+
+
+.final-year-departments-section{padding:25px;border:1px solid #e4eaf3;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(24,44,78,.04)}
+.final-year-departments-description{margin:-7px 0 18px;color:#74839a;font-size:12px;line-height:1.6}
+.final-year-department-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.final-year-department-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:170px;padding:17px;border:1px solid #e5ebf4;border-radius:14px;background:linear-gradient(155deg,#fff 0%,#f7faff 100%);text-decoration:none;box-shadow:0 4px 14px rgba(26,48,80,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.final-year-department-card:hover{transform:translateY(-3px);border-color:#b8d2f0;box-shadow:0 12px 22px rgba(26,48,80,.09)}
+.final-year-department-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#e9f2ff;color:#396fae;font-size:18px;font-weight:800}
+.final-year-department-name{margin-top:13px;color:#253957;font-size:12px;font-weight:750;line-height:1.35}
+.final-year-department-card>strong{margin-top:9px;color:#192d49;font-size:27px;line-height:1.1;font-variant-numeric:tabular-nums}
+.final-year-department-card>small{margin-top:4px;color:#8492a7;font-size:10px}
+.final-year-department-link{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:auto;padding-top:14px;color:#386eab;font-size:10px;font-weight:800}
+@media(max-width:1050px){.final-year-department-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.final-year-department-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.final-year-department-card{min-height:155px;padding:13px}}
