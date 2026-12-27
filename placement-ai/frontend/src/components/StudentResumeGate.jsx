@@ -22,6 +22,13 @@ export default function StudentResumeGate() {
         setError("");
         try {
             const result = await apiRequest("/students/me/resumes");
+            const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
+            localStorage.setItem("user", JSON.stringify({
+                ...savedUser,
+                skills: result.studentSkills || savedUser.skills || [],
+                resumeSkills: result.resumeSkills || [],
+                activeResumeId: result.activeResume?._id || null
+            }));
             setAccess(result.requirement?.required && !result.requirement?.completed ? "required" : "allowed");
         } catch (requestError) {
             setError(requestError.message || "We could not verify your resume requirement.");
