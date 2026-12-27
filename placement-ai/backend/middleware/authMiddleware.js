@@ -34,6 +34,11 @@ export const protect = (req, res, next) => {
         next();
 
     } catch (error) {
+        console.warn("[auth] bearer token rejected", {
+            method: req.method,
+            path: req.originalUrl,
+            errorName: error?.name || "UnknownError"
+        });
         return res.status(401).json({
             success: false,
             message: "Invalid or expired token. Please login again."

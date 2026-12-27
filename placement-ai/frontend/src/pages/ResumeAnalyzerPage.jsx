@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileText, UploadCloud, ShieldCheck, Sparkles, RefreshCw } from "lucide-react";
 import { apiRequest } from "../services/api";
+import { useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import "./ResumeAnalyzerPage.css";
 
 export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }) {
+    const navigate = useNavigate();
     const [resumeData, setResumeData] = useState({ requirement: null, resumes: [], activeResume: null });
     const [selectedFile, setSelectedFile] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -18,7 +20,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         setLoading(true);
         setError("");
         try {
-            const data = await apiRequest("/students/me/resumes");
+            const data = await apiRequest("/students/me/resumes", { redirectOn401: false });
             setResumeData({
                 requirement: data.requirement || null,
                 resumes: data.resumes || [],
@@ -58,13 +60,15 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         payload.append("resume", selectedFile);
         setUploading(true);
         try {
-            const result = await apiRequest("/students/me/resumes", { method: "POST", body: payload });
+            const result = await apiRequest("/students/me/resumes", { method: "POST", body: payload, redirectOn401: false });
             setMessage(result.message || "Resume analysed successfully.");
             setSelectedFile(null);
             await loadResumes();
             onCompleted?.();
         } catch (err) {
-            setError(err.message || "Resume upload or analysis failed.");
+            setError(err.status === 401
+                ? "Your sign-in session was rejected during resume upload. Please sign in again and retry. Your existing resume versions are unchanged."
+                : err.message || "Resume upload or analysis failed.");
             await loadResumes();
         } finally {
             setUploading(false);
@@ -76,7 +80,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         setError("");
         setMessage("");
         try {
-            const result = await apiRequest(`/students/me/resumes/${resumeId}/activate`, { method: "PATCH" });
+            const result = await apiRequest(`/students/me/resumes/${resumeId}/activate`, { method: "PATCH", redirectOn401: false });
             const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
             localStorage.setItem("user", JSON.stringify({
                 ...storedUser,
@@ -134,7 +138,14 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                     </button>
                 </form>
                 <p className="resume-ai-disclosure">The resume is processed by Gemini AI to extract the information shown below. AI extraction can make mistakes; review the details before relying on them.</p>
-                {error && <p className="resume-feedback resume-feedback-error" role="alert">{error}</p>}
+                {error && <p className="resume-feedback resume-feedback-error" role="alert">
+                    {error}
+                    {/session|token/i.test(error) && <button type="button" className="resume-sign-in-again" onClick={() => {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        navigate("/login", { replace: true });
+                    }}>Sign in again</button>}
+                </p>}
                 {message && <p className="resume-feedback resume-feedback-success" role="status">{message}</p>}
             </section>
 

@@ -11,10 +11,11 @@ if (!normalizedApiUrl.toLowerCase().endsWith("/api")) {
 const BASE_URL = normalizedApiUrl;
 
 export const apiRequest = async (endpoint, options = {}) => {
+    const { redirectOn401 = true, ...requestOptions } = options;
     const token = localStorage.getItem("token");
 
     const response = await fetch(`${BASE_URL}${endpoint}`, {
-        ...options,
+        ...requestOptions,
         headers: {
             ...(options.body && !(options.body instanceof FormData)
                 ? { "Content-Type": "application/json" }
@@ -45,15 +46,17 @@ export const apiRequest = async (endpoint, options = {}) => {
         endpoint.includes("/auth/set-password") ||
         endpoint.includes("/auth/register");
 
-    if (response.status === 401 && token && !isAuthEntryPoint) {
+    if (response.status === 401 && token && !isAuthEntryPoint && redirectOn401) {
         localStorage.removeItem("token");
         localStorage.removeItem("user");
         window.location.replace("/login");
-        throw new Error("Session expired. Please login again.");
     }
 
     if (!response.ok) {
-        throw new Error(data.message || "Something went wrong.");
+        const requestError = new Error(data.message || "Something went wrong.");
+        requestError.status = response.status;
+        requestError.code = data.code || "";
+        throw requestError;
     }
 
     return data;

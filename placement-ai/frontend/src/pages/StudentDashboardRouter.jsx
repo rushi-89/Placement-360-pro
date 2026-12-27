@@ -38,7 +38,7 @@ function StudentDashboardRouter() {
 
         const loadAcademicYear = async () => {
             try {
-                const data = await apiRequest("/students/me/academic-year");
+                const data = await apiRequest("/students/me/academic-year", { redirectOn401: false });
                 if (!data.success) {
                     throw new Error(data.message || "Unable to determine your academic year.");
                 }
@@ -54,7 +54,9 @@ function StudentDashboardRouter() {
                 }
             } catch (requestError) {
                 if (active) {
-                    setError(requestError.message || "Unable to load your academic information.");
+                    setError(requestError.status === 401
+                        ? "Your sign-in session was rejected while loading academic information. Please sign in again."
+                        : requestError.message || "Unable to load your academic information.");
                 }
             } finally {
                 if (active) setLoading(false);

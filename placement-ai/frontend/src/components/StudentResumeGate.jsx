@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useNavigate } from "react-router-dom";
 import { RefreshCw, ShieldCheck } from "lucide-react";
 import { apiRequest } from "../services/api";
 import ResumeAnalyzerPage from "../pages/ResumeAnalyzerPage";
 import "./StudentResumeGate.css";
 
 export default function StudentResumeGate() {
+    const navigate = useNavigate();
     const user = (() => {
         try { return JSON.parse(localStorage.getItem("user") || "null"); }
         catch { return null; }
@@ -21,7 +22,7 @@ export default function StudentResumeGate() {
         setAccess("checking");
         setError("");
         try {
-            const result = await apiRequest("/students/me/resumes");
+            const result = await apiRequest("/students/me/resumes", { redirectOn401: false });
             const savedUser = JSON.parse(localStorage.getItem("user") || "{}");
             localStorage.setItem("user", JSON.stringify({
                 ...savedUser,
@@ -31,7 +32,10 @@ export default function StudentResumeGate() {
             }));
             setAccess(result.requirement?.required && !result.requirement?.completed ? "required" : "allowed");
         } catch (requestError) {
-            setError(requestError.message || "We could not verify your resume requirement.");
+            const message = requestError.status === 401
+                ? "The backend rejected this sign-in session while checking your resume requirement. Please sign in again and retry. Your resume has not been changed."
+                : requestError.message || "We could not verify your resume requirement.";
+            setError(message);
             setAccess("error");
         }
     }, [user?.role]);
@@ -52,7 +56,19 @@ export default function StudentResumeGate() {
             <h1>We could not verify your resume status</h1>
             <p>{error}</p>
             <p>Please retry. Your student workspace stays protected until the resume requirement can be checked.</p>
-            <button type="button" onClick={checkRequirement}><RefreshCw size={16} /> Retry verification</button>
+            {error.toLowerCase().includes("session") || error.toLowerCase().includes("token") ? (
+                <div className="resume-gate-actions">
+                    <button type="button" onClick={() => {
+                        localStorage.removeItem("token");
+                        localStorage.removeItem("user");
+                        navigate("/login", { replace: true });
+                    }}>Sign in again</button>
+                </div>
+            ) : (
+                <div className="resume-gate-actions">
+                    <button type="button" onClick={checkRequirement}><RefreshCw size={16} /> Retry verification</button>
+                </div>
+            )}
         </section></main>;
     }
     if (access === "required") return <ResumeAnalyzerPage requiredMode onCompleted={handleCompleted} />;

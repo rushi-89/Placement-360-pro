@@ -53,3 +53,5 @@
     .resume-page-required .resume-page-main{width:100%;max-width:1040px;margin:0 auto}
 }
 @media(max-width:650px){.resume-page-main{padding:24px 16px 42px}.resume-upload-form{flex-direction:column}.resume-upload-form>button{min-height:48px}.resume-file-picker{flex-wrap:wrap}.resume-file-picker small{margin-left:32px}.resume-page-header-icon{width:52px;height:52px}}
+
+.resume-sign-in-again{display:inline-flex;margin:10px 0 0;padding:9px 13px;border:0;border-radius:8px;background:#4f46e5;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
