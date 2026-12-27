@@ -9,6 +9,7 @@ import "./StudentProfile.css";
 import StudentSidebar from "../components/StudentSidebar";
 import GithubIntegrationCard from "../components/GithubIntegrationCard";
 import { getDepartmentDisplayName } from "../constants/departments";
+import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
 
 function StudentProfile() {
     const navigate = useNavigate();
@@ -332,7 +333,7 @@ function StudentProfile() {
                     </div>
                     <Link to="/resume-analyzer" className="resume-profile-manage">Manage resumes</Link>
                 </div>
-                {resumeLoading ? <p className="resume-profile-message">Loading resume analysis…</p> :
+                {resumeLoading ? <ResumeSectionSkeleton /> :
                     resumeError ? <p className="profile-error">{resumeError}</p> :
                     <ResumeAnalysisList resumes={resumeData.resumes} activeResumeId={resumeData.activeResume?._id} />}
             </section>
