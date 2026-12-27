@@ -1,166 +1,182 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
-import { submitAnswer } from "../services/interviewService";
+import { apiRequest } from "../services/api";
 import "./VoiceInterviewSession.css";
-
-const SpeechRecognitionApi = typeof window !== "undefined"
-    ? (window.SpeechRecognition || window.webkitSpeechRecognition)
-    : null;
 
 function VoiceInterviewSession() {
     const location = useLocation();
     const navigate = useNavigate();
-    const { interviewId, role, department, totalQuestions, firstQuestion } = location.state || {};
-    const [question, setQuestion] = useState(firstQuestion || null);
-    const [questionNumber, setQuestionNumber] = useState(1);
-    const [answer, setAnswer] = useState("");
-    const [interim, setInterim] = useState("");
-    const [listening, setListening] = useState(false);
-    const [loading, setLoading] = useState(false);
+    const session = location.state || {};
+    const { interviewId, roomId, token, role, department, totalQuestions, participantId } = session;
+    const meetingRef = useRef(null);
+    const transcriptRef = useRef([]);
+    const audioNodesRef = useRef(new Map());
+    const [status, setStatus] = useState("Preparing your voice interview…");
+    const [joined, setJoined] = useState(false);
+    const [transcript, setTranscript] = useState([]);
     const [error, setError] = useState("");
-    const [status, setStatus] = useState("Ready when you are");
-    const [evaluation, setEvaluation] = useState(null);
-    const recognitionRef = useRef(null);
-    const answerRef = useRef("");
-    const listeningRef = useRef(false);
+    const [saving, setSaving] = useState(false);
+    const [micEnabled, setMicEnabled] = useState(true);
+    const [sdkReady, setSdkReady] = useState(Boolean(window.VideoSDK));
 
-    useEffect(() => { answerRef.current = answer; }, [answer]);
-
-    const speak = useCallback((text) => {
-        if (!("speechSynthesis" in window) || !text) return;
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = "en-US";
-        utterance.rate = 0.96;
-        utterance.onstart = () => setStatus("AI interviewer is speaking");
-        utterance.onend = () => setStatus("Your turn — start speaking or type your answer");
-        utterance.onerror = () => setStatus("Question ready — read it below");
-        window.speechSynthesis.speak(utterance);
+    const addTranscript = useCallback((entry) => {
+        transcriptRef.current = [...transcriptRef.current, entry];
+        setTranscript(transcriptRef.current);
     }, []);
 
     useEffect(() => {
-        if (question?.question) speak(question.question);
-        return () => window.speechSynthesis?.cancel();
-    }, [question, speak]);
-
-    const stopListening = useCallback(() => {
-        listeningRef.current = false;
-        setListening(false);
-        try { recognitionRef.current?.stop(); } catch { /* already stopped */ }
-        setStatus("Speech capture stopped. Review your transcript before submitting.");
+        if (!window.VideoSDK) {
+            const existing = document.querySelector('script[data-videosdk="rtc"]');
+            const script = existing || document.createElement("script");
+            script.src = "https://sdk.videosdk.live/js-sdk/1.3.3/videosdk.js";
+            script.async = true;
+            script.dataset.videosdk = "rtc";
+            script.onload = () => setSdkReady(true);
+            script.onerror = () => setError("Could not load the VideoSDK calling library. Refresh the page and try again.");
+            if (!existing) document.head.appendChild(script);
+        }
     }, []);
 
-    const startListening = () => {
-        if (!SpeechRecognitionApi) {
-            setError("Speech recognition is not supported in this browser. Use the answer box below or open this page in a supported browser such as Chrome.");
+    const attachAudio = useCallback((participant) => {
+        if (!participant || audioNodesRef.current.has(participant.id)) return;
+        const addStream = (stream) => {
+            if (stream.kind !== "audio" || !stream.track) return;
+            let audio = audioNodesRef.current.get(participant.id);
+            if (!audio) {
+                audio = document.createElement("audio");
+                audio.autoplay = true;
+                audio.playsInline = true;
+                audioNodesRef.current.set(participant.id, audio);
+            }
+            audio.srcObject = new MediaStream([stream.track]);
+            audio.play().catch(() => setStatus("Click anywhere on the page if interviewer audio is blocked by your browser."));
+        };
+        participant.on("stream-enabled", addStream);
+        participant.on("stream-disabled", (stream) => {
+            if (stream.kind === "audio") {
+                const audio = audioNodesRef.current.get(participant.id);
+                if (audio) audio.srcObject = null;
+            }
+        });
+    }, []);
+
+    useEffect(() => {
+        if (!sdkReady || !roomId || !token || !window.VideoSDK || meetingRef.current) return;
+        let active = true;
+        const connect = async () => {
+            try {
+                window.VideoSDK.config(token);
+                const meeting = window.VideoSDK.initMeeting({
+                    meetingId: roomId,
+                    name: "Placement-360 Student",
+                    participantId,
+                    micEnabled: true,
+                    webcamEnabled: false
+                });
+                meetingRef.current = meeting;
+                meeting.on("meeting-joined", async () => {
+                    if (!active) return;
+                    setJoined(true);
+                    setStatus("Connected. Your AI interviewer will begin shortly.");
+                    try {
+                        await meeting.startTranscription({});
+                        setStatus("Live interview in progress");
+                    } catch (transcriptionError) {
+                        console.error("VideoSDK transcription could not start:", transcriptionError);
+                        setStatus("Connected. Live transcription is unavailable; this session may not be scored.");
+                    }
+                });
+                meeting.on("meeting-left", () => {
+                    if (active) setJoined(false);
+                });
+                meeting.on("participant-joined", attachAudio);
+                meeting.on("transcription-text", (data) => {
+                    const isStudent = data.participantId === meeting.localParticipant?.id;
+                    addTranscript({
+                        speaker: isStudent ? "student" : "interviewer",
+                        text: data.text,
+                        timestamp: data.timestamp || Date.now()
+                    });
+                });
+                meeting.on("transcription-state-changed", (data) => {
+                    if (data.status === "TRANSCRIPTION_STARTED") setStatus("Live interview in progress");
+                });
+                [...(meeting.participants?.values?.() || [])].forEach(attachAudio);
+                await meeting.join();
+            } catch (connectError) {
+                console.error("VideoSDK join error:", connectError);
+                if (active) setError(connectError.message || "Unable to connect to the AI interviewer.");
+            }
+        };
+        connect();
+        return () => { active = false; };
+    }, [sdkReady, roomId, token, participantId, attachAudio, addTranscript]);
+
+    const finishInterview = async () => {
+        if (!transcriptRef.current.some(item => item.speaker === "student")) {
+            setError("No spoken responses were captured yet. Continue the interview before ending it.");
             return;
         }
+        setSaving(true);
         setError("");
-        window.speechSynthesis?.cancel();
-        setInterim("");
-        listeningRef.current = true;
-        const recognition = new SpeechRecognitionApi();
-        recognitionRef.current = recognition;
-        recognition.lang = "en-IN";
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.maxAlternatives = 1;
-        recognition.onstart = () => { setListening(true); setStatus("Listening — speak naturally"); };
-        recognition.onresult = event => {
-            let finalText = "";
-            let interimText = "";
-            for (let index = event.resultIndex; index < event.results.length; index += 1) {
-                const result = event.results[index];
-                if (result.isFinal) finalText += result[0].transcript + " ";
-                else interimText += result[0].transcript;
-            }
-            if (finalText) setAnswer(previous => (previous + " " + finalText).trim());
-            setInterim(interimText);
-        };
-        recognition.onerror = event => {
-            if (event.error !== "no-speech" && event.error !== "aborted") setError("Speech recognition error: " + event.error + ". You can type your answer instead.");
-            setListening(false);
-            listeningRef.current = false;
-        };
-        recognition.onend = () => {
-            setListening(false);
-            listeningRef.current = false;
-            setStatus("Speech capture stopped. Review your transcript before submitting.");
-        };
-        try { recognition.start(); }
-        catch { setError("Could not start the microphone. Check browser permissions and try again."); }
-    };
-
-    const handleSubmit = async () => {
-        const finalAnswer = answerRef.current.trim();
-        if (!finalAnswer) { setError("Please speak or type an answer before submitting."); return; }
-        stopListening();
         try {
-            setLoading(true);
-            setError("");
-            window.speechSynthesis?.cancel();
-            const data = await submitAnswer(interviewId, finalAnswer);
-            setEvaluation(data.evaluation || null);
-            if (data.completed) {
-                setStatus("Interview completed");
-                navigate(`/interview-results/${interviewId}`);
-                return;
-            }
-            setAnswer("");
-            answerRef.current = "";
-            setInterim("");
-            setQuestion(data.nextQuestion);
-            setQuestionNumber(previous => previous + 1);
-        } catch (submitError) {
-            setError(submitError.message || "Unable to submit your answer.");
-        } finally { setLoading(false); }
+            try { await meetingRef.current?.stopTranscription(); } catch { /* best effort */ }
+            await apiRequest("/interviews/voice/complete", {
+                method: "POST",
+                body: JSON.stringify({ interviewId, transcript: transcriptRef.current })
+            });
+            try { await meetingRef.current?.leave(); } catch { /* best effort */ }
+            navigate(`/interview-results/${interviewId}`);
+        } catch (saveError) {
+            setError(saveError.message || "Could not save your interview. Please try again.");
+        } finally { setSaving(false); }
     };
 
-    const endInterview = () => {
-        stopListening();
-        window.speechSynthesis?.cancel();
+    const toggleMic = async () => {
+        try {
+            if (micEnabled) await meetingRef.current?.muteMic();
+            else await meetingRef.current?.unmuteMic();
+            setMicEnabled(!micEnabled);
+        } catch (micError) { setError(micError.message || "Could not change microphone state."); }
+    };
+
+    const leaveWithoutSaving = async () => {
+        try { await meetingRef.current?.leave(); } catch { /* best effort */ }
         navigate("/dashboard");
     };
 
     useEffect(() => () => {
-        listeningRef.current = false;
-        try { recognitionRef.current?.abort(); } catch { /* ignore cleanup errors */ }
-        window.speechSynthesis?.cancel();
+        try { meetingRef.current?.leave(); } catch { /* cleanup */ }
+        audioNodesRef.current.forEach(audio => { audio.pause(); audio.srcObject = null; });
+        audioNodesRef.current.clear();
     }, []);
 
-    if (!interviewId) {
-        return <><StudentSidebar /><main className="voice-interview-page"><section className="voice-interview-card"><h2>Interview session not found</h2><button onClick={() => navigate("/ai-interview")}>Start a new interview</button></section></main></>;
+    if (!interviewId || !roomId || !token) {
+        return <><StudentSidebar /><main className="voice-interview-page"><section className="voice-interview-card"><h2>Voice session not found</h2><button onClick={() => navigate("/ai-interview")}>Start a new interview</button></section></main></>;
     }
 
     return (
-        <>
-            <StudentSidebar />
-            <main className="voice-interview-page">
-                <header className="voice-interview-header">
-                    <div><span>PLACEMENT 360 · VOICE PROTOTYPE</span><h1>AI Mock Interview</h1><p>{role} · {department}</p></div>
-                    <button className="voice-end-button" onClick={endInterview}>End interview</button>
-                </header>
-                <section className="voice-interview-card">
-                    <div className="voice-session-meta"><span>Question {questionNumber} of {totalQuestions}</span><span className="voice-status">{status}</span></div>
-                    <div className="voice-progress"><span style={{ width: `${Math.min(100, (questionNumber / totalQuestions) * 100)}%` }} /></div>
-                    <div className="voice-question"><span>YOUR AI INTERVIEWER ASKS</span><h2>{question?.question || "Loading your question…"}</h2></div>
-                    <div className="voice-controls">
-                        {!listening
-                            ? <button className="voice-primary-button" onClick={startListening} disabled={loading}>Start speaking</button>
-                            : <button className="voice-stop-button" onClick={stopListening}>Stop listening</button>}
-                        <button className="voice-submit-button" onClick={handleSubmit} disabled={loading || !answer.trim()}>{loading ? "Evaluating answer…" : "Submit answer"}</button>
-                        <button className="voice-repeat-button" onClick={() => speak(question?.question)} disabled={listening || loading}>Repeat question</button>
-                    </div>
-                    <label className="voice-answer-label" htmlFor="voice-answer">Your answer transcript <span>Review or edit before submitting</span></label>
-                    <textarea id="voice-answer" value={answer + (interim ? (answer ? " " : "") + interim : "")} onChange={event => { setAnswer(event.target.value); answerRef.current = event.target.value; }} placeholder="Your spoken answer will appear here. You can also type your answer." rows={7} disabled={loading} />
-                    {error && <p className="voice-error" role="alert">{error}</p>}
-                    {evaluation && <div className="voice-previous-evaluation"><strong>Previous answer score: {evaluation.score ?? "—"}/100</strong><p>{evaluation.feedback || "Your answer was evaluated."}</p></div>}
-                    <p className="voice-privacy-note">Prototype notice: speech recognition may use your browser provider’s online service. The recognised transcript is sent to Placement-360 for the existing AI evaluation and interview history. Audio is not recorded or saved by this feature.</p>
-                </section>
-            </main>
-        </>
+        <><StudentSidebar /><main className="voice-interview-page">
+            <header className="voice-interview-header">
+                <div><span>PLACEMENT 360 · LIVE AI INTERVIEW</span><h1>AI Mock Interview</h1><p>{role} · {department}</p></div>
+                <button className="voice-end-button" onClick={leaveWithoutSaving}>Leave session</button>
+            </header>
+            <section className="voice-interview-card">
+                <div className="voice-session-meta"><span>Up to {totalQuestions} questions</span><span className="voice-status">{status}</span></div>
+                <div className="voice-question"><span>LIVE VOICE SESSION</span><h2>{joined ? "Speak naturally. Your AI interviewer is listening." : "Connecting securely to your AI interviewer…"}</h2></div>
+                <div className="voice-controls">
+                    <button className={micEnabled ? "voice-primary-button" : "voice-stop-button"} onClick={toggleMic} disabled={!joined}>{micEnabled ? "Mute microphone" : "Unmute microphone"}</button>
+                    <button className="voice-submit-button" onClick={finishInterview} disabled={!joined || saving}>{saving ? "Saving and evaluating…" : "Finish & view results"}</button>
+                </div>
+                {error && <p className="voice-error" role="alert">{error}</p>}
+                <div className="voice-transcript-panel">
+                    <h3>Live transcript</h3>
+                    {transcript.length ? transcript.map((item, index) => <p key={index}><strong>{item.speaker === "student" ? "You" : "AI interviewer"}:</strong> {item.text}</p>) : <p className="voice-privacy-note">Your conversation transcript will appear here as you speak.</p>}
+                </div>
+                <p className="voice-privacy-note">Your microphone audio is streamed live to VideoSDK so the AI interviewer can respond. The transcript is saved to your Placement-360 interview history when you finish. Video is disabled.</p>
+            </section>
+        </main></>
     );
 }
-
 export default VoiceInterviewSession;
