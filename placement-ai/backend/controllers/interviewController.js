@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { startInterview, submitAnswer } from "../adaptiveInterview.js";
 import { analyzeSkillGaps } from "../skillGapAnalyzer.js";
 import { generateLearningRoadmap } from "../learningRoadmapGenerator.js";
-import { assessVoiceInterview } from "../voiceAssessment.js";
+import { evaluateAnswer } from "../answerEvaluator.js";
 import jwt from "jsonwebtoken";
 
 import Student from "../models/Student.js";
@@ -281,7 +281,6 @@ export async function completeVoiceInterview(req, res) {
         if (!sessionTranscript.some(item => item.speaker === "student")) {
             return res.status(400).json({ success: false, message: "No student responses were captured. Please try the interview again." });
         }
-<<<<<<< Updated upstream
 
         const scoreHistory = [];
         let latestQuestion = "";
@@ -313,34 +312,11 @@ export async function completeVoiceInterview(req, res) {
         interview.averageScore = averageMetric(scoreHistory, "score");
         interview.technicalSkillsScore = averageMetric(scoreHistory, "technicalSkillsScore");
         interview.communicationScore = averageMetric(scoreHistory, "communicationScore");
-=======
-        const assessment = await assessVoiceInterview({
-            role: interview.role,
-            department: interview.department,
-            skills: interview.skills,
-            difficulty: interview.currentDifficulty,
-            transcript: cleanTranscript
-        });
-        // Only scores and feedback are stored, never the conversation. The
-        // per-skill entries keep skill-gap analysis and the roadmap working.
-        const assessedSkills = assessment.skills.length
-            ? assessment.skills
-            : interview.skills.map(skill => ({ skill, score: assessment.skillsScore, feedback: assessment.summary }));
-        interview.history = assessedSkills.map(item => ({
-            question: { question: `${item.skill} assessment`, topic: item.skill, expectedConcepts: [item.skill] },
-            evaluation: { score: item.score, feedback: item.feedback, missingConcepts: item.score < 65 ? [item.skill] : [] },
-            timestamp: Date.now()
-        }));
-        interview.assessment = assessment;
-        interview.transcript = undefined;
-        interview.averageScore = assessment.overallScore;
->>>>>>> Stashed changes
         interview.completed = true;
         interview.currentQuestion = null;
         await interview.save();
 
         return res.status(200).json({
-<<<<<<< Updated upstream
             success: true,
             interviewId,
             completed: true,
@@ -353,14 +329,6 @@ export async function completeVoiceInterview(req, res) {
     } catch (error) {
         console.error("Complete voice interview error:", error);
         return res.status(500).json({ success: false, message: error.message || "Could not evaluate the voice interview." });
-=======
-            success: true, interviewId, completed: true,
-            averageScore: interview.averageScore, evaluatedResponses: assessment.questionsAnswered
-        });
-    } catch (error) {
-        console.error("Complete voice interview error:", error.message);
-        return res.status(500).json({ success: false, message: "Could not score the interview. Please press Finish again." });
->>>>>>> Stashed changes
     }
 }
 
@@ -649,7 +617,7 @@ export async function getInterviewHistory(req, res) {
         })
             .sort({ createdAt: -1 })
             .select(
-                "role department skills averageScore completed totalQuestions history createdAt interviewMode assessment"
+                "role department skills averageScore completed totalQuestions history createdAt interviewMode"
             );
 
         return res.status(200).json({

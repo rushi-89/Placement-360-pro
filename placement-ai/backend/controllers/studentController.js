@@ -87,7 +87,7 @@ const studentId = req.user.id;
 
         // Collect all individual evaluation scores
         const scores = completedInterviews.flatMap(interview =>
-            (interview.assessment ? [interview.averageScore] : interview.history.map(item => item.evaluation?.score))
+            interview.history.map(item => item.evaluation?.score)
                 .filter(score => typeof score === "number")
         );
 
@@ -135,7 +135,7 @@ const studentId = req.user.id;
                 averageScore: interview.averageScore,
                 completed: interview.completed,
                 totalQuestions: interview.totalQuestions,
-                questionsAttempted: interview.assessment?.questionsAnswered ?? interview.history.length,
+                questionsAttempted: interview.history.length,
                 createdAt: interview.createdAt
             }))
         });

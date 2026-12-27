@@ -166,15 +166,6 @@
 .results-page :is(.results-details,.result-question-card) :is(h2,h3,h4,strong){color:#173442}
 .results-page :is(.results-details,.result-question-card) p{color:#526a72}
 
-<<<<<<< Updated upstream
 .results-page .results-privacy-note{margin:18px 0;padding:12px 15px;border:1px solid #d9e5e7;border-radius:10px;background:#f8fbfb;color:#526a72;font-size:13px;line-height:1.55}
 .results-page .result-question-card ul{margin:8px 0 0;padding-left:20px;color:#526a72;line-height:1.8}
 .results-page .result-card p{margin-top:8px;color:#526a72;font-size:13px}
-=======
-.score-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 70px; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; }
-.score-row div { height: 10px; border-radius: 999px; background: rgba(8, 127, 140, .16); overflow: hidden; }
-.score-row i { display: block; height: 100%; border-radius: inherit; background: #087f8c; }
-.score-row strong { text-align: right; }
-.result-question-card ul { margin: 10px 0 0; padding-left: 20px; line-height: 1.7; }
-@media (max-width: 480px) { .score-row { grid-template-columns: minmax(0, 1fr) auto; } .score-row div { grid-column: 1 / -1; order: 3; } }
->>>>>>> Stashed changes

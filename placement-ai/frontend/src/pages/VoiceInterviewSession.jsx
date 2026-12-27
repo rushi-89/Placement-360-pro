@@ -355,11 +355,7 @@ function VoiceInterviewSession() {
                             : <div className="vi-empty"><Mic size={22} /><p>Your conversation appears here as you talk.</p></div>}
                     </div>
                     {skills.length > 0 && <div className="vi-skills">{skills.map(skill => <span key={skill}>{skill}</span>)}</div>}
-<<<<<<< Updated upstream
                     <p className="vi-privacy">Audio streams live to VideoSDK. The live transcript is used in memory to score your answers, then discarded. Only scores and concise feedback are saved. Video is off.</p>
-=======
-                    <p className="vi-privacy">Audio streams live to VideoSDK. We do not save the conversation, only your scores and feedback. Video is off.</p>
->>>>>>> Stashed changes
                 </aside>
             </div>
         </main></>

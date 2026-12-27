@@ -25,14 +25,7 @@ const interviewSchema = new mongoose.Schema(
         communicationScore: { type: Number, default: 0 },
         completed: { type: Boolean, default: false },
         interviewMode: { type: String, enum: ["text", "voice"], default: "text" },
-<<<<<<< Updated upstream
         videoSdkRoomId: { type: String, default: "" }
-=======
-        videoSdkRoomId: { type: String, default: "" },
-        assessment: { type: mongoose.Schema.Types.Mixed },
-        // Only filled on interviews taken before conversations stopped being saved.
-        transcript: { type: [mongoose.Schema.Types.Mixed], default: undefined }
->>>>>>> Stashed changes
     },
     { timestamps: true }
 );
