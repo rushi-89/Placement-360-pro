@@ -11,6 +11,10 @@ import { getCurrentAcademicYear, classifyStudentAcademicYear } from "../utils/ac
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
     normalizeDepartmentList(Array.isArray(branches) ? branches : [fallbackBranch]);
 
+const isOutsidePlacementOfficerFinalYear = (req, student) =>
+    req.user?.role === "placementOfficer" &&
+    Number(student?.graduationYear) !== getCurrentAcademicYear().endYear;
+
 // Parse a CSV line matrix without requiring an additional runtime dependency.
 const parseCsvMatrix = (source) => {
     const input = source.replace(/^\uFEFF/, "");
@@ -848,8 +852,8 @@ export const updateStudentAcademicInfo = async (req, res) => {
         }
 
         const student = await Student.findOne({ _id: id, role: "student" });
-        if (!student) {
-            return res.status(404).json({ success: false, message: "Student record not found." });
+        if (!student || isOutsidePlacementOfficerFinalYear(req, student)) {
+            return res.status(404).json({ success: false, message: "Student not found in the current final-year cohort." });
         }
 
         const name = String(req.body.name ?? "").trim();
@@ -923,10 +927,10 @@ export const updateStudentStatus = async (req, res) => {
 
         const student = await Student.findById(id).select("+password");
 
-        if (!student || student.role !== "student") {
+        if (!student || student.role !== "student" || isOutsidePlacementOfficerFinalYear(req, student)) {
             return res.status(404).json({
                 success: false,
-                message: "Student not found"
+                message: "Student not found in the current final-year cohort."
             });
         }
 
@@ -1092,8 +1096,8 @@ export const resendStudentInvitation = async (req, res) => {
     try {
         const { id } = req.params;
         const student = await Student.findById(id).select("+password");
-        if (!student || student.role !== "student") {
-            return res.status(404).json({ success: false, message: "Student not found." });
+        if (!student || student.role !== "student" || isOutsidePlacementOfficerFinalYear(req, student)) {
+            return res.status(404).json({ success: false, message: "Student not found in the current final-year cohort." });
         }
         if (student.password) {
             return res.status(400).json({ success: false, message: "This student already set a password. They can log in normally; an activation invitation is not needed." });
