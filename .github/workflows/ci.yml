@@ -53,4 +53,5 @@ jobs:
           node --check routes/placementRoutes.js
           node --check middleware/uploadMiddleware.js
           node --check utils/academicYear.js
-          node --test tests/academicYear.test.js
+          node --check utils/departmentUtils.js
+          node --test tests/*.test.js

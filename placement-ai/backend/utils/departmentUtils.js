@@ -52,6 +52,8 @@ const ENTC_MATCH_PATTERNS = [
 ];
 
 const DEPARTMENT_MATCH_PATTERNS = new Map([
+    ["CSE", [/^\s*CSE\s*$/i, /^\s*COMPUTER\s+SCIENCE(?:\s+ENGINEERING)?\s*$/i]],
+    ["IT", [/^\s*IT\s*$/i, /^\s*INFORMATION\s+TECHNOLOGY\s*$/i]],
     ["Mechanical", [/^\s*(?:MECH|ME|MECHANICAL)\s*$/i]],
     ["Electrical", [/^\s*(?:EE|EEE|ELECTRICAL)\s*$/i]],
     ["Civil", [/^\s*(?:CE|CIVIL)\s*$/i]],
