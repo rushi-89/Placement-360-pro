@@ -1,0 +1,156 @@
+import { useCallback, useEffect, useState } from "react";
+import { FileText, UploadCloud, ShieldCheck, Sparkles, RefreshCw } from "lucide-react";
+import { apiRequest } from "../services/api";
+import StudentSidebar from "../components/StudentSidebar";
+import ResumeAnalysisList from "../components/ResumeAnalysisList";
+import "./ResumeAnalyzerPage.css";
+
+export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }) {
+    const [resumeData, setResumeData] = useState({ requirement: null, resumes: [], activeResume: null });
+    const [selectedFile, setSelectedFile] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [uploading, setUploading] = useState(false);
+    const [activatingId, setActivatingId] = useState("");
+    const [error, setError] = useState("");
+    const [message, setMessage] = useState("");
+
+    const loadResumes = useCallback(async () => {
+        setLoading(true);
+        setError("");
+        try {
+            const data = await apiRequest("/students/me/resumes");
+            setResumeData({
+                requirement: data.requirement || null,
+                resumes: data.resumes || [],
+                activeResume: data.activeResume || null
+            });
+            const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+            localStorage.setItem("user", JSON.stringify({
+                ...storedUser,
+                skills: data.studentSkills || storedUser.skills || [],
+                resumeSkills: data.resumeSkills || [],
+                activeResumeId: data.activeResume?._id || null
+            }));
+            if (data.requirement?.completed) onCompleted?.();
+        } catch (err) {
+            setError(err.message || "Unable to load resume history.");
+        } finally {
+            setLoading(false);
+        }
+    }, [onCompleted]);
+
+    useEffect(() => { loadResumes(); }, [loadResumes]);
+
+    const handleUpload = async event => {
+        event.preventDefault();
+        setMessage("");
+        setError("");
+        if (!selectedFile) {
+            setError("Choose your resume before starting the analysis.");
+            return;
+        }
+        if (selectedFile.size > 5 * 1024 * 1024) {
+            setError("Resume must be 5 MB or smaller.");
+            return;
+        }
+
+        const payload = new FormData();
+        payload.append("resume", selectedFile);
+        setUploading(true);
+        try {
+            const result = await apiRequest("/students/me/resumes", { method: "POST", body: payload });
+            setMessage(result.message || "Resume analysed successfully.");
+            setSelectedFile(null);
+            await loadResumes();
+            onCompleted?.();
+        } catch (err) {
+            setError(err.message || "Resume upload or analysis failed.");
+            await loadResumes();
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const handleActivate = async resumeId => {
+        setActivatingId(resumeId);
+        setError("");
+        setMessage("");
+        try {
+            const result = await apiRequest(`/students/me/resumes/${resumeId}/activate`, { method: "PATCH" });
+            const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
+            localStorage.setItem("user", JSON.stringify({
+                ...storedUser,
+                skills: result.studentSkills || storedUser.skills || [],
+                activeResumeId: resumeId
+            }));
+            setMessage(result.message || "Active resume updated.");
+            await loadResumes();
+        } catch (err) {
+            setError(err.message || "Unable to switch active resume.");
+        } finally {
+            setActivatingId("");
+        }
+    };
+
+    return <div className={requiredMode ? "resume-page resume-page-required" : "resume-page"}>
+        {!requiredMode && <StudentSidebar />}
+        <main className="resume-page-main">
+            <header className="resume-page-header">
+                <div>
+                    <span className="resume-page-eyebrow">PLACEMENT READINESS · AI RESUME ENGINE</span>
+                    <h1>{requiredMode ? "Start with your resume" : "Resume Analyzer"}</h1>
+                    <p>{requiredMode
+                        ? "Upload a current resume to unlock your Third Year or Final Year student workspace."
+                        : "Analyse each resume separately and use the version that best matches your current career goal."}</p>
+                    {resumeData.requirement?.required && <span className="resume-required-label">Required for {resumeData.requirement.yearLabel}</span>}
+                </div>
+                <div className="resume-page-header-icon"><FileText size={30} /></div>
+            </header>
+
+            {requiredMode && <section className="resume-required-note">
+                <ShieldCheck size={19} />
+                <p>Resume analysis is a required placement-readiness step for Third Year and Final Year students. Your resume stays in your account, and its extracted profile is shared with faculty assigned to your department.</p>
+            </section>}
+
+            <section className="resume-upload-card">
+                <div className="resume-upload-heading">
+                    <span><UploadCloud size={19} /></span>
+                    <div><h2>Upload a resume</h2><p>Supported formats: PDF, DOCX and TXT · Maximum file size: 5 MB</p></div>
+                </div>
+                <form onSubmit={handleUpload} className="resume-upload-form">
+                    <label className="resume-file-picker">
+                        <input
+                            type="file"
+                            accept=".pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
+                            onChange={event => { setSelectedFile(event.target.files?.[0] || null); setError(""); setMessage(""); }}
+                            disabled={uploading}
+                        />
+                        <FileText size={20} />
+                        <span>{selectedFile ? selectedFile.name : "Choose your resume file"}</span>
+                        <small>{selectedFile ? `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : "Select a file from your device"}</small>
+                    </label>
+                    <button type="submit" disabled={uploading || !selectedFile}>
+                        {uploading ? <><RefreshCw size={16} className="resume-spinning" /> Analysing resume…</> : <><Sparkles size={16} /> Analyse resume</>}
+                    </button>
+                </form>
+                <p className="resume-ai-disclosure">The resume is processed by Gemini AI to extract the information shown below. AI extraction can make mistakes; review the details before relying on them.</p>
+                {error && <p className="resume-feedback resume-feedback-error" role="alert">{error}</p>}
+                {message && <p className="resume-feedback resume-feedback-success" role="status">{message}</p>}
+            </section>
+
+            <section className="resume-history-section">
+                <div className="resume-history-heading">
+                    <div><h2>Your resume versions</h2><p>Previous uploads are retained separately. Switching versions changes which extracted skills are active for preparation.</p></div>
+                    <span>{resumeData.resumes.length} {resumeData.resumes.length === 1 ? "version" : "versions"}</span>
+                </div>
+                {loading ? <div className="resume-loading">Loading resume versions…</div> :
+                    <ResumeAnalysisList
+                        resumes={resumeData.resumes}
+                        activeResumeId={resumeData.activeResume?._id}
+                        onActivate={handleActivate}
+                        activatingId={activatingId}
+                    />}
+            </section>
+        </main>
+    </div>;
+}

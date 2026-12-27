@@ -1,8 +1,10 @@
 
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { updateStudentProfile } from "../services/studentService";
 import { changePassword } from "../services/authService";
+import { apiRequest } from "../services/api";
+import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import "./StudentProfile.css";
 import StudentSidebar from "../components/StudentSidebar";
 import GithubIntegrationCard from "../components/GithubIntegrationCard";
@@ -22,6 +24,26 @@ function StudentProfile() {
         cgpa: student.cgpa ?? "",
         skills: student.skills?.join(", ") || ""
     });
+
+    const [resumeData, setResumeData] = useState({ resumes: [], activeResume: null });
+    const [resumeLoading, setResumeLoading] = useState(true);
+    const [resumeError, setResumeError] = useState("");
+
+    useEffect(() => {
+        let active = true;
+        apiRequest("/students/me/resumes")
+            .then(data => {
+                if (!active) return;
+                setResumeData({ resumes: data.resumes || [], activeResume: data.activeResume || null });
+            })
+            .catch(err => {
+                if (active) setResumeError(err.message || "Unable to load resume analyses.");
+            })
+            .finally(() => {
+                if (active) setResumeLoading(false);
+            });
+        return () => { active = false; };
+    }, []);
 
     const [isEditing, setIsEditing] = useState(false);
     const [loading, setLoading] = useState(false);
@@ -301,6 +323,19 @@ function StudentProfile() {
                     </form>
                 )}
             </div>
+
+            <section className="profile-card resume-profile-card">
+                <div className="resume-profile-heading">
+                    <div>
+                        <h2>Resume analysis & skill profile</h2>
+                        <p>Each uploaded version keeps its own extracted skills, projects and experience. Your active resume controls the resume-derived skills used for preparation.</p>
+                    </div>
+                    <Link to="/resume-analyzer" className="resume-profile-manage">Manage resumes</Link>
+                </div>
+                {resumeLoading ? <p className="resume-profile-message">Loading resume analysis…</p> :
+                    resumeError ? <p className="profile-error">{resumeError}</p> :
+                    <ResumeAnalysisList resumes={resumeData.resumes} activeResumeId={resumeData.activeResume?._id} />}
+            </section>
 
             <GithubIntegrationCard />
 

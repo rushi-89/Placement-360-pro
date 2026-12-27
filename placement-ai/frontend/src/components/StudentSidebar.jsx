@@ -6,6 +6,7 @@ import "./StudentSidebar.css";
 const links = [
     { to: "/dashboard", label: "Overview", icon: "⌂" },
     { to: "/student-profile", label: "My Profile", icon: "◎" },
+    { to: "/resume-analyzer", label: "Resume Analyzer", icon: "▤" },
     { to: "/skills", label: "Skills", icon: "⌘" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },

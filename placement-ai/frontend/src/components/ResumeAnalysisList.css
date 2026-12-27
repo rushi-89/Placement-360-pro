@@ -1,0 +1,31 @@
+.resume-analysis-list{display:grid;gap:16px}
+.resume-analysis-empty{padding:22px;border:1px dashed #cbd5e1;border-radius:14px;color:#64748b;text-align:center;background:#f8fafc}
+.resume-analysis-card{border:1px solid #dbe4ef;border-radius:16px;padding:20px;background:#fff;color:#243247;box-shadow:0 5px 18px rgba(15,23,42,.045);min-width:0}
+.resume-analysis-card-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.resume-analysis-file-icon{width:42px;height:44px;display:grid;place-items:center;border-radius:10px;background:#eef2ff;color:#4f46e5;font-size:11px;font-weight:800;letter-spacing:.04em}
+.resume-analysis-file-copy{display:grid;gap:4px;min-width:0;flex:1}
+.resume-analysis-file-copy strong{overflow-wrap:anywhere;color:#17243a;font-size:14px}
+.resume-analysis-file-copy small,.resume-analysis-section small{color:#718096;font-size:12px}
+.resume-analysis-current,.resume-analysis-version{padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap}
+.resume-analysis-current{background:#e7f7ef;color:#167447}
+.resume-analysis-version{background:#f1f5f9;color:#64748b}
+.resume-analysis-summary{margin:18px 0 4px;color:#4b5c72;line-height:1.65;font-size:13px}
+.resume-analysis-section{margin-top:18px;padding-top:15px;border-top:1px solid #edf1f6}
+.resume-analysis-section h4{font-size:13px;font-weight:750;color:#243247;margin:0 0 10px}
+.resume-analysis-skill-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.resume-analysis-skill-groups>div{min-width:0}
+.resume-analysis-skill-groups>div>small{display:block;margin-bottom:7px;font-weight:650;color:#75849a}
+.resume-analysis-tags{display:flex;flex-wrap:wrap;gap:6px}
+.resume-analysis-tags span{display:inline-flex;align-items:center;padding:5px 9px;border-radius:7px;background:#f1f5ff;color:#384d79;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.resume-analysis-muted{color:#9aa5b4;font-size:12px}
+.resume-analysis-detail-list{display:grid;gap:10px}
+.resume-analysis-detail-list>div{padding:12px 13px;border-radius:10px;background:#f8fafc;display:grid;gap:6px}
+.resume-analysis-detail-list b{font-size:12px;color:#2e3f56}
+.resume-analysis-detail-list p{margin:0;color:#576980;font-size:12px;line-height:1.55}
+.resume-analysis-detail-list small{overflow-wrap:anywhere;line-height:1.55}
+.resume-analysis-insights{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.resume-analysis-actions{display:flex;justify-content:flex-end;margin-top:16px}
+.resume-analysis-actions button{border:1px solid #4f46e5;background:#fff;color:#4338ca;border-radius:9px;padding:9px 13px;font-size:12px;font-weight:700;cursor:pointer}
+.resume-analysis-actions button:disabled{opacity:.55;cursor:not-allowed}
+.resume-analysis-failed{margin:16px 0 0;color:#b42318;background:#fff2f0;border-radius:10px;padding:12px;font-size:12px;line-height:1.55}
+@media(max-width:650px){.resume-analysis-card{padding:15px}.resume-analysis-skill-groups,.resume-analysis-insights{grid-template-columns:1fr}.resume-analysis-current,.resume-analysis-version{margin-left:54px}}

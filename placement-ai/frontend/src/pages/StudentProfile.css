@@ -312,3 +312,11 @@
 .profile-success{color:#258363}.profile-error{color:#b64d4d}
 .password-card h2{color:#173442}.password-card>p{color:#71858c}
 @media(max-width:760px){.profile-page{margin-left:0;padding:24px 18px 36px}}
+
+.resume-profile-card{max-width:1100px;margin-top:26px;text-align:left}
+.resume-profile-heading{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}
+.resume-profile-heading h2{margin-bottom:8px}
+.resume-profile-heading p{margin:0;max-width:650px;color:#aeb9cb;font-size:13px;line-height:1.6}
+.resume-profile-manage{flex-shrink:0;text-decoration:none;padding:10px 13px;border-radius:9px;background:#5145d9;color:#fff;font-size:12px;font-weight:700}
+.resume-profile-message{color:#cbd5e1!important;font-size:13px}
+@media(max-width:650px){.resume-profile-heading{flex-direction:column}.resume-profile-manage{width:100%;text-align:center}}

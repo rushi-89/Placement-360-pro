@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
+import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import { normalizeDepartmentList, getDepartmentDisplayName } from "../constants/departments";
 import "./FacultyDashboard.css";
 import FacultySidebar from "../components/FacultySidebar";
@@ -356,6 +357,17 @@ export default function FacultyDashboard() {
                                         <div><small>Average interview score</small><b>{Number(selectedStudent.summary.averageInterviewScore).toFixed(1)}/100</b></div>
                                         <div><small>Questions evaluated</small><b>{selectedStudent.summary.questionsEvaluated}</b></div>
                                     </div>
+                                    <section className="faculty-resume-analysis">
+                                        <div className="faculty-resume-analysis-heading">
+                                            <h3>Resume analysis</h3>
+                                            <p>Uploaded resume versions and extracted career information shared by this student.</p>
+                                        </div>
+                                        <ResumeAnalysisList
+                                            resumes={selectedStudent.resumes || []}
+                                            activeResumeId={selectedStudent.student.activeResumeId}
+                                            emptyMessage="This student has not uploaded a resume yet."
+                                        />
+                                    </section>
                                     <h3 className="faculty-detail-subtitle">Interview history</h3>
                                     {selectedStudent.interviews.length === 0 ? <p className="faculty-detail-message">This student has not started a mock interview yet.</p> :
                                         selectedStudent.interviews.map(interview => (
