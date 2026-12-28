@@ -31,7 +31,7 @@ test("bounds lists and long text fields", () => {
         skillGroups: { technicalSkills: Array.from({ length: 60 }, (_, index) => "Skill " + index) },
         projects: Array.from({ length: 8 }, (_, index) => ({ name: "Project " + index, description: "D".repeat(1000), technologies: Array.from({ length: 20 }, (_, skill) => "Tool " + skill) }))
     });
-    assert.equal(context.skills.length, 20);
+    assert.equal(context.skills.length, 30);
     assert.equal(context.projects.length, 4);
     assert.equal(context.projects[0].description.length, 600);
     assert.equal(context.projects[0].technologies.length, 10);
