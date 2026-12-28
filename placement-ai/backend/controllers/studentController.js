@@ -113,6 +113,7 @@ const studentId = req.user.id;
                 cgpa: student.cgpa,
                 skills: student.skills,
                 resumeSkills: student.resumeSkills || [],
+                githubSkills: student.githubSkills || [],
                 activeResumeId: student.activeResumeId || null,
                 academicYearInfo: {
                     status: academic.status,
@@ -158,7 +159,7 @@ export const getMyStudentProfile = async (req, res) => {
         }
 
         const student = await Student.findById(studentId).select(
-            "name email collegeName +photo branch graduationYear cgpa skills platforms resumeSkills activeResumeId"
+            "name email collegeName +photo branch graduationYear cgpa skills platforms resumeSkills githubSkills activeResumeId"
         );
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found." });

@@ -16,14 +16,33 @@ const githubRepositorySchema = new mongoose.Schema({
     updatedAt: { type: Date, default: null },
     readmeExcerpt: { type: String, default: "" },
     rootEntries: { type: [String], default: [] },
-    inspectedAt: { type: Date, default: null }
+    inspectedAt: { type: Date, default: null },
+    pushedAt: { type: Date, default: null },
+    installationId: { type: Number, default: null },
+    installationAccount: { type: String, default: "" },
+    sourceFiles: { type: [String], default: [] },
+    contributionMetrics: { type: mongoose.Schema.Types.Mixed, default: {} },
+    analysis: { type: mongoose.Schema.Types.Mixed, default: null },
+    analysisStatus: { type: String, enum: ["pending", "analyzed", "failed", "insufficient_evidence"], default: "pending" },
+    analysisMessage: { type: String, default: "" },
+    analysisModel: { type: String, default: "" },
+    analyzedAt: { type: Date, default: null }
+}, { _id: false });
+
+const githubInstallationSchema = new mongoose.Schema({
+    installationId: { type: Number, required: true },
+    accountLogin: { type: String, default: "" },
+    accountType: { type: String, default: "" },
+    repositoryIds: { type: [Number], default: [] },
+    selectedRepositoryCount: { type: Number, default: 0 }
 }, { _id: false });
 
 const githubIntegrationSchema = new mongoose.Schema({
     username: { type: String, default: "" },
     profileUrl: { type: String, default: "" },
     avatarUrl: { type: String, default: "" },
-    accessTokenEncrypted: { type: String, select: false },
+    // Stores GitHub App installation IDs only; no GitHub user token is persisted.
+    installations: { type: [githubInstallationSchema], default: [] },
     connectedAt: { type: Date, default: null },
     lastSyncedAt: { type: Date, default: null },
     repositoryCount: { type: Number, default: 0 },
@@ -158,6 +177,11 @@ const studentSchema = new mongoose.Schema(
         },
 
         resumeSkills: {
+            type: [String],
+            default: []
+        },
+
+        githubSkills: {
             type: [String],
             default: []
         },

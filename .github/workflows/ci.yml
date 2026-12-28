@@ -53,6 +53,8 @@ jobs:
           node --check utils/resumeSkillSync.js
           node --check utils/resumeArchivePolicy.js
           node --check controllers/githubIntegrationController.js
+          node --check services/githubAppClient.js
+          node --check services/githubRepositoryAnalyzer.js
           node --check routes/githubIntegrationRoutes.js
           node --check controllers/interviewController.js
           node --check questionGenerator.js
