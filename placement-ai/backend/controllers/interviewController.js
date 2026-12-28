@@ -9,6 +9,8 @@ import jwt from "jsonwebtoken";
 
 import Student from "../models/Student.js";
 import Interview from "../models/Interview.js";
+import Resume from "../models/Resume.js";
+import { buildResumeInterviewContext } from "../utils/resumeInterviewContext.js";
 import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
 
 const scoreSummary = (entry) => ({
@@ -35,6 +37,30 @@ const averageMetric = (history, field) => {
     return Math.round(history.reduce((sum, item) => sum + Number(item?.evaluation?.[field] || 0), 0) / history.length);
 };
 
+async function resolveActiveResumeContext(student, enabled = true) {
+    if (!enabled) return { resumeId: null, resumeContext: null };
+    let resume = null;
+    if (student.activeResumeId) {
+        resume = await Resume.findOne({
+            _id: student.activeResumeId,
+            studentId: student._id,
+            status: "analyzed"
+        }).select("_id analysis").lean();
+    }
+    if (!resume) {
+        resume = await Resume.findOne({
+            studentId: student._id,
+            status: "analyzed",
+            isCurrent: true
+        }).select("_id analysis").lean();
+    }
+    const resumeContext = buildResumeInterviewContext(resume?.analysis);
+    return {
+        resumeId: resumeContext ? resume._id : null,
+        resumeContext
+    };
+}
+
 
 export async function createInterview(req, res) {
     try {
@@ -42,7 +68,8 @@ export async function createInterview(req, res) {
     role,
     skills,
     difficulty = "medium",
-    totalQuestions = 5
+    totalQuestions = 5,
+    useResumeContext = true
 } = req.body;
 
 const studentId = req.user.id;
@@ -102,13 +129,16 @@ const studentId = req.user.id;
             });
         }
 
-        // Start AI interview
+        const resumeSnapshot = await resolveActiveResumeContext(student, useResumeContext !== false);
+
+        // Start the interview using the selected active analysed resume when available.
         const interviewSession = await startInterview({
             role: selectedRole,
             department: departmentProfile.department,
             skills: selectedSkills,
             difficulty,
-            totalQuestions
+            totalQuestions,
+            resumeContext: resumeSnapshot.resumeContext
         });
 
         // Save interview in MongoDB
@@ -117,6 +147,9 @@ const studentId = req.user.id;
             role: selectedRole,
             department: departmentProfile.department,
             skills: selectedSkills,
+            resumeId: resumeSnapshot.resumeId,
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
+            resumeContext: resumeSnapshot.resumeContext,
             currentQuestion: interviewSession.currentQuestion,
             currentDifficulty: interviewSession.currentDifficulty,
             totalQuestions,
@@ -131,6 +164,7 @@ const studentId = req.user.id;
             role: selectedRole,
             department: departmentProfile.department,
             totalQuestions,
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
             question: newInterview.currentQuestion
         });
 
@@ -178,7 +212,7 @@ async function videoSdkRequest(path, token, body) {
 export async function startVoiceInterview(req, res) {
     let savedInterview;
     try {
-        const { role, skills, difficulty = "medium", totalQuestions = 5 } = req.body;
+        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true } = req.body;
         const studentId = req.user.id;
         if (!studentId || !mongoose.Types.ObjectId.isValid(studentId)) {
             return res.status(400).json({ success: false, message: "A valid student ID is required." });
@@ -202,6 +236,7 @@ export async function startVoiceInterview(req, res) {
         if (!["easy", "medium", "hard"].includes(difficulty)) {
             return res.status(400).json({ success: false, message: "Choose a valid interview difficulty." });
         }
+        const resumeSnapshot = await resolveActiveResumeContext(student, useResumeContext !== false);
         const config = getVideoSdkConfig();
         const managementToken = jwt.sign({ apikey: config.apiKey, permissions: ["allow_join"] }, config.secret, { algorithm: "HS256", expiresIn: "10m" });
         const room = await videoSdkRequest("rooms", managementToken, {});
@@ -210,6 +245,9 @@ export async function startVoiceInterview(req, res) {
         savedInterview = await Interview.create({
             studentId, role: selectedRole, department: departmentProfile.department,
             skills: selectedSkills, currentDifficulty: difficulty, totalQuestions,
+            resumeId: resumeSnapshot.resumeId,
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
+            resumeContext: resumeSnapshot.resumeContext,
             questions: [], history: [], completed: false, interviewMode: "voice",
             videoSdkRoomId: roomId
         });
@@ -225,7 +263,12 @@ export async function startVoiceInterview(req, res) {
                 { name: "branch", value: departmentProfile.department },
                 { name: "skills", value: selectedSkills.join(", ") },
                 { name: "difficulty", value: difficulty },
-                { name: "totalQuestions", value: String(totalQuestions) }
+                { name: "totalQuestions", value: String(totalQuestions) },
+                { name: "resumeBased", value: String(Boolean(resumeSnapshot.resumeContext)) },
+                { name: "resumeContext", value: JSON.stringify(resumeSnapshot.resumeContext || {}) },
+                { name: "resumeInterviewGuidance", value: resumeSnapshot.resumeContext
+                    ? "Use the supplied resume context. Ask about the student's actual projects and experience, alternate with technical skill questions, and never invent resume facts."
+                    : "No analysed resume context is available. Conduct a role- and skill-based interview." }
             ] }
         });
         return res.status(201).json({
@@ -233,6 +276,7 @@ export async function startVoiceInterview(req, res) {
             apiKey: config.apiKey, participantId, agentId: config.agentId,
             role: selectedRole, department: departmentProfile.department,
             skills: selectedSkills, difficulty, totalQuestions,
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
             dispatchStatus: dispatch?.data?.status || dispatch?.status || "requested"
         });
     } catch (error) {
@@ -254,7 +298,7 @@ export async function completeVoiceInterview(req, res) {
             return res.status(400).json({ success: false, message: "The interview transcript is empty or too large." });
         }
 
-        const interview = await Interview.findById(interviewId);
+        const interview = await Interview.findById(interviewId).select("+resumeContext");
         if (!interview) return res.status(404).json({ success: false, message: "Interview not found." });
         if (interview.studentId.toString() !== req.user.id) {
             return res.status(403).json({ success: false, message: "You are not authorized to access this interview." });
@@ -298,6 +342,7 @@ export async function completeVoiceInterview(req, res) {
                 expectedConcepts: interview.skills,
                 department: interview.department,
                 role: interview.role,
+                resumeContext: interview.resumeContext,
                 studentAnswer: item.text
             });
             scoreHistory.push(scoreSummary({
@@ -353,7 +398,7 @@ export async function submitInterviewAnswer(req, res) {
         }
 
         // Retrieve interview from MongoDB
-        const savedInterview = await Interview.findById(interviewId);
+        const savedInterview = await Interview.findById(interviewId).select("+resumeContext");
 
         if (!savedInterview) {
             return res.status(404).json({
@@ -383,7 +428,9 @@ export async function submitInterviewAnswer(req, res) {
             currentDifficulty: savedInterview.currentDifficulty,
             currentQuestion: savedInterview.currentQuestion,
             history: savedInterview.history,
-            totalQuestions: savedInterview.totalQuestions
+            totalQuestions: savedInterview.totalQuestions,
+            resumeContext: savedInterview.resumeContext,
+            resumeBased: savedInterview.resumeBased
         };
 
         // Evaluate in request memory, then persist score summaries only.
