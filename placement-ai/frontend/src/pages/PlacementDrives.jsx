@@ -26,6 +26,11 @@ export default function PlacementDrives() {
     const [message, setMessage] = useState("");
     const [retryingDriveId, setRetryingDriveId] = useState("");
     const [branchDropdownOpen, setBranchDropdownOpen] = useState(false);
+    const [applicantPanels, setApplicantPanels] = useState({});
+    const [applicantsByDrive, setApplicantsByDrive] = useState({});
+    const [applicantsLoading, setApplicantsLoading] = useState("");
+    const [savingApplicationId, setSavingApplicationId] = useState("");
+    const [applicationEdits, setApplicationEdits] = useState({});
 
     const loadDrives = useCallback(async () => {
         setLoading(true);
@@ -106,6 +111,68 @@ export default function PlacementDrives() {
         }
     };
 
+
+    const toggleApplicantPanel = async drive => {
+        const driveId = drive._id;
+        const isOpen = Boolean(applicantPanels[driveId]);
+        setApplicantPanels(current => ({ ...current, [driveId]: !isOpen }));
+        if (isOpen || Object.prototype.hasOwnProperty.call(applicantsByDrive, driveId)) return;
+
+        setApplicantsLoading(driveId);
+        setError("");
+        try {
+            const data = await apiRequest(`/placement/drives/${driveId}/applications`);
+            setApplicantsByDrive(current => ({ ...current, [driveId]: data.applications || [] }));
+        } catch (err) {
+            setError(err.message || "Unable to load applicants for this drive.");
+            setApplicantPanels(current => ({ ...current, [driveId]: false }));
+        } finally {
+            setApplicantsLoading("");
+        }
+    };
+
+    const editApplication = (application, changes) => {
+        setApplicationEdits(current => ({
+            ...current,
+            [application._id]: {
+                status: current[application._id]?.status ?? application.status,
+                note: current[application._id]?.note ?? "",
+                ...changes
+            }
+        }));
+    };
+
+    const saveApplicationUpdate = async (drive, application) => {
+        const edit = applicationEdits[application._id] || { status: application.status, note: "" };
+        setSavingApplicationId(application._id);
+        setError("");
+        setMessage("");
+        try {
+            const data = await apiRequest(
+                `/placement/drives/${drive._id}/applications/${application._id}/status`,
+                {
+                    method: "PATCH",
+                    body: JSON.stringify({ status: edit.status || application.status, note: edit.note || "" })
+                }
+            );
+            setApplicantsByDrive(current => ({
+                ...current,
+                [drive._id]: (current[drive._id] || []).map(item =>
+                    item._id === application._id ? data.application : item
+                )
+            }));
+            setApplicationEdits(current => {
+                const next = { ...current };
+                delete next[application._id];
+                return next;
+            });
+            setMessage(data.message || "Application update saved.");
+        } catch (err) {
+            setError(err.message || "Unable to update this application.");
+        } finally {
+            setSavingApplicationId("");
+        }
+    };
 
     return (
         <div className="placement-dashboard drives-page">
@@ -199,6 +266,58 @@ export default function PlacementDrives() {
                                         <span>{drive.graduationYears?.length ? `Batch: ${drive.graduationYears.join(", ")}` : "All graduation years"}</span>
                                         <button type="button" className="drive-primary" style={{ display: "inline-flex", visibility: "visible", opacity: 1, marginTop: "10px" }} onClick={() => retryAnnouncement(drive)} disabled={drive.status !== "open" || retryingDriveId === drive._id}>{retryingDriveId === drive._id ? "Queueing…" : drive.status === "open" ? "Retry announcement" : "Open drive to retry announcement"}</button>
                                     </div>
+                                    <div className="drive-applicant-toggle-row">
+                                        <button type="button" className="drive-secondary" onClick={() => toggleApplicantPanel(drive)}>
+                                            {applicantPanels[drive._id] ? "Hide applicants" : "Review applicants"}
+                                            {Object.prototype.hasOwnProperty.call(applicantsByDrive, drive._id) ? ` (${applicantsByDrive[drive._id].length})` : ""}
+                                        </button>
+                                    </div>
+                                    {applicantPanels[drive._id] && (
+                                        <section className="drive-applicants-panel" aria-label={`Applicants for ${drive.companyName}`}>
+                                            <div className="drive-applicants-heading">
+                                                <div><span className="drives-eyebrow">CANDIDATE PIPELINE</span><h4>Applicants</h4></div>
+                                                <span>{(applicantsByDrive[drive._id] || []).length} total</span>
+                                            </div>
+                                            {applicantsLoading === drive._id ? <p className="drive-applicants-empty">Loading applicants…</p> :
+                                                !(applicantsByDrive[drive._id] || []).length ? <p className="drive-applicants-empty">No students have applied to this drive yet.</p> :
+                                                <div className="drive-applicant-list">
+                                                    {(applicantsByDrive[drive._id] || []).map(application => {
+                                                        const student = application.studentId || {};
+                                                        const edit = applicationEdits[application._id] || { status: application.status, note: "" };
+                                                        return <article className="drive-applicant-card" key={application._id}>
+                                                            <div className="drive-applicant-info">
+                                                                <div><h5>{student.name || "Student record unavailable"}</h5><p>{student.email || "No email on record"}</p></div>
+                                                                <span className={`drive-application-status status-${application.status}`}>{application.status}</span>
+                                                                <div className="drive-applicant-meta">
+                                                                    <span>{student.branch || "Branch not set"}</span>
+                                                                    <span>Batch {student.graduationYear || "—"}</span>
+                                                                    <span>CGPA {student.cgpa ?? "—"}</span>
+                                                                    {student.registrationId && <span>Reg. {student.registrationId}</span>}
+                                                                    <span>Applied {application.appliedAt ? new Date(application.appliedAt).toLocaleDateString("en-IN") : "—"}</span>
+                                                                </div>
+                                                            </div>
+                                                            <div className="drive-applicant-update">
+                                                                <label>Application outcome
+                                                                    <select value={edit.status} onChange={event => editApplication(application, { status: event.target.value })}>
+                                                                        <option value="applied">Applied</option>
+                                                                        <option value="shortlisted">Shortlisted</option>
+                                                                        <option value="rejected">Rejected</option>
+                                                                        <option value="selected">Selected</option>
+                                                                    </select>
+                                                                </label>
+                                                                <label>Message for student (optional)
+                                                                    <textarea value={edit.note} maxLength={500} rows={2} placeholder="Share the next step or feedback the student should see." onChange={event => editApplication(application, { note: event.target.value })} />
+                                                                </label>
+                                                                <button type="button" className="drive-primary" onClick={() => saveApplicationUpdate(drive, application)} disabled={savingApplicationId === application._id}>
+                                                                    {savingApplicationId === application._id ? "Saving…" : "Save update"}
+                                                                </button>
+                                                            </div>
+                                                        </article>;
+                                                    })}
+                                                </div>
+                                            }
+                                        </section>
+                                    )}
                                 </article>
                             ))}
                         </div>
