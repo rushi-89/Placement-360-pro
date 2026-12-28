@@ -55,6 +55,9 @@ jobs:
           node --check controllers/resumeController.js
           node --check controllers/resumeJobMatchController.js
           node --check controllers/resumeImprovementController.js
+          node --check controllers/resumeLearningPlanController.js
+          node --check models/ResumeLearningPlan.js
+          node --check utils/resumeSkillGap.js
           node --check resumeImprovementStudio.js
           node --check models/ResumeImprovement.js
           node --check utils/resumeImprovement.js
