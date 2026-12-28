@@ -5,6 +5,7 @@ import Student from "../models/Student.js";
 import Resume from "../models/Resume.js";
 import { classifyStudentAcademicYear } from "../utils/academicYear.js";
 import { analyzeResume, getResumeSkillList } from "../resumeAnalyzer.js";
+import { destroyCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
 
 const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
 const isRequiredYear = year => [3, 4].includes(Number(year));
@@ -14,6 +15,10 @@ function withoutPrivateFields(resume) {
     const item = resume.toObject ? resume.toObject() : { ...resume };
     delete item.fileBuffer;
     delete item.fileHash;
+    delete item.cloudinaryPublicId;
+    delete item.cloudinaryAssetId;
+    delete item.cloudinaryResourceType;
+    delete item.cloudinaryDeliveryType;
     return item;
 }
 
@@ -32,6 +37,35 @@ function setStudentSkillSources(student, activeResumeSkills) {
     student.skills = [...new Set([...student.manualSkills, ...student.resumeSkills])];
 }
 
+async function commitActiveResume({ student, resume, skills, analysis }) {
+    const session = await mongoose.startSession();
+    try {
+        await session.withTransaction(async () => {
+            await Resume.updateMany(
+                { studentId: student._id },
+                { $set: { isCurrent: false } },
+                { session }
+            );
+
+            if (analysis) {
+                resume.status = "analyzed";
+                resume.analysis = analysis.analysis;
+                resume.analysisModel = analysis.model;
+                resume.analyzedAt = new Date();
+                resume.errorMessage = "";
+            }
+            resume.isCurrent = true;
+            await resume.save({ session });
+
+            setStudentSkillSources(student, skills);
+            student.activeResumeId = resume._id;
+            await student.save({ session });
+        });
+    } finally {
+        await session.endSession();
+    }
+}
+
 export async function getMyResumes(req, res) {
     try {
         const student = await findStudent(req.user.id);
@@ -40,14 +74,14 @@ export async function getMyResumes(req, res) {
         const academic = classifyStudentAcademicYear(student.graduationYear);
         let activeResume = student.activeResumeId
             ? await Resume.findOne({ _id: student.activeResumeId, studentId: student._id, status: "analyzed" })
-                .select("-fileBuffer -fileHash").lean()
+                .select("-fileBuffer -fileHash -cloudinaryPublicId -cloudinaryAssetId -cloudinaryResourceType -cloudinaryDeliveryType").lean()
             : null;
         if (!activeResume) {
             activeResume = await Resume.findOne({ studentId: student._id, status: "analyzed", isCurrent: true })
-                .select("-fileBuffer -fileHash").sort({ version: -1 }).lean();
+                .select("-fileBuffer -fileHash -cloudinaryPublicId -cloudinaryAssetId -cloudinaryResourceType -cloudinaryDeliveryType").sort({ version: -1 }).lean();
         }
 
-        // Only the resume in use is shown; uploading a new one replaces it.
+        // Students see one active resume. Previous versions remain archived internally.
         const resumes = activeResume ? [activeResume] : [];
         const required = isRequiredYear(academic.yearOfStudy);
 
@@ -76,6 +110,7 @@ export async function getMyResumes(req, res) {
 
 export async function uploadMyResume(req, res) {
     let record = null;
+    let uploadedCloudinaryAsset = null;
     try {
         if (!req.file) return res.status(400).json({ success: false, message: "Choose a PDF, DOCX or TXT resume." });
         const student = await findStudent(req.user.id);
@@ -99,14 +134,14 @@ export async function uploadMyResume(req, res) {
         const duplicate = await Resume.findOne({ studentId: student._id, fileHash, status: "analyzed" })
             .select("-fileBuffer");
 
-        // Older analyses have no ATS score, so those files are analysed again.
+        // Reuse an identical prior analysis without deleting any archived versions.
         if (duplicate?.analysis?.ats) {
-            await Resume.deleteMany({ studentId: student._id, _id: { $ne: duplicate._id } });
+            await commitActiveResume({
+                student,
+                resume: duplicate,
+                skills: getResumeSkillList(duplicate.analysis)
+            });
             duplicate.isCurrent = true;
-            await duplicate.save();
-            setStudentSkillSources(student, getResumeSkillList(duplicate.analysis));
-            student.activeResumeId = duplicate._id;
-            await student.save();
             return res.status(200).json({
                 success: true,
                 duplicate: true,
@@ -117,15 +152,26 @@ export async function uploadMyResume(req, res) {
         }
 
         const latest = await Resume.findOne({ studentId: student._id }).sort({ version: -1 }).select("version").lean();
+        const version = (latest?.version || 0) + 1;
+        uploadedCloudinaryAsset = await uploadResumeBuffer({
+            buffer: fileBytes,
+            originalName: req.file.originalname,
+            mimeType,
+            studentId: student._id,
+            version
+        });
+
         const academicYear = classifyStudentAcademicYear(student.graduationYear);
         record = await Resume.create({
             studentId: student._id,
-            version: (latest?.version || 0) + 1,
+            version,
             originalName: path.basename(req.file.originalname).slice(0, 180),
             mimeType,
             fileSize: req.file.size,
             fileHash,
-            fileBuffer: fileBytes,
+            ...(uploadedCloudinaryAsset
+                ? uploadedCloudinaryAsset
+                : { storageProvider: "mongodb", fileBuffer: fileBytes }),
             status: "analyzing",
             isCurrent: false
         });
@@ -144,25 +190,19 @@ export async function uploadMyResume(req, res) {
             throw new Error("No skills could be reliably extracted. Please upload a clearer or more complete resume.");
         }
 
-        record.status = "analyzed";
-        record.isCurrent = true;
-        record.analysis = result.analysis;
-        record.analysisModel = result.model;
-        record.analyzedAt = new Date();
-        record.errorMessage = "";
-        await record.save();
-
-        setStudentSkillSources(student, resumeSkills);
-        student.activeResumeId = record._id;
-        await student.save();
-
-        // The new resume is saved and active, so earlier uploads can be removed.
-        await Resume.deleteMany({ studentId: student._id, version: { $lt: record.version } })
-            .catch(error => console.error("Could not remove earlier resumes:", error));
+        await commitActiveResume({
+            student,
+            resume: record,
+            skills: resumeSkills,
+            analysis: result
+        });
 
         return res.status(201).json({
             success: true,
-            message: "Resume analysed successfully. Your active resume skills are now available for preparation.",
+            message: uploadedCloudinaryAsset
+                ? "Resume analysed successfully and securely stored. Your active resume skills are now available for preparation."
+                : "Resume analysed successfully. Cloudinary is not configured on the backend yet, so this file used the existing MongoDB storage temporarily.",
+            storageProvider: uploadedCloudinaryAsset ? "cloudinary" : "mongodb",
             activeResume: withoutPrivateFields(record),
             resumes: [withoutPrivateFields(record)],
             studentSkills: student.skills
@@ -170,9 +210,16 @@ export async function uploadMyResume(req, res) {
     } catch (error) {
         console.error("Resume upload and analysis error:", error);
         if (record) {
-            // A failed attempt is not kept; the previous resume stays active.
-            await Resume.deleteOne({ _id: record._id, studentId: record.studentId, status: "analyzing" })
-                .catch(deleteError => console.error("Could not remove the failed resume:", deleteError));
+            // Failed analysis or database activation must not disturb the previous active resume.
+            await Resume.deleteOne({ _id: record._id, studentId: record.studentId, isCurrent: false })
+                .catch(deleteError => console.error("Could not remove the failed resume record:", deleteError));
+        }
+        if (uploadedCloudinaryAsset?.cloudinaryPublicId) {
+            await destroyCloudinaryResume({
+                publicId: uploadedCloudinaryAsset.cloudinaryPublicId,
+                resourceType: uploadedCloudinaryAsset.cloudinaryResourceType,
+                deliveryType: uploadedCloudinaryAsset.cloudinaryDeliveryType
+            }).catch(cleanupError => console.error("Could not clean up failed Cloudinary upload:", cleanupError));
         }
         return res.status(422).json({
             success: false,
@@ -195,12 +242,11 @@ export async function activateMyResume(req, res) {
             .select("-fileBuffer");
         if (!resume) return res.status(404).json({ success: false, message: "Analysed resume version not found." });
 
-        await Resume.updateMany({ studentId: student._id }, { $set: { isCurrent: false } });
-        resume.isCurrent = true;
-        await resume.save();
-        setStudentSkillSources(student, getResumeSkillList(resume.analysis));
-        student.activeResumeId = resume._id;
-        await student.save();
+        await commitActiveResume({
+            student,
+            resume,
+            skills: getResumeSkillList(resume.analysis)
+        });
 
         return res.status(200).json({
             success: true,

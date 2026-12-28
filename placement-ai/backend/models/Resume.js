@@ -15,8 +15,24 @@ const resumeSchema = new mongoose.Schema({
     },
     fileSize: { type: Number, required: true, min: 1 },
     fileHash: { type: String, required: true },
-    // Stored in a separate collection so file bytes do not enlarge Student documents.
-    fileBuffer: { type: Buffer, required: true, select: false },
+    // Older records keep their file bytes in MongoDB; new configured uploads use Cloudinary.
+    fileBuffer: {
+        type: Buffer,
+        required: function requireBufferForLegacyStorage() {
+            return (this.storageProvider || "mongodb") === "mongodb";
+        },
+        select: false
+    },
+    storageProvider: {
+        type: String,
+        enum: ["mongodb", "cloudinary"],
+        default: "mongodb",
+        index: true
+    },
+    cloudinaryPublicId: { type: String, default: "", select: false },
+    cloudinaryAssetId: { type: String, default: "", select: false },
+    cloudinaryResourceType: { type: String, enum: ["raw"], default: "raw", select: false },
+    cloudinaryDeliveryType: { type: String, enum: ["authenticated"], default: "authenticated", select: false },
     status: { type: String, enum: ["analyzing", "analyzed", "failed"], default: "analyzing", index: true },
     isCurrent: { type: Boolean, default: false, index: true },
     analysis: { type: mongoose.Schema.Types.Mixed, default: null },
@@ -28,5 +44,14 @@ const resumeSchema = new mongoose.Schema({
 resumeSchema.index({ studentId: 1, version: -1 });
 resumeSchema.index({ studentId: 1, fileHash: 1, status: 1 });
 resumeSchema.index({ studentId: 1, version: 1 }, { unique: true });
+// Enforce at most one analyzed/current resume per student, even under concurrent requests.
+resumeSchema.index(
+    { studentId: 1 },
+    {
+        unique: true,
+        partialFilterExpression: { isCurrent: true, status: "analyzed" },
+        name: "one_analyzed_current_resume_per_student"
+    }
+);
 
 export default mongoose.model("Resume", resumeSchema);
