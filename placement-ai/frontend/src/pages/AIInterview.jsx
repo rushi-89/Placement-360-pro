@@ -69,6 +69,28 @@ function AIInterview() {
     const [totalQuestions, setTotalQuestions] = useState(5);
     const [interviewMode, setInterviewMode] = useState("text");
     const [loading, setLoading] = useState(false);
+    const [activeResume, setActiveResume] = useState(null);
+    const [resumeCheckLoading, setResumeCheckLoading] = useState(true);
+    const [useResumeContext, setUseResumeContext] = useState(false);
+
+    useEffect(() => {
+        let active = true;
+        apiRequest("/students/me/resumes", { redirectOn401: false })
+            .then(data => {
+                if (!active) return;
+                const resume = data.activeResume || null;
+                setActiveResume(resume);
+                setUseResumeContext(Boolean(resume?._id));
+            })
+            .catch(() => {
+                if (active) {
+                    setActiveResume(null);
+                    setUseResumeContext(false);
+                }
+            })
+            .finally(() => { if (active) setResumeCheckLoading(false); });
+        return () => { active = false; };
+    }, []);
 
     useEffect(() => {
         const query = roleSearch.trim().toLowerCase();
@@ -162,14 +184,14 @@ function AIInterview() {
             if (interviewMode === "voice") {
                 const data = await apiRequest("/interviews/voice/start", {
                     method: "POST",
-                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
+                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions, useResumeContext })
                 });
                 navigate("/voice-interview-session", { state: data });
                 return;
             }
             const data = await apiRequest("/interviews/start", {
                 method: "POST",
-                body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions })
+                body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions, useResumeContext })
             });
             navigate("/interview-session", {
                 state: {
@@ -207,6 +229,12 @@ function AIInterview() {
                             <strong>{department ? getDepartmentDisplayName(department) : "Branch not set"}</strong>
                             <p>This is read from your saved student profile and is included in the AI interview context. You can still practise skills from any engineering or technology domain.</p>
                         </div>
+                        <section className="resume-interview-context">
+                            {resumeCheckLoading ? <p>Checking your active analysed resume…</p> : activeResume ? <>
+                                <label><input type="checkbox" checked={useResumeContext} onChange={event => setUseResumeContext(event.target.checked)} /> Use my active resume to personalise this interview</label>
+                                <p>{activeResume.originalName || "Active resume"} · {activeResume.analysis?.projects?.length || 0} projects · {activeResume.analysis?.workExperience?.length || 0} experience entries. The interviewer can ask about these details and alternate with role-skill questions.</p>
+                            </> : <p>No active analysed resume found. You can still practise the selected role and skills; upload a resume to enable resume-based questions.</p>}
+                        </section>
                         {catalogError && <p className="career-catalog-error" role="status">{catalogError}</p>}
                         {department ? <>
                             <div className="form-group interview-search-group">
@@ -260,7 +288,7 @@ function AIInterview() {
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
                             <p className="interview-privacy-note">Your answers are processed for assessment. Conversation transcripts are not retained; only scores and concise feedback are saved.</p>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || !role.trim() || skills.length === 0}>Start Personalised AI Interview →</button>
+                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || !role.trim() || skills.length === 0}>Start Personalised AI Interview →</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
                 </main>

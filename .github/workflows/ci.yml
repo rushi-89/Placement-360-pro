@@ -72,6 +72,8 @@ jobs:
           node --check services/githubRepositoryAnalyzer.js
           node --check routes/githubIntegrationRoutes.js
           node --check controllers/interviewController.js
+          node --check adaptiveInterview.js
+          node --check utils/resumeInterviewContext.js
           node --check questionGenerator.js
           node --check answerEvaluator.js
           node --check skillGapAnalyzer.js

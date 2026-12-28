@@ -8,6 +8,9 @@ const interviewSchema = new mongoose.Schema(
             required: true
         },
         role: { type: String, required: true },
+        resumeId: { type: mongoose.Schema.Types.ObjectId, ref: "Resume", default: null },
+        resumeBased: { type: Boolean, default: false },
+        resumeContext: { type: mongoose.Schema.Types.Mixed, default: null, select: false },
         department: { type: String, trim: true, default: "" },
         skills: { type: [String], default: [] },
 

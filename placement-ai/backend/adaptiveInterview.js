@@ -1,6 +1,7 @@
 
 import { generateQuestions } from "./questionGenerator.js";
 import { evaluateAnswer } from "./answerEvaluator.js";
+import { getResumeQuestionFocus } from "./utils/resumeInterviewContext.js";
 
 // Start a new interview
 export async function startInterview({
@@ -8,14 +9,17 @@ export async function startInterview({
     department,
     skills,
     difficulty = "medium",
-    totalQuestions = 5
+    totalQuestions = 5,
+    resumeContext = null
 }) {
     const result = await generateQuestions({
         role,
         department,
         skills,
         difficulty,
-        numberOfQuestions: 1
+        numberOfQuestions: 1,
+        resumeContext,
+        questionFocus: getResumeQuestionFocus(resumeContext, 1)
     });
 
     return {
@@ -25,7 +29,9 @@ export async function startInterview({
         currentDifficulty: difficulty,
         currentQuestion: result.questions[0],
         history: [],
-        totalQuestions
+        totalQuestions,
+        resumeContext,
+        resumeBased: Boolean(resumeContext)
     };
 }
 
@@ -40,6 +46,7 @@ export async function submitAnswer(interview, studentAnswer) {
         expectedConcepts: currentQuestion.expectedConcepts,
         department: interview.department,
         role: interview.role,
+        resumeContext: interview.resumeContext,
         studentAnswer
     });
     if (interview.history.length + 1 >= interview.totalQuestions) {
@@ -75,7 +82,9 @@ export async function submitAnswer(interview, studentAnswer) {
         department: interview.department,
         skills: interview.skills,
         difficulty: nextDifficulty,
-        numberOfQuestions: 1
+        numberOfQuestions: 1,
+        resumeContext: interview.resumeContext,
+        questionFocus: getResumeQuestionFocus(interview.resumeContext, interview.history.length + 2)
     });
 
     const nextQuestion = result.questions[0];
