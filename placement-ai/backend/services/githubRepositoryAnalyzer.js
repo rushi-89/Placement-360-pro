@@ -1,4 +1,4 @@
-import { Type } from "@google/genai";
+const Type = { ARRAY: "ARRAY", OBJECT: "OBJECT", STRING: "STRING", NUMBER: "NUMBER" };
 
 const extensions = new Set([
     ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".py", ".java", ".kt",

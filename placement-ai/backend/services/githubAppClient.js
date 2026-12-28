@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { createSign } from "node:crypto";
 
 export const GITHUB_API = "https://api.github.com";
 export const GITHUB_READ_PERMISSIONS = Object.freeze({
@@ -44,11 +44,17 @@ export function getGithubAppConfig(env = process.env) {
 
 export function createGithubAppJwt(config, now = Date.now()) {
     const issuedAt = Math.floor(now / 1000) - 60;
-    return jwt.sign({
+    const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+    const payload = Buffer.from(JSON.stringify({
         iat: issuedAt,
         exp: issuedAt + 9 * 60,
         iss: config.appId
-    }, config.privateKey, { algorithm: "RS256" });
+    })).toString("base64url");
+    const unsigned = header + "." + payload;
+    const signer = createSign("RSA-SHA256");
+    signer.update(unsigned);
+    signer.end();
+    return unsigned + "." + signer.sign(config.privateKey).toString("base64url");
 }
 
 export async function githubRequest(url, token, params = {}, extraHeaders = {}, fetchImpl = fetch) {
