@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
 import ResumeJobMatcher from "../components/ResumeJobMatcher";
+import ResumeImprovementStudio from "../components/ResumeImprovementStudio";
 import "./ResumeAnalyzerPage.css";
 import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
 
@@ -281,6 +282,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             </section>
 
             {resumeData.activeResume?._id && <ResumeJobMatcher resumeId={resumeData.activeResume._id} />}
+            {resumeData.activeResume?._id && <ResumeImprovementStudio resumeId={resumeData.activeResume._id} />}
 
             <section className="resume-history-section">
                 <div className="resume-history-heading">

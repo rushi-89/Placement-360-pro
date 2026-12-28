@@ -54,6 +54,10 @@ jobs:
           node --check utils/applicationStatus.js
           node --check controllers/resumeController.js
           node --check controllers/resumeJobMatchController.js
+          node --check controllers/resumeImprovementController.js
+          node --check resumeImprovementStudio.js
+          node --check models/ResumeImprovement.js
+          node --check utils/resumeImprovement.js
           node --check jobDescriptionMatcher.js
           node --check models/ResumeJobMatch.js
           node --check utils/jobDescriptionMatchScore.js
