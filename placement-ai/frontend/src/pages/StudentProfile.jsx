@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Code2, Plus, X, Globe, ExternalLink, Camera, GraduationCap, Mail, Pencil, Braces, Database, Cpu, Cloud, Terminal, FileCode2, Layers } from "lucide-react";
 import PlatformLogo from "../components/PlatformLogo";
 import { getHost } from "../utils/getHost";
@@ -36,6 +36,13 @@ function StudentProfile() {
     const [platformError, setPlatformError] = useState("");
 
     const [resumeData, setResumeData] = useState({ resumes: [], activeResume: null });
+
+    const handleGithubSkillsUpdated = useCallback(data => {
+        if (!Array.isArray(data?.studentSkills)) return;
+        setStudent(current => ({ ...current, skills: data.studentSkills, githubSkills: data.githubSkills || [] }));
+        const stored = JSON.parse(localStorage.getItem("user") || "{}");
+        localStorage.setItem("user", JSON.stringify({ ...stored, skills: data.studentSkills, githubSkills: data.githubSkills || [] }));
+    }, []);
     const [resumeLoading, setResumeLoading] = useState(true);
     const [resumeError, setResumeError] = useState("");
 
@@ -527,7 +534,7 @@ function StudentProfile() {
                     <ResumeAnalysisList resumes={resumeData.resumes} activeResumeId={resumeData.activeResume?._id} />}
             </section>
 
-            <GithubIntegrationCard />
+            <GithubIntegrationCard onSkillsUpdated={handleGithubSkillsUpdated} />
 
             {platformModalOpen && (
                 <div className="platform-modal-backdrop" role="presentation" onMouseDown={event => {

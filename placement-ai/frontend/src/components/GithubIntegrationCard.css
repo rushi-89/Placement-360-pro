@@ -45,3 +45,28 @@
 .github-empty{color:#71858c;font-size:13px}
 .github-actions{display:flex;gap:10px;margin-top:18px}
 @media(max-width:600px){.github-integration-card{padding:20px}.github-summary-grid{grid-template-columns:1fr}.github-actions{flex-direction:column}.github-actions button{width:100%}.github-repository-item{align-items:flex-start}.github-integration-heading{align-items:flex-start}}
+
+.github-permission-note{display:flex;gap:11px;align-items:flex-start;padding:13px 14px;border:1px solid #d5e9e5;border-radius:10px;background:#f1faf7;color:#1f695c}
+.github-permission-note>svg{flex:none;margin-top:1px}
+.github-permission-note strong{display:block;font-size:12px;color:#185b50}
+.github-permission-note p{margin:5px 0 0;color:#597a75;font-size:12px;line-height:1.5}
+.github-installation-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.github-installation-list span{display:inline-flex;align-items:center;gap:6px;padding:6px 8px;background:#f3f6f7;border-radius:7px;color:#58717a;font-size:10px}
+.github-repository-item{align-items:flex-start}
+.github-repository-main{min-width:0;flex:1}
+.github-repository-name{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.github-repository-name a{display:inline-flex;align-items:center;gap:4px}
+.github-private-label{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:6px;background:#f1eefb;color:#63529a;font-size:9px;font-weight:700}
+.github-project-summary{margin:9px 0 0!important;padding:9px 10px;border-radius:8px;background:#f7fafb;color:#36545f!important;font-size:12px!important;line-height:1.55!important}
+.github-evidence-features,.github-evidence-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.github-evidence-features span{padding:4px 7px;border-radius:6px;background:#f3f6f7;color:#687d84;font-size:10px}
+.github-evidence-skills span{padding:4px 7px;border-radius:6px;background:#e8f5f3;color:#087f8c;font-size:10px;font-weight:700}
+.github-contribution-metrics{display:flex;flex-wrap:wrap;gap:10px;margin-top:9px}
+.github-contribution-metrics span{display:inline-flex;align-items:center;gap:4px;color:#61767d;font-size:10px}
+.github-source-files{display:block;margin-top:8px;color:#8a999e;font-size:10px;overflow-wrap:anywhere}
+.github-analysis-warning{display:block;margin-top:8px;color:#a45b28;font-size:10px;line-height:1.45}
+.github-repo-analysis-status{flex:none;padding:5px 7px;border-radius:7px;background:#f1f5f7;color:#77878d;font-size:9px;font-weight:750}
+.github-repo-analysis-status.complete{background:#e8f6ef;color:#23815c}
+.github-batch-note{margin:14px 0 0;color:#72848b;font-size:11px;line-height:1.5}
+.github-spin{animation:github-spin .9s linear infinite}
+@keyframes github-spin{to{transform:rotate(360deg)}}
