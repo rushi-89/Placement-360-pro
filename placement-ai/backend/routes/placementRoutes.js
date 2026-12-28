@@ -29,6 +29,9 @@ import {
     notifyDepartmentStudents,
     getStudentDriveNotifications,
     markStudentDriveNotificationRead,
+    getStudentPlacementApplications,
+    getPlacementDriveApplications,
+    updatePlacementApplicationStatus,
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
@@ -51,7 +54,10 @@ router.get("/branch-performance", protect, authorize("placementOfficer", "admin"
 router.post("/drives", protect, authorize("placementOfficer", "admin"), createPlacementDrive);
 router.get("/drives", protect, authorize("placementOfficer", "admin"), getPlacementDrives);
 router.patch("/drives/:id", protect, authorize("placementOfficer", "admin"), updatePlacementDrive);
+router.get("/drives/:id/applications", protect, authorize("placementOfficer", "admin"), getPlacementDriveApplications);
+router.patch("/drives/:id/applications/:applicationId/status", protect, authorize("placementOfficer", "admin"), updatePlacementApplicationStatus);
 router.post("/drives/:id/announce", protect, authorize("placementOfficer", "admin"), retryPlacementDriveAnnouncement);
+router.get("/student/applications", protect, authorize("student"), getStudentPlacementApplications);
 router.get("/student/drives", protect, authorize("student"), getStudentPlacementDrives);
 router.post("/student/drives/:id/apply", protect, authorize("student"), applyToPlacementDrive);
 router.get("/student/notifications", protect, authorize("student"), getStudentDriveNotifications);

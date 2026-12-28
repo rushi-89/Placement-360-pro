@@ -8,6 +8,7 @@ import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
 import { DEPARTMENTS, normalizeDepartment, normalizeDepartmentList, getDepartmentMatchValues, expandDepartmentMatchValues } from "../utils/departmentUtils.js";
 import { getCurrentAcademicYear, classifyStudentAcademicYear } from "../utils/academicYear.js";
+import { APPLICATION_STATUSES, isValidApplicationStatus, getApplicationStatusHistory } from "../utils/applicationStatus.js";
 
 const normalizeFacultyBranches = (branches, fallbackBranch = "") =>
     normalizeDepartmentList(Array.isArray(branches) ? branches : [fallbackBranch]);
@@ -1841,12 +1842,160 @@ export async function applyToPlacementDrive(req, res) {
         if (!eligibility.eligible) return res.status(400).json({ success: false, message: "You are not eligible for this drive.", reasons: eligibility.reasons });
         const existing = await PlacementApplication.findOne({ driveId: drive._id, studentId: student._id });
         if (existing) return res.status(409).json({ success: false, message: "You have already applied to this drive.", application: existing });
-        const application = await PlacementApplication.create({ driveId: drive._id, studentId: student._id });
+        const appliedAt = new Date();
+        const application = await PlacementApplication.create({
+            driveId: drive._id,
+            studentId: student._id,
+            status: "applied",
+            appliedAt,
+            statusHistory: [{
+                status: "applied",
+                note: "Application submitted.",
+                changedBy: student._id,
+                changedAt: appliedAt
+            }]
+        });
         return res.status(201).json({ success: true, message: "Application submitted successfully.", application, notice: undefined });
     } catch (error) {
         if (error.code === 11000) return res.status(409).json({ success: false, message: "You have already applied to this drive." });
         console.error("Apply to placement drive error:", error);
         return res.status(500).json({ success: false, message: "Failed to submit placement application." });
+    }
+}
+
+
+export async function getStudentPlacementApplications(req, res) {
+    try {
+        const student = await Student.findById(req.user.id).select("_id role");
+        if (!student || student.role !== "student") {
+            return res.status(404).json({ success: false, message: "Student profile not found." });
+        }
+
+        const applications = await PlacementApplication.find({ studentId: student._id })
+            .populate({
+                path: "driveId",
+                select: "companyName jobRole positions location packageLPA applicationDeadline driveDate status"
+            })
+            .populate("statusHistory.changedBy", "name role")
+            .sort({ appliedAt: -1 })
+            .lean();
+
+        const result = applications.map(application => ({
+            ...application,
+            statusHistory: getApplicationStatusHistory(application)
+        }));
+
+        return res.status(200).json({ success: true, count: result.length, applications: result });
+    } catch (error) {
+        console.error("Student placement applications error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load your placement applications." });
+    }
+}
+
+export async function getPlacementDriveApplications(req, res) {
+    try {
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
+        }
+
+        const drive = await PlacementDrive.findById(id).select("_id companyName jobRole");
+        if (!drive) return res.status(404).json({ success: false, message: "Placement drive not found." });
+
+        const applications = await PlacementApplication.find({ driveId: drive._id })
+            .populate({
+                path: "studentId",
+                select: "name email registrationId branch graduationYear cgpa phoneNumber skills resumeSkills"
+            })
+            .populate("statusHistory.changedBy", "name role")
+            .sort({ appliedAt: 1 })
+            .lean();
+
+        const result = applications
+            .filter(application => application.studentId)
+            .map(application => ({
+                ...application,
+                statusHistory: getApplicationStatusHistory(application)
+            }));
+
+        const counts = Object.fromEntries(APPLICATION_STATUSES.map(status => [
+            status,
+            result.filter(application => application.status === status).length
+        ]));
+
+        return res.status(200).json({
+            success: true,
+            drive: { _id: drive._id, companyName: drive.companyName, jobRole: drive.jobRole },
+            count: result.length,
+            counts,
+            applications: result
+        });
+    } catch (error) {
+        console.error("Placement drive applicant list error:", error);
+        return res.status(500).json({ success: false, message: "Unable to load applicants for this drive." });
+    }
+}
+
+export async function updatePlacementApplicationStatus(req, res) {
+    try {
+        const { id, applicationId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id) || !mongoose.Types.ObjectId.isValid(applicationId)) {
+            return res.status(400).json({ success: false, message: "Invalid drive or application ID." });
+        }
+
+        const status = String(req.body.status || "").trim().toLowerCase();
+        if (!isValidApplicationStatus(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Choose a valid application status.",
+                allowedStatuses: APPLICATION_STATUSES
+            });
+        }
+
+        const note = String(req.body.note || "").trim();
+        if (note.length > 500) {
+            return res.status(400).json({ success: false, message: "The student-facing update must be 500 characters or fewer." });
+        }
+
+        const application = await PlacementApplication.findOne({ _id: applicationId, driveId: id });
+        if (!application) {
+            return res.status(404).json({ success: false, message: "Application not found for this placement drive." });
+        }
+
+        if (application.status === status && !note) {
+            await application.populate("studentId", "name email registrationId branch graduationYear cgpa phoneNumber skills resumeSkills");
+            await application.populate("statusHistory.changedBy", "name role");
+            const existing = application.toObject();
+            return res.status(200).json({
+                success: true,
+                message: "Application status is already up to date.",
+                application: { ...existing, statusHistory: getApplicationStatusHistory(existing) }
+            });
+        }
+
+        application.status = status;
+        application.statusHistory.push({
+            status,
+            note,
+            changedBy: req.user.id,
+            changedAt: new Date()
+        });
+        await application.save();
+        await application.populate("studentId", "name email registrationId branch graduationYear cgpa phoneNumber skills resumeSkills");
+        await application.populate("statusHistory.changedBy", "name role");
+
+        const savedApplication = application.toObject();
+        return res.status(200).json({
+            success: true,
+            message: "Application status updated.",
+            application: {
+                ...savedApplication,
+                statusHistory: getApplicationStatusHistory(savedApplication)
+            }
+        });
+    } catch (error) {
+        console.error("Placement application status update error:", error);
+        return res.status(500).json({ success: false, message: "Unable to update the application status." });
     }
 }
 
