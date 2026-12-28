@@ -4,6 +4,7 @@ import express from "express";
 import resumeUploadMiddleware from "../middleware/resumeUploadMiddleware.js";
 import {
     getMyResumes,
+    getMyResumeFile,
     uploadMyResume,
     activateMyResume,
     deleteMyActiveResume,
@@ -46,6 +47,13 @@ router.post(
     authorize("student"),
     resumeUploadMiddleware,
     uploadMyResume
+);
+
+router.get(
+    "/me/resumes/:resumeId/file",
+    protect,
+    authorize("student"),
+    getMyResumeFile
 );
 
 router.patch(

@@ -109,6 +109,83 @@ export async function uploadResumeBuffer({
  * Remove a Cloudinary asset that was uploaded by this service but could not
  * be committed as an active MongoDB resume.
  */
+
+/**
+ * Build a short-lived Cloudinary private-download URL for an authenticated raw
+ * resume. The URL is generated only on the backend after student ownership is
+ * checked by the controller and is never persisted.
+ */
+export function createPrivateResumeDownloadUrl({
+    publicId,
+    format,
+    resourceType = "raw",
+    deliveryType = "authenticated",
+    expiresInSeconds = 120
+}, env = process.env, now = Date.now()) {
+    const config = getCloudinaryConfig(env);
+    if (!config) throw new Error("Cloudinary is not configured for resume delivery.");
+    if (
+        !publicId ||
+        resourceType !== "raw" ||
+        deliveryType !== "authenticated" ||
+        !["pdf", "docx", "txt"].includes(String(format || "").toLowerCase())
+    ) {
+        throw new Error("Invalid authenticated resume download reference.");
+    }
+
+    const timestamp = Math.floor(now / 1000);
+    const requestedTtl = Number(expiresInSeconds);
+    const ttl = Number.isFinite(requestedTtl)
+        ? Math.min(300, Math.max(30, Math.floor(requestedTtl)))
+        : 120;
+    const parameters = {
+        timestamp,
+        public_id: publicId,
+        format: String(format).toLowerCase(),
+        type: deliveryType,
+        expires_at: timestamp + ttl
+    };
+    const signature = createCloudinarySignature(parameters, config.apiSecret);
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(parameters)) {
+        query.set(key, String(value));
+    }
+    query.set("signature", signature);
+    query.set("api_key", config.apiKey);
+
+    return `${cloudinaryEndpoint(config, resourceType, "download")}?${query.toString()}`;
+}
+
+/**
+ * Retrieve the asset through Cloudinary's signed private-download endpoint.
+ * Resumes are limited to 5 MB at upload; the 6 MB delivery cap also protects
+ * against malformed or unexpectedly large legacy records.
+ */
+export async function downloadCloudinaryResume(options, env = process.env) {
+    const url = createPrivateResumeDownloadUrl(options, env);
+    const response = await fetch(url, { signal: AbortSignal.timeout(20000) });
+    if (!response.ok) {
+        await response.body?.cancel().catch(() => {});
+        throw new Error("Cloudinary could not deliver this resume.");
+    }
+
+    const maxBytes = 6 * 1024 * 1024;
+    const contentLength = Number(response.headers.get("content-length") || 0);
+    if (contentLength > maxBytes) {
+        await response.body?.cancel().catch(() => {});
+        throw new Error("The stored resume exceeds the permitted download size.");
+    }
+
+    const buffer = Buffer.from(await response.arrayBuffer());
+    if (buffer.length === 0) {
+        throw new Error("Cloudinary returned an empty resume file.");
+    }
+    if (buffer.length > maxBytes) {
+        throw new Error("The stored resume exceeds the permitted download size.");
+    }
+    return buffer;
+}
+
 export async function destroyCloudinaryResume({
     publicId,
     resourceType = "raw",

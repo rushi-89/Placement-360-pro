@@ -55,3 +55,8 @@
 .resume-analysis-actions button.resume-analysis-delete:hover:not(:disabled){background:#fff5f4;border-color:#e6a7a1}
 
 .resume-analysis-history-actions{gap:9px;flex-wrap:wrap}
+
+.resume-analysis-file-actions{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:14px}
+.resume-analysis-file-actions button{display:inline-flex;align-items:center;gap:7px}
+.resume-analysis-file-actions button:first-child{border-color:#cbd5e1;color:#334155}
+.resume-analysis-file-actions button:first-child:hover:not(:disabled){background:#f8fafc}

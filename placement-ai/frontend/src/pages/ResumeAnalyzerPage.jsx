@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { FileText, UploadCloud, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
-import { apiRequest } from "../services/api";
+import { apiRequest, apiRequestBlob } from "../services/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
@@ -20,6 +20,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     const [deleting, setDeleting] = useState(false);
     const [archiveToDelete, setArchiveToDelete] = useState(null);
     const [deletingArchiveId, setDeletingArchiveId] = useState("");
+    const [fileActionId, setFileActionId] = useState("");
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
@@ -158,6 +159,54 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         }
     };
 
+
+    const handleResumeFile = async (resume, action) => {
+        if (!resume?._id || !["preview", "download"].includes(action)) return;
+
+        let previewWindow = null;
+        if (action === "preview") {
+            previewWindow = window.open("about:blank", "_blank");
+            if (!previewWindow) {
+                setError("Allow pop-ups for Placement-360 to preview your resume.");
+                return;
+            }
+            previewWindow.opener = null;
+            previewWindow.document.title = "Opening resume preview…";
+        }
+
+        setFileActionId(`${resume._id}:${action}`);
+        setError("");
+        setMessage("");
+        try {
+            const query = action === "download" ? "?download=1" : "";
+            const blob = await apiRequestBlob(
+                `/students/me/resumes/${resume._id}/file${query}`,
+                { redirectOn401: false }
+            );
+            const objectUrl = URL.createObjectURL(blob);
+
+            if (action === "preview") {
+                previewWindow.location.replace(objectUrl);
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 30 * 60 * 1000);
+                setMessage("Resume preview opened in a new tab.");
+            } else {
+                const link = document.createElement("a");
+                link.href = objectUrl;
+                link.download = resume.originalName || "resume";
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60 * 1000);
+                setMessage("Resume downloaded successfully.");
+            }
+        } catch (err) {
+            previewWindow?.close();
+            setError(err.message || `Unable to ${action} this resume.`);
+        } finally {
+            setFileActionId("");
+        }
+    };
+
     return <div className={showRequiredOnboarding ? "resume-page resume-page-required" : "resume-page"}>
         {!showRequiredOnboarding && <StudentSidebar />}
         <main className="resume-page-main">
@@ -224,6 +273,9 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         activatingId={activatingId}
                         onDelete={() => setShowDeleteConfirm(true)}
                         deleting={deleting}
+                        onPreview={resume => handleResumeFile(resume, "preview")}
+                        onDownload={resume => handleResumeFile(resume, "download")}
+                        fileActionId={fileActionId}
                     />}
             </section>
 
@@ -239,6 +291,9 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         activatingId={activatingId}
                         onDeleteArchived={resume => setArchiveToDelete(resume)}
                         deletingArchivedId={deletingArchiveId}
+                        onPreview={resume => handleResumeFile(resume, "preview")}
+                        onDownload={resume => handleResumeFile(resume, "download")}
+                        fileActionId={fileActionId}
                         emptyMessage="No previous resume versions yet."
                     />}
             </section>

@@ -5,7 +5,7 @@ import Student from "../models/Student.js";
 import Resume from "../models/Resume.js";
 import { classifyStudentAcademicYear } from "../utils/academicYear.js";
 import { analyzeResume, getResumeSkillList } from "../resumeAnalyzer.js";
-import { destroyCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
+import { destroyCloudinaryResume, downloadCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
 import { setStudentSkillSources } from "../utils/resumeSkillSync.js";
 import { canDeleteArchivedResume } from "../utils/resumeArchivePolicy.js";
 
@@ -290,6 +290,86 @@ export async function uploadMyResume(req, res) {
             success: false,
             message: error.message || "Resume analysis failed. Please try again.",
             resumeId: record?._id || null
+        });
+    }
+}
+
+
+export async function getMyResumeFile(req, res) {
+    const { resumeId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(resumeId)) {
+        return res.status(400).json({ success: false, message: "Invalid resume version." });
+    }
+
+    try {
+        // Scope the query to the authenticated student. This works for both the
+        // current upload and analysed archived versions, but never deleted files.
+        const resume = await Resume.findOne({
+            _id: resumeId,
+            studentId: req.user.id,
+            status: "analyzed"
+        }).select("+fileBuffer +cloudinaryPublicId +cloudinaryResourceType +cloudinaryDeliveryType");
+
+        if (!resume) {
+            return res.status(404).json({ success: false, message: "Resume file not found." });
+        }
+
+        const formatByMimeType = {
+            "application/pdf": "pdf",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+            "text/plain": "txt"
+        };
+        const format = formatByMimeType[resume.mimeType];
+        if (!format) {
+            return res.status(415).json({ success: false, message: "This resume format cannot be previewed or downloaded." });
+        }
+
+        let fileBuffer;
+        if (resume.storageProvider === "cloudinary") {
+            fileBuffer = await downloadCloudinaryResume({
+                publicId: resume.cloudinaryPublicId,
+                format,
+                resourceType: resume.cloudinaryResourceType,
+                deliveryType: resume.cloudinaryDeliveryType,
+                expiresInSeconds: 120
+            });
+        } else {
+            fileBuffer = resume.fileBuffer;
+            if (!Buffer.isBuffer(fileBuffer) || fileBuffer.length === 0) {
+                return res.status(404).json({ success: false, message: "The stored resume file is unavailable." });
+            }
+            if (fileBuffer.length > 6 * 1024 * 1024) {
+                return res.status(413).json({ success: false, message: "The stored resume exceeds the permitted download size." });
+            }
+        }
+
+        const download = req.query.download === "1";
+        const rawName = String(resume.originalName || `resume.${format}`);
+        const filename = rawName
+            .replace(/[\\/\\r\\n"]/g, "_")
+            .slice(0, 180) || `resume.${format}`;
+        const fallbackFilename = filename.replace(/[^\\x20-\\x7E]/g, "_");
+        const disposition = download ? "attachment" : "inline";
+
+        res.set({
+            "Content-Type": resume.mimeType,
+            "Content-Length": String(fileBuffer.length),
+            "Content-Disposition": `${disposition}; filename="${fallbackFilename}"; filename*=UTF-8''${encodeURIComponent(filename)}`,
+            "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+            "Pragma": "no-cache",
+            "X-Content-Type-Options": "nosniff",
+            "Cross-Origin-Resource-Policy": "same-site"
+        });
+        return res.status(200).send(fileBuffer);
+    } catch (error) {
+        console.error("Student resume file delivery error:", {
+            resumeId,
+            errorName: error?.name || "UnknownError",
+            message: error?.message || "Unknown delivery error"
+        });
+        return res.status(502).json({
+            success: false,
+            message: "Unable to retrieve this resume right now. Please try again."
         });
     }
 }

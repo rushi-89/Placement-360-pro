@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { Download, Eye, Trash2 } from "lucide-react";
 import "./ResumeAnalysisList.css";
 import EmptyState from "./ui/EmptyState";
 
@@ -61,6 +61,9 @@ export default function ResumeAnalysisList({
     deleting = false,
     onDeleteArchived,
     deletingArchivedId,
+    onPreview,
+    onDownload,
+    fileActionId,
     emptyMessage = "No resume has been analysed yet."
 }) {
     if (!resumes.length) return <EmptyState icon="▤" title={emptyMessage} description="Analysed resumes and their extracted skills appear here." />;
@@ -157,6 +160,26 @@ export default function ResumeAnalysisList({
                         </section>}
                     </>
                 )}
+
+
+                {resume.status === "analyzed" && (onPreview || onDownload) && <div className="resume-analysis-actions resume-analysis-file-actions">
+                    {(resume.mimeType === "application/pdf" || resume.mimeType === "text/plain") && onPreview && <button
+                        type="button"
+                        onClick={() => onPreview(resume)}
+                        disabled={Boolean(fileActionId)}
+                    >
+                        <Eye size={15} />
+                        {fileActionId === `${resume._id}:preview` ? "Opening…" : "Preview"}
+                    </button>}
+                    {onDownload && <button
+                        type="button"
+                        onClick={() => onDownload(resume)}
+                        disabled={Boolean(fileActionId)}
+                    >
+                        <Download size={15} />
+                        {fileActionId === `${resume._id}:download` ? "Preparing…" : "Download"}
+                    </button>}
+                </div>}
 
                 {isCurrent && onDelete && <div className="resume-analysis-actions">
                     <button

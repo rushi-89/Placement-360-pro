@@ -61,3 +61,39 @@ export const apiRequest = async (endpoint, options = {}) => {
 
     return data;
 };
+
+export const apiRequestBlob = async (endpoint, options = {}) => {
+    const { redirectOn401 = true, ...requestOptions } = options;
+    const token = localStorage.getItem("token");
+    const response = await fetch(`${BASE_URL}${endpoint}`, {
+        ...requestOptions,
+        headers: {
+            ...options.headers,
+            ...(token ? { Authorization: `Bearer ${token}` } : {})
+        }
+    });
+
+    if (!response.ok) {
+        const contentType = response.headers.get("content-type") || "";
+        const data = contentType.includes("application/json")
+            ? await response.json().catch(() => ({}))
+            : { message: await response.text().catch(() => "") };
+
+        const isAuthEntryPoint =
+            endpoint.includes("/auth/login") ||
+            endpoint.includes("/auth/set-password") ||
+            endpoint.includes("/auth/register");
+        if (response.status === 401 && token && !isAuthEntryPoint && redirectOn401) {
+            localStorage.removeItem("token");
+            localStorage.removeItem("user");
+            window.location.replace("/login");
+        }
+
+        const requestError = new Error(data.message || `Request failed with HTTP ${response.status}.`);
+        requestError.status = response.status;
+        requestError.code = data.code || "";
+        throw requestError;
+    }
+
+    return response.blob();
+};
