@@ -70,3 +70,6 @@
 .github-batch-note{margin:14px 0 0;color:#72848b;font-size:11px;line-height:1.5}
 .github-spin{animation:github-spin .9s linear infinite}
 @keyframes github-spin{to{transform:rotate(360deg)}}
+
+.github-manage-access-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:10px 12px;border-radius:9px;background:#f7f9f9;color:#71858c;font-size:11px}
+.github-manage-access-row a{display:inline-flex;align-items:center;gap:5px;color:#087f8c;font-weight:700;text-decoration:none}

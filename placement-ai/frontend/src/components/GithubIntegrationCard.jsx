@@ -150,6 +150,12 @@ export default function GithubIntegrationCard({ onSkillsUpdated }) {
                     <div><span>Last synchronized</span><strong>{formatDate(status.account.lastSyncedAt)}</strong></div>
                     <div><span>Deeply analysed projects</span><strong>{formatNumber(status.account.analyzedRepositoryCount)} / {formatNumber(status.account.repositoryCount)}</strong></div>
                 </div>
+                <div className="github-manage-access-row">
+                    <span>Changed the selected repositories in GitHub?</span>
+                    <a href="https://github.com/settings/installations" target="_blank" rel="noreferrer">
+                        Manage repository access <ExternalLink size={12} />
+                    </a>
+                </div>
                 {status.account.languages?.length > 0 && <div className="github-languages"><span>Languages detected in selected repositories</span><div>{status.account.languages.map(language => <span key={language}>{language}</span>)}</div></div>}
                 <div className="github-repository-list">
                     <div className="github-repository-list-heading"><strong>Selected repositories</strong><small>Showing up to 30</small></div>
@@ -185,9 +191,9 @@ export default function GithubIntegrationCard({ onSkillsUpdated }) {
                 </div>
                 {status.account.pendingRepositoryCount > 0 && <p className="github-batch-note">Deep analysis runs in batches of up to 10 projects to keep API and AI processing manageable. {formatNumber(status.account.pendingRepositoryCount)} repositories remain.</p>}
                 <div className="github-actions">
-                    <button type="button" className="github-primary-button" onClick={sync} disabled={Boolean(working) || status.account.pendingRepositoryCount === 0}>
+                    <button type="button" className="github-primary-button" onClick={sync} disabled={Boolean(working)}>
                         <RefreshCw size={15} className={working === "sync" ? "github-spin" : ""} />
-                        {working === "sync" ? "Analysing…" : status.account.pendingRepositoryCount === 0 ? "All selected repositories analysed" : "Analyse next repository batch"}
+                        {working === "sync" ? "Syncing & analysing…" : status.account.pendingRepositoryCount === 0 ? "Refresh selected repositories" : "Analyse next repository batch"}
                     </button>
                     <button type="button" className="github-secondary-button" onClick={disconnect} disabled={Boolean(working)}>
                         {working === "disconnect" ? "Disconnecting…" : "Disconnect"}
