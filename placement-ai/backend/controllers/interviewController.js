@@ -148,11 +148,11 @@ const studentId = req.user.id;
 
 
 const getVideoSdkConfig = () => {
-    const { VIDEOSDK_API_KEY, VIDEOSDK_SECRET, VIDEOSDK_AGENT_ID } = process.env;
+    const { VIDEOSDK_API_KEY, VIDEOSDK_SECRET, VIDEOSDK_AGENT_ID, VIDEOSDK_AGENT_VERSION_ID } = process.env;
     if (!VIDEOSDK_API_KEY || !VIDEOSDK_SECRET || !VIDEOSDK_AGENT_ID) {
         throw new Error("Video interview is not configured. Please contact the placement administrator.");
     }
-    return { apiKey: VIDEOSDK_API_KEY, secret: VIDEOSDK_SECRET, agentId: VIDEOSDK_AGENT_ID };
+    return { apiKey: VIDEOSDK_API_KEY, secret: VIDEOSDK_SECRET, agentId: VIDEOSDK_AGENT_ID, versionId: VIDEOSDK_AGENT_VERSION_ID };
 };
 
 const createVideoSdkToken = (roomId, participantId, secret, apiKey) => jwt.sign({
@@ -215,9 +215,10 @@ export async function startVoiceInterview(req, res) {
         });
         const participantId = String(studentId);
         const token = createVideoSdkToken(roomId, participantId, config.secret, config.apiKey);
-        const dispatch = await videoSdkRequest("agent/dispatch", managementToken, {
+        const dispatch = await videoSdkRequest("agent/general/dispatch", managementToken, {
             meetingId: roomId,
             agentId: config.agentId,
+            ...(config.versionId && { versionId: config.versionId }),
             metadata: { variables: [
                 { name: "role", value: selectedRole },
                 { name: "branch", value: departmentProfile.department },
