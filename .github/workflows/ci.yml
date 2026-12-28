@@ -48,6 +48,8 @@ jobs:
           node --check server.js
           node --check models/Student.js
           node --check models/Resume.js
+          node --check models/PlacementApplication.js
+          node --check utils/applicationStatus.js
           node --check controllers/resumeController.js
           node --check services/cloudinaryResumeStorage.js
           node --check utils/resumeSkillSync.js
