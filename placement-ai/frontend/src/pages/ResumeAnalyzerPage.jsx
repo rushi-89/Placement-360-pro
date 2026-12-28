@@ -11,13 +11,15 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     const navigate = useNavigate();
     const location = useLocation();
     const showRequiredOnboarding = requiredMode || location.state?.resumeRequired === true;
-    const [resumeData, setResumeData] = useState({ requirement: null, resumes: [], activeResume: null });
+    const [resumeData, setResumeData] = useState({ requirement: null, resumes: [], archivedResumes: [], activeResume: null });
     const [selectedFile, setSelectedFile] = useState(null);
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [activatingId, setActivatingId] = useState("");
     const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [archiveToDelete, setArchiveToDelete] = useState(null);
+    const [deletingArchiveId, setDeletingArchiveId] = useState("");
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
@@ -38,6 +40,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             setResumeData({
                 requirement: data.requirement || null,
                 resumes: data.resumes || [],
+                archivedResumes: data.archivedResumes || [],
                 activeResume: data.activeResume || null
             });
             const storedUser = JSON.parse(localStorage.getItem("user") || "{}");
@@ -90,7 +93,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
 
     const handleActivate = async resumeId => {
         const previousActive = resumeData.activeResume;
-        const nextActive = resumeData.resumes.find(item => item._id === resumeId) || previousActive;
+        const nextActive = [...resumeData.resumes, ...resumeData.archivedResumes].find(item => item._id === resumeId) || previousActive;
         setActivatingId(resumeId);
         setError("");
         setMessage("");
@@ -130,6 +133,28 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
             setError(err.message || "Unable to delete the active resume.");
         } finally {
             setDeleting(false);
+        }
+    };
+
+
+    const handleDeleteArchivedResume = async () => {
+        if (!archiveToDelete?._id) return;
+        const target = archiveToDelete;
+        setDeletingArchiveId(target._id);
+        setError("");
+        setMessage("");
+        try {
+            const result = await apiRequest(`/students/me/resumes/${target._id}`, {
+                method: "DELETE",
+                redirectOn401: false
+            });
+            setArchiveToDelete(null);
+            setMessage(result.message || "Archived resume version deleted.");
+            await loadResumes({ silent: true });
+        } catch (err) {
+            setError(err.message || "Unable to delete this archived resume version.");
+        } finally {
+            setDeletingArchiveId("");
         }
     };
 
@@ -188,7 +213,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
 
             <section className="resume-history-section">
                 <div className="resume-history-heading">
-                    <div><h2>Your resume</h2><p>Your ATS score, suggestions and extracted skills. New uploads become active; previous versions are archived.</p></div>
+                    <div><h2>Active resume</h2><p>Your currently selected resume, ATS score, suggestions and extracted skills.</p></div>
                 </div>
                 {uploading && <ResumeSectionSkeleton />}
                 {loading ? <ResumeSectionSkeleton /> :
@@ -199,6 +224,22 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         activatingId={activatingId}
                         onDelete={() => setShowDeleteConfirm(true)}
                         deleting={deleting}
+                    />}
+            </section>
+
+            <section className="resume-history-section">
+                <div className="resume-history-heading">
+                    <div><h2>Resume history</h2><p>Restore an earlier upload for placement preparation, or permanently delete a version you no longer need.</p></div>
+                </div>
+                {loading ? <ResumeSectionSkeleton /> :
+                    <ResumeAnalysisList
+                        resumes={resumeData.archivedResumes}
+                        activeResumeId={resumeData.activeResume?._id}
+                        onActivate={handleActivate}
+                        activatingId={activatingId}
+                        onDeleteArchived={resume => setArchiveToDelete(resume)}
+                        deletingArchivedId={deletingArchiveId}
+                        emptyMessage="No previous resume versions yet."
                     />}
             </section>
         </main>
@@ -235,6 +276,42 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         disabled={deleting}
                     >
                         {deleting ? "Deleting…" : "Delete resume"}
+                    </button>
+                </div>
+            </section>
+        </div>}
+
+        {archiveToDelete && <div className="resume-delete-modal-backdrop">
+            <section
+                className="resume-delete-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="resume-archive-delete-title"
+            >
+                <div className="resume-delete-modal-icon"><Trash2 size={21} /></div>
+                <h2 id="resume-archive-delete-title">Delete this archived version?</h2>
+                <p>
+                    <strong>{archiveToDelete.originalName || "This resume"}</strong> will be removed from your history and its stored file will be permanently deleted.
+                </p>
+                <p className="resume-delete-modal-note">
+                    Your active resume, extracted skills and profile links will remain unchanged. A minimal deletion record is retained for account integrity.
+                </p>
+                <div className="resume-delete-modal-actions">
+                    <button
+                        type="button"
+                        className="resume-delete-cancel"
+                        onClick={() => setArchiveToDelete(null)}
+                        disabled={Boolean(deletingArchiveId)}
+                    >
+                        Cancel
+                    </button>
+                    <button
+                        type="button"
+                        className="resume-delete-confirm"
+                        onClick={handleDeleteArchivedResume}
+                        disabled={Boolean(deletingArchiveId)}
+                    >
+                        {deletingArchiveId ? "Deleting…" : "Delete version"}
                     </button>
                 </div>
             </section>

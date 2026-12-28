@@ -6,7 +6,8 @@ import {
     getMyResumes,
     uploadMyResume,
     activateMyResume,
-    deleteMyActiveResume
+    deleteMyActiveResume,
+    deleteMyArchivedResume
 } from "../controllers/resumeController.js";
 import {
     createStudent,
@@ -59,6 +60,13 @@ router.delete(
     protect,
     authorize("student"),
     deleteMyActiveResume
+);
+
+router.delete(
+    "/me/resumes/:resumeId",
+    protect,
+    authorize("student"),
+    deleteMyArchivedResume
 );
 
 router.get(

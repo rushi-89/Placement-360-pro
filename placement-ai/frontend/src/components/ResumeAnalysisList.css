@@ -53,3 +53,5 @@
 
 .resume-analysis-actions button.resume-analysis-delete{display:inline-flex;align-items:center;gap:7px;border-color:#f0c7c3;background:#fff;color:#b42318}
 .resume-analysis-actions button.resume-analysis-delete:hover:not(:disabled){background:#fff5f4;border-color:#e6a7a1}
+
+.resume-analysis-history-actions{gap:9px;flex-wrap:wrap}

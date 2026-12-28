@@ -59,6 +59,8 @@ export default function ResumeAnalysisList({
     activatingId,
     onDelete,
     deleting = false,
+    onDeleteArchived,
+    deletingArchivedId,
     emptyMessage = "No resume has been analysed yet."
 }) {
     if (!resumes.length) return <EmptyState icon="▤" title={emptyMessage} description="Analysed resumes and their extracted skills appear here." />;
@@ -168,10 +170,19 @@ export default function ResumeAnalysisList({
                     </button>
                 </div>}
 
-                {!isCurrent && onActivate && resume.status === "analyzed" && <div className="resume-analysis-actions">
-                    <button type="button" onClick={() => onActivate(resume._id)} disabled={Boolean(activatingId)}>
+                {!isCurrent && onActivate && resume.status === "analyzed" && <div className="resume-analysis-actions resume-analysis-history-actions">
+                    <button type="button" onClick={() => onActivate(resume._id)} disabled={Boolean(activatingId) || Boolean(deletingArchivedId)}>
                         {activatingId === resume._id ? "Switching…" : "Use this resume for preparation"}
                     </button>
+                    {onDeleteArchived && <button
+                        type="button"
+                        className="resume-analysis-delete"
+                        onClick={() => onDeleteArchived(resume)}
+                        disabled={Boolean(activatingId) || deletingArchivedId === resume._id}
+                    >
+                        <Trash2 size={15} />
+                        {deletingArchivedId === resume._id ? "Deleting…" : "Delete archived version"}
+                    </button>}
                 </div>}
             </article>;
         })}

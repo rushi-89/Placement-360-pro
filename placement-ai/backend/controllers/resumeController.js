@@ -7,6 +7,7 @@ import { classifyStudentAcademicYear } from "../utils/academicYear.js";
 import { analyzeResume, getResumeSkillList } from "../resumeAnalyzer.js";
 import { destroyCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
 import { setStudentSkillSources } from "../utils/resumeSkillSync.js";
+import { canDeleteArchivedResume } from "../utils/resumeArchivePolicy.js";
 
 const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
 const isRequiredYear = year => [3, 4].includes(Number(year));
@@ -136,7 +137,15 @@ export async function getMyResumes(req, res) {
                 .select("-fileBuffer -fileHash -cloudinaryPublicId -cloudinaryAssetId -cloudinaryResourceType -cloudinaryDeliveryType").sort({ version: -1 }).lean();
         }
 
-        // Students see one active resume. Previous versions remain archived internally.
+        // Return previous analysed uploads so students can restore or remove archived versions.
+        const archivedResumes = await Resume.find({
+            studentId: student._id,
+            status: "analyzed",
+            isCurrent: false
+        })
+            .select("-fileBuffer -fileHash -cloudinaryPublicId -cloudinaryAssetId -cloudinaryResourceType -cloudinaryDeliveryType")
+            .sort({ version: -1 })
+            .lean();
         const resumes = activeResume ? [activeResume] : [];
         const required = isRequiredYear(academic.yearOfStudy);
 
@@ -155,7 +164,8 @@ export async function getMyResumes(req, res) {
             resumes: resumes.map(item => ({
                 ...item,
                 isCurrent: String(item._id) === String(activeResume?._id)
-            }))
+            })),
+            archivedResumes: archivedResumes.map(item => ({ ...item, isCurrent: false }))
         });
     } catch (error) {
         console.error("Get student resumes error:", error);
@@ -315,6 +325,93 @@ export async function activateMyResume(req, res) {
     }
 }
 
+
+
+export async function deleteMyArchivedResume(req, res) {
+    const { resumeId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(resumeId)) {
+        return res.status(400).json({ success: false, message: "Invalid resume version." });
+    }
+
+    const studentId = req.user.id;
+    const session = await mongoose.startSession();
+    let resumeIdToDelete = null;
+
+    try {
+        await session.withTransaction(async () => {
+            const student = await Student.findOne({ _id: studentId, role: "student" }).session(session);
+            if (!student) return;
+
+            if (String(student.activeResumeId || "") === String(resumeId)) {
+                const error = new Error("The active resume cannot be deleted from history. Use the active resume action instead.");
+                error.statusCode = 409;
+                throw error;
+            }
+
+            const archivedResume = await Resume.findOne({
+                _id: resumeId,
+                studentId: student._id,
+                status: "analyzed",
+                isCurrent: false
+            })
+                .select("+cloudinaryPublicId +cloudinaryResourceType +cloudinaryDeliveryType")
+                .session(session);
+
+            if (!archivedResume) return;
+
+            if (!canDeleteArchivedResume(archivedResume, student.activeResumeId)) {
+                const error = new Error("Only a previous, non-active resume version can be deleted here.");
+                error.statusCode = 409;
+                throw error;
+            }
+
+            archivedResume.status = "deleting";
+            archivedResume.isCurrent = false;
+            archivedResume.storageDeletionStatus = "pending";
+            archivedResume.deletedAt = new Date();
+            await archivedResume.save({ session });
+            resumeIdToDelete = String(archivedResume._id);
+        });
+
+        if (!resumeIdToDelete) {
+            const student = await findStudent(studentId);
+            if (!student) {
+                return res.status(404).json({ success: false, message: "Student account not found." });
+            }
+            return res.status(404).json({ success: false, message: "Archived resume version not found." });
+        }
+
+        try {
+            await finalizePendingResumeDeletion(resumeIdToDelete, studentId);
+            return res.status(200).json({
+                success: true,
+                message: "Archived resume file permanently deleted. The active resume and your profile skills were not changed."
+            });
+        } catch (storageError) {
+            await Resume.updateOne(
+                { _id: resumeIdToDelete, studentId, status: "deleting" },
+                { $set: { storageDeletionStatus: "failed" } }
+            ).catch(updateError => console.error("Could not record archived resume cleanup status:", updateError));
+            console.error("Archived resume marked for deletion; storage cleanup will be retried:", storageError.message);
+            return res.status(202).json({
+                success: true,
+                deletionPending: true,
+                message: "The archived version was removed from your history. Secure file deletion is pending and will be retried automatically."
+            });
+        }
+    } catch (error) {
+        if (error.statusCode) {
+            return res.status(error.statusCode).json({ success: false, message: error.message });
+        }
+        console.error("Delete archived resume error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete this archived resume version. Your active resume has not been changed."
+        });
+    } finally {
+        await session.endSession();
+    }
+}
 
 export async function deleteMyActiveResume(req, res) {
     const studentId = req.user.id;
