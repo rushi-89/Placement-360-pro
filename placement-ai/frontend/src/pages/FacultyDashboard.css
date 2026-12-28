@@ -120,3 +120,19 @@
 .faculty-year-filter-actions button{border:1px solid #dce6f1;border-radius:20px;padding:7px 12px;background:#fff;color:#526985;font:inherit;font-weight:700;cursor:pointer}
 .faculty-year-filter-actions button.active{border-color:#92b6df;background:#edf5ff;color:#315f96}
 @media(max-width:600px){.faculty-year-filter{grid-template-columns:repeat(2,minmax(0,1fr))}.faculty-year-filter-card{padding:12px}}
+
+/* Student skill provenance shown to assigned-department faculty. */
+.faculty-student-skill-sources{margin:18px 0 22px;padding:16px;border:1px solid #e5ebf3;border-radius:12px;background:#fff}
+.faculty-student-skill-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:13px}
+.faculty-student-skill-heading h3{margin:0;color:#203755;font-size:14px}
+.faculty-student-skill-heading p{margin:5px 0 0;color:#8290a3;font-size:10px;line-height:1.5}
+.faculty-student-skill-heading>span,.faculty-student-skill-group-heading>span{flex-shrink:0;padding:5px 8px;border-radius:8px;background:#f1f5f9;color:#596a80;font-size:10px;font-weight:750}
+.faculty-student-skill-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.faculty-student-skill-group{min-width:0;padding:12px;border:1px solid #edf1f6;border-radius:10px;background:#fafcff}
+.faculty-student-skill-group-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.faculty-student-skill-group-heading strong{color:#3d516d;font-size:11px}
+.faculty-student-skill-tags{display:flex;flex-wrap:wrap;gap:6px}
+.faculty-student-skill-tag{display:inline-flex;padding:5px 8px;border:1px solid #dfe7f1;border-radius:7px;background:#fff;color:#455a75;font-size:10px;line-height:1.4;overflow-wrap:anywhere}
+.faculty-student-skill-tag-resume{border-color:#d7e2ff;background:#f1f4ff;color:#394b83}
+.faculty-student-skill-empty{margin:0;color:#929eb0;font-size:10px;line-height:1.5}
+@media(max-width:600px){.faculty-student-skill-grid{grid-template-columns:1fr}.faculty-student-skill-heading{flex-direction:column}}

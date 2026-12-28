@@ -6,6 +6,7 @@ import { normalizeDepartmentList, getDepartmentDisplayName } from "../constants/
 import "./FacultyDashboard.css";
 import FacultySidebar from "../components/FacultySidebar";
 import TrainingSessions from "../components/TrainingSessions";
+import { getSkillSources } from "../utils/skillSources";
 
 export default function FacultyDashboard() {
     const [data, setData] = useState(null);
@@ -137,6 +138,7 @@ export default function FacultyDashboard() {
         ? branches.map(getDepartmentDisplayName).join(", ")
         : "Department not assigned";
     const firstName = facultyName.split(/\s+/).filter(Boolean)[0] || "there";
+    const selectedSkillSources = getSkillSources(selectedStudent?.student);
     const initials = facultyName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "F";
     const completion = stats.interviews ? Math.round((stats.completedInterviews / stats.interviews) * 100) : 0;
     const cards = [
@@ -360,6 +362,35 @@ export default function FacultyDashboard() {
                                         <div><small>Average interview score</small><b>{Number(selectedStudent.summary.averageInterviewScore).toFixed(1)}/100</b></div>
                                         <div><small>Questions evaluated</small><b>{selectedStudent.summary.questionsEvaluated}</b></div>
                                     </div>
+                                    <section className="faculty-student-skill-sources">
+                                        <div className="faculty-student-skill-heading">
+                                            <div>
+                                                <h3>Student skill profile</h3>
+                                                <p>Distinguish skills extracted from the active resume from other skills on the student's profile.</p>
+                                            </div>
+                                            <span>{selectedSkillSources.allSkills.length} total</span>
+                                        </div>
+                                        <div className="faculty-student-skill-grid">
+                                            <div className="faculty-student-skill-group">
+                                                <div className="faculty-student-skill-group-heading">
+                                                    <strong>Resume-extracted skills</strong>
+                                                    <span>{selectedSkillSources.resumeSkills.length}</span>
+                                                </div>
+                                                {selectedSkillSources.resumeSkills.length
+                                                    ? <div className="faculty-student-skill-tags">{selectedSkillSources.resumeSkills.map(skill => <span className="faculty-student-skill-tag faculty-student-skill-tag-resume" key={skill}>{skill}</span>)}</div>
+                                                    : <p className="faculty-student-skill-empty">No active resume skills available.</p>}
+                                            </div>
+                                            <div className="faculty-student-skill-group">
+                                                <div className="faculty-student-skill-group-heading">
+                                                    <strong>Other profile skills</strong>
+                                                    <span>{selectedSkillSources.otherSkills.length}</span>
+                                                </div>
+                                                {selectedSkillSources.otherSkills.length
+                                                    ? <div className="faculty-student-skill-tags">{selectedSkillSources.otherSkills.map(skill => <span className="faculty-student-skill-tag" key={skill}>{skill}</span>)}</div>
+                                                    : <p className="faculty-student-skill-empty">No additional profile skills recorded.</p>}
+                                            </div>
+                                        </div>
+                                    </section>
                                     <section className="faculty-resume-analysis">
                                         <div className="faculty-resume-analysis-heading">
                                             <h3>Resume analysis</h3>

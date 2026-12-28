@@ -391,3 +391,14 @@
 @media(max-width:560px){.pf-identity{flex-direction:column;align-items:center;text-align:center;padding:0 16px 20px}.pf-name{min-width:0;width:100%;padding-top:0}.profile-page .pf-name p{justify-content:center;flex-wrap:wrap}.pf-actions{align-items:center;padding-top:0}}
 .pf-wrap>section:not(.pf-hero):not(.profile-card){max-width:none;width:100%;box-sizing:border-box;margin:0}
 .profile-page .pf-coding{margin:-8px 0 14px;font-size:12px}.pf-coding a{color:#087f8c;font-weight:700}
+
+/* Clear source labels for the student's combined skill profile. */
+.profile-skill-source-group{margin-top:16px;padding-top:14px;border-top:1px solid #e7eff0}
+.profile-skill-source-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-skill-source-heading>div{display:grid;gap:4px}
+.profile-skill-source-heading strong{color:#29445a;font-size:12px;font-weight:750}
+.profile-skill-source-heading small{color:#8493a5;font-size:10px;line-height:1.45}
+.profile-skill-source-heading>span{display:inline-grid;place-items:center;min-width:25px;height:25px;padding:0 7px;border-radius:8px;background:#f1f5f9;color:#596a80;font-size:11px;font-weight:750}
+.profile-skill-chip-resume{border-color:#d7e2ff;background:#f1f4ff;color:#394b83}
+.profile-skill-chip-resume>svg{color:#5968c6}
+.profile-skill-source-empty{margin:9px 0 0;color:#8997a8;font-size:11px}

@@ -14,6 +14,7 @@ import StudentSidebar from "../components/StudentSidebar";
 import GithubIntegrationCard from "../components/GithubIntegrationCard";
 import { getDepartmentDisplayName } from "../constants/departments";
 import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
+import { getSkillSources } from "../utils/skillSources";
 
 function StudentProfile() {
     const [student, setStudent] = useState(
@@ -310,6 +311,8 @@ function StudentProfile() {
         }
     };
 
+    const skillSources = getSkillSources(student);
+
     return (
         <><StudentSidebar /><div className="profile-page"><div className="pf-wrap">
             <section className="pf-hero">
@@ -349,9 +352,24 @@ function StudentProfile() {
                     <div className="pf-grid">
                         <section className="profile-card">
                             <h2>Skills</h2>
-                            {student.skills?.length ? <div className="profile-skill-list">
-                                {student.skills.map(skill => <span className="profile-skill-chip" key={skill}>{getSkillIcon(skill)} {skill}</span>)}
-                            </div> : <p>No skills added yet. Use Edit profile to add them.</p>}
+                            <div className="profile-skill-source-group">
+                                <div className="profile-skill-source-heading">
+                                    <div><strong>Extracted from resume</strong><small>Skills identified in your active resume</small></div>
+                                    <span>{skillSources.resumeSkills.length}</span>
+                                </div>
+                                {skillSources.resumeSkills.length ? <div className="profile-skill-list">
+                                    {skillSources.resumeSkills.map(skill => <span className="profile-skill-chip profile-skill-chip-resume" key={skill}>{getSkillIcon(skill)} {skill}</span>)}
+                                </div> : <p className="profile-skill-source-empty">No skills extracted from an active resume yet.</p>}
+                            </div>
+                            <div className="profile-skill-source-group">
+                                <div className="profile-skill-source-heading">
+                                    <div><strong>Other profile skills</strong><small>Skills added separately from your resume</small></div>
+                                    <span>{skillSources.otherSkills.length}</span>
+                                </div>
+                                {skillSources.otherSkills.length ? <div className="profile-skill-list">
+                                    {skillSources.otherSkills.map(skill => <span className="profile-skill-chip" key={skill}>{getSkillIcon(skill)} {skill}</span>)}
+                                </div> : <p className="profile-skill-source-empty">No additional profile skills added yet.</p>}
+                            </div>
                         </section>
                         <section className="profile-card">
                             <h2>Find me on</h2>
