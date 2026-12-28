@@ -1973,6 +1973,18 @@ export async function updatePlacementApplicationStatus(req, res) {
             });
         }
 
+        // Existing applications may not have a statusHistory array because
+        // the audit trail was introduced after they were created. Preserve the
+        // known status snapshot before appending the first tracked update.
+        if (!Array.isArray(application.statusHistory) || application.statusHistory.length === 0) {
+            application.statusHistory = [{
+                status: application.status,
+                note: "Previously recorded status; earlier status-change details were not available.",
+                changedBy: null,
+                changedAt: application.updatedAt || application.appliedAt || application.createdAt || new Date()
+            }];
+        }
+
         application.status = status;
         application.statusHistory.push({
             status,
