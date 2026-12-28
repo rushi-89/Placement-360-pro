@@ -6,6 +6,7 @@ import Resume from "../models/Resume.js";
 import { classifyStudentAcademicYear } from "../utils/academicYear.js";
 import { analyzeResume, getResumeSkillList } from "../resumeAnalyzer.js";
 import { destroyCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
+import { setStudentSkillSources } from "../utils/resumeSkillSync.js";
 
 const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
 const isRequiredYear = year => [3, 4].includes(Number(year));
@@ -26,16 +27,69 @@ async function findStudent(studentId) {
     return Student.findOne({ _id: studentId, role: "student" });
 }
 
-function setStudentSkillSources(student, activeResumeSkills) {
-    const previousResumeSkills = new Set((student.resumeSkills || []).map(value => String(value).toLowerCase()));
-    const existingSkills = Array.isArray(student.skills) ? student.skills : [];
-    const manual = Array.isArray(student.manualSkills)
-        ? student.manualSkills
-        : existingSkills.filter(value => !previousResumeSkills.has(String(value).toLowerCase()));
-    student.manualSkills = [...new Set(manual.map(value => String(value).trim()).filter(Boolean))];
-    student.resumeSkills = [...new Set(activeResumeSkills.map(value => String(value).trim()).filter(Boolean))];
-    student.skills = [...new Set([...student.manualSkills, ...student.resumeSkills])];
+async function finalizePendingResumeDeletion(resumeId, studentId) {
+    const resume = await Resume.findOne({
+        _id: resumeId,
+        studentId,
+        status: "deleting"
+    }).select("+cloudinaryPublicId +cloudinaryResourceType +cloudinaryDeliveryType");
+
+    if (!resume) return false;
+
+    if (resume.storageProvider === "cloudinary") {
+        if (!resume.cloudinaryPublicId) {
+            throw new Error("The Cloudinary resume reference is missing; deletion cannot be confirmed.");
+        }
+        await destroyCloudinaryResume({
+            publicId: resume.cloudinaryPublicId,
+            resourceType: resume.cloudinaryResourceType,
+            deliveryType: resume.cloudinaryDeliveryType
+        });
+    }
+
+    const update = await Resume.updateOne(
+        { _id: resume._id, studentId, status: "deleting" },
+        {
+            $set: {
+                status: "deleted",
+                isCurrent: false,
+                storageDeletionStatus: "deleted",
+                storageDeletedAt: new Date()
+            },
+            $unset: {
+                fileBuffer: "",
+                cloudinaryPublicId: "",
+                cloudinaryAssetId: "",
+                cloudinaryResourceType: "",
+                cloudinaryDeliveryType: ""
+            }
+        }
+    );
+
+    return update.matchedCount === 1;
 }
+
+async function retryPendingResumeDeletions(studentId) {
+    const pending = await Resume.find({ studentId, status: "deleting" })
+        .select("_id")
+        .sort({ updatedAt: 1 })
+        .limit(5)
+        .lean();
+
+    for (const resume of pending) {
+        try {
+            await finalizePendingResumeDeletion(resume._id, studentId);
+        } catch (error) {
+            await Resume.updateOne(
+                { _id: resume._id, studentId, status: "deleting" },
+                { $set: { storageDeletionStatus: "failed" } }
+            ).catch(updateError => console.error("Could not record pending resume deletion:", updateError));
+            console.error("Pending resume storage deletion will be retried:", error.message);
+        }
+    }
+}
+
+
 
 async function commitActiveResume({ student, resume, skills, analysis }) {
     const session = await mongoose.startSession();
@@ -71,6 +125,7 @@ export async function getMyResumes(req, res) {
         const student = await findStudent(req.user.id);
         if (!student) return res.status(404).json({ success: false, message: "Student account not found." });
 
+        await retryPendingResumeDeletions(student._id);
         const academic = classifyStudentAcademicYear(student.graduationYear);
         let activeResume = student.activeResumeId
             ? await Resume.findOne({ _id: student.activeResumeId, studentId: student._id, status: "analyzed" })
@@ -257,5 +312,96 @@ export async function activateMyResume(req, res) {
     } catch (error) {
         console.error("Activate resume error:", error);
         return res.status(500).json({ success: false, message: "Unable to switch the active resume." });
+    }
+}
+
+
+export async function deleteMyActiveResume(req, res) {
+    const studentId = req.user.id;
+    const existingStudent = await findStudent(studentId);
+    if (!existingStudent) {
+        return res.status(404).json({ success: false, message: "Student account not found." });
+    }
+
+    const session = await mongoose.startSession();
+    let resumeId = null;
+    let studentSkills = [];
+
+    try {
+        await session.withTransaction(async () => {
+            const student = await Student.findOne({ _id: studentId, role: "student" }).session(session);
+            if (!student) return;
+
+            let activeResume = student.activeResumeId
+                ? await Resume.findOne({
+                    _id: student.activeResumeId,
+                    studentId: student._id,
+                    status: "analyzed"
+                }).select("+cloudinaryPublicId +cloudinaryResourceType +cloudinaryDeliveryType").session(session)
+                : null;
+
+            if (!activeResume) {
+                activeResume = await Resume.findOne({
+                    studentId: student._id,
+                    status: "analyzed",
+                    isCurrent: true
+                })
+                    .sort({ version: -1 })
+                    .select("+cloudinaryPublicId +cloudinaryResourceType +cloudinaryDeliveryType")
+                    .session(session);
+            }
+
+            if (!activeResume) return;
+
+            // Remove the resume from the active profile first. The storage
+            // cleanup is finalized afterwards and retried if Cloudinary fails.
+            activeResume.status = "deleting";
+            activeResume.isCurrent = false;
+            activeResume.storageDeletionStatus = "pending";
+            activeResume.deletedAt = new Date();
+            await activeResume.save({ session });
+
+            setStudentSkillSources(student, []);
+            student.activeResumeId = null;
+            await student.save({ session });
+
+            resumeId = String(activeResume._id);
+            studentSkills = [...(student.skills || [])];
+        });
+
+        if (!resumeId) {
+            return res.status(404).json({ success: false, message: "There is no active resume to delete." });
+        }
+
+        try {
+            await finalizePendingResumeDeletion(resumeId, studentId);
+            return res.status(200).json({
+                success: true,
+                message: "Active resume deleted from your profile and secure storage. Previous versions remain archived.",
+                activeResume: null,
+                studentSkills
+            });
+        } catch (storageError) {
+            await Resume.updateOne(
+                { _id: resumeId, studentId, status: "deleting" },
+                { $set: { storageDeletionStatus: "failed" } }
+            ).catch(updateError => console.error("Could not record resume storage cleanup status:", updateError));
+            console.error("Resume removed from profile; storage cleanup will be retried:", storageError.message);
+            return res.status(202).json({
+                success: true,
+                deletionPending: true,
+                message: "The resume was removed from your profile, but secure file deletion is pending. The system will retry cleanup automatically.",
+                activeResume: null,
+                studentSkills
+            });
+        }
+    } catch (error) {
+        console.error("Delete active resume error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Unable to delete the active resume. Your existing resume has not been intentionally removed."
+        });
+    } finally {
+        await session.endSession();
     }
 }

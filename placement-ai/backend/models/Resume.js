@@ -19,7 +19,8 @@ const resumeSchema = new mongoose.Schema({
     fileBuffer: {
         type: Buffer,
         required: function requireBufferForLegacyStorage() {
-            return (this.storageProvider || "mongodb") === "mongodb";
+            return (this.storageProvider || "mongodb") === "mongodb" &&
+                !["deleting", "deleted"].includes(this.status);
         },
         select: false
     },
@@ -33,7 +34,14 @@ const resumeSchema = new mongoose.Schema({
     cloudinaryAssetId: { type: String, default: "", select: false },
     cloudinaryResourceType: { type: String, enum: ["raw"], default: "raw", select: false },
     cloudinaryDeliveryType: { type: String, enum: ["authenticated"], default: "authenticated", select: false },
-    status: { type: String, enum: ["analyzing", "analyzed", "failed"], default: "analyzing", index: true },
+    status: { type: String, enum: ["analyzing", "analyzed", "failed", "deleting", "deleted"], default: "analyzing", index: true },
+    storageDeletionStatus: {
+        type: String,
+        enum: ["not_requested", "pending", "failed", "deleted"],
+        default: "not_requested"
+    },
+    deletedAt: { type: Date, default: null },
+    storageDeletedAt: { type: Date, default: null },
     isCurrent: { type: Boolean, default: false, index: true },
     analysis: { type: mongoose.Schema.Types.Mixed, default: null },
     analysisModel: { type: String, default: "" },

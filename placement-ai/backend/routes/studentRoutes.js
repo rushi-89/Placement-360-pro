@@ -5,7 +5,8 @@ import resumeUploadMiddleware from "../middleware/resumeUploadMiddleware.js";
 import {
     getMyResumes,
     uploadMyResume,
-    activateMyResume
+    activateMyResume,
+    deleteMyActiveResume
 } from "../controllers/resumeController.js";
 import {
     createStudent,
@@ -51,6 +52,13 @@ router.patch(
     protect,
     authorize("student"),
     activateMyResume
+);
+
+router.delete(
+    "/me/resumes/active",
+    protect,
+    authorize("student"),
+    deleteMyActiveResume
 );
 
 router.get(

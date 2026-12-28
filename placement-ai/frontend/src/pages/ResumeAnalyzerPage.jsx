@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { FileText, UploadCloud, ShieldCheck, Sparkles } from "lucide-react";
+import { FileText, UploadCloud, ShieldCheck, Sparkles, Trash2 } from "lucide-react";
 import { apiRequest } from "../services/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
@@ -16,6 +16,8 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [activatingId, setActivatingId] = useState("");
+    const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+    const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
@@ -111,6 +113,26 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
         }
     };
 
+
+    const handleDeleteActiveResume = async () => {
+        setDeleting(true);
+        setError("");
+        setMessage("");
+        try {
+            const result = await apiRequest("/students/me/resumes/active", {
+                method: "DELETE",
+                redirectOn401: false
+            });
+            setShowDeleteConfirm(false);
+            setMessage(result.message || "Active resume deleted.");
+            await loadResumes({ silent: true });
+        } catch (err) {
+            setError(err.message || "Unable to delete the active resume.");
+        } finally {
+            setDeleting(false);
+        }
+    };
+
     return <div className={showRequiredOnboarding ? "resume-page resume-page-required" : "resume-page"}>
         {!showRequiredOnboarding && <StudentSidebar />}
         <main className="resume-page-main">
@@ -166,7 +188,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
 
             <section className="resume-history-section">
                 <div className="resume-history-heading">
-                    <div><h2>Your resume</h2><p>Your ATS score, suggestions and extracted skills. Uploading a new resume replaces this one.</p></div>
+                    <div><h2>Your resume</h2><p>Your ATS score, suggestions and extracted skills. New uploads become active; previous versions are archived.</p></div>
                 </div>
                 {uploading && <ResumeSectionSkeleton />}
                 {loading ? <ResumeSectionSkeleton /> :
@@ -175,8 +197,47 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         activeResumeId={resumeData.activeResume?._id}
                         onActivate={handleActivate}
                         activatingId={activatingId}
+                        onDelete={() => setShowDeleteConfirm(true)}
+                        deleting={deleting}
                     />}
             </section>
         </main>
+
+        {showDeleteConfirm && <div className="resume-delete-modal-backdrop">
+            <section
+                className="resume-delete-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="resume-delete-title"
+            >
+                <div className="resume-delete-modal-icon"><Trash2 size={21} /></div>
+                <h2 id="resume-delete-title">Delete your active resume?</h2>
+                <p>
+                    This removes the active resume from your profile and deletes its stored file.
+                    Previously uploaded versions remain archived.
+                </p>
+                <p className="resume-delete-modal-note">
+                    Your manually added skills and profile links will be kept. You can upload another resume at any time.
+                </p>
+                <div className="resume-delete-modal-actions">
+                    <button
+                        type="button"
+                        className="resume-delete-cancel"
+                        onClick={() => setShowDeleteConfirm(false)}
+                        disabled={deleting}
+                    >
+                        Keep resume
+                    </button>
+                    <button
+                        type="button"
+                        className="resume-delete-confirm"
+                        onClick={handleDeleteActiveResume}
+                        disabled={deleting}
+                    >
+                        {deleting ? "Deleting…" : "Delete resume"}
+                    </button>
+                </div>
+            </section>
+        </div>}
     </div>;
 }

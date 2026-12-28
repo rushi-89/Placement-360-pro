@@ -48,6 +48,7 @@ jobs:
           node --check models/Resume.js
           node --check controllers/resumeController.js
           node --check services/cloudinaryResumeStorage.js
+          node --check utils/resumeSkillSync.js
           node --check controllers/githubIntegrationController.js
           node --check routes/githubIntegrationRoutes.js
           node --check controllers/interviewController.js

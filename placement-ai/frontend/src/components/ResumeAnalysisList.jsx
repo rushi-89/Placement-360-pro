@@ -1,3 +1,4 @@
+import { Trash2 } from "lucide-react";
 import "./ResumeAnalysisList.css";
 import EmptyState from "./ui/EmptyState";
 
@@ -56,6 +57,8 @@ export default function ResumeAnalysisList({
     activeResumeId,
     onActivate,
     activatingId,
+    onDelete,
+    deleting = false,
     emptyMessage = "No resume has been analysed yet."
 }) {
     if (!resumes.length) return <EmptyState icon="▤" title={emptyMessage} description="Analysed resumes and their extracted skills appear here." />;
@@ -152,6 +155,18 @@ export default function ResumeAnalysisList({
                         </section>}
                     </>
                 )}
+
+                {isCurrent && onDelete && <div className="resume-analysis-actions">
+                    <button
+                        type="button"
+                        className="resume-analysis-delete"
+                        onClick={onDelete}
+                        disabled={deleting}
+                    >
+                        <Trash2 size={15} />
+                        {deleting ? "Deleting…" : "Delete active resume"}
+                    </button>
+                </div>}
 
                 {!isCurrent && onActivate && resume.status === "analyzed" && <div className="resume-analysis-actions">
                     <button type="button" onClick={() => onActivate(resume._id)} disabled={Boolean(activatingId)}>

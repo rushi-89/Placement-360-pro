@@ -115,7 +115,7 @@ export async function destroyCloudinaryResume({
     deliveryType = "authenticated"
 }, env = process.env) {
     const config = getCloudinaryConfig(env);
-    if (!config) return { result: "skipped", reason: "Cloudinary is not configured." };
+    if (!config) throw new Error("Cloudinary is not configured; the stored resume asset cannot be deleted.");
     if (!publicId || resourceType !== "raw" || deliveryType !== "authenticated") {
         throw new Error("Invalid Cloudinary resume asset reference.");
     }
@@ -139,7 +139,8 @@ export async function destroyCloudinaryResume({
 
     const response = await fetch(cloudinaryEndpoint(config, resourceType, "destroy"), {
         method: "POST",
-        body: form
+        body: form,
+        signal: AbortSignal.timeout(15000)
     });
     const result = await readCloudinaryResponse(response);
     if (!["ok", "not found"].includes(result.result)) {
