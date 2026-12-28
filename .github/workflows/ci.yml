@@ -24,6 +24,8 @@ jobs:
           cache-dependency-path: placement-ai/frontend/package-lock.json
       - name: Install frontend dependencies
         run: npm ci
+      - name: Test frontend skill utilities
+        run: node --test src/utils/*.test.js
       - name: Build frontend
         run: npm run build
 
