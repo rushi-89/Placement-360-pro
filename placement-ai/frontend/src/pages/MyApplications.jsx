@@ -4,7 +4,6 @@ import { apiRequest } from "../services/api";
 import StudentSidebar from "../components/StudentSidebar";
 import EmptyState from "../components/ui/EmptyState";
 import "./StudentPlacementDrives.css";
-import "./MyApplications.css";
 
 const STATUS_LABELS = {
     applied: "Applied",
