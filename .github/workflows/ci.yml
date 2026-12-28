@@ -53,6 +53,10 @@ jobs:
           node --check models/PlacementApplication.js
           node --check utils/applicationStatus.js
           node --check controllers/resumeController.js
+          node --check controllers/resumeJobMatchController.js
+          node --check jobDescriptionMatcher.js
+          node --check models/ResumeJobMatch.js
+          node --check utils/jobDescriptionMatchScore.js
           node --check services/cloudinaryResumeStorage.js
           node --check utils/resumeSkillSync.js
           node --check utils/resumeArchivePolicy.js

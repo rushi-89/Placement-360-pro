@@ -2,6 +2,7 @@
 import express from "express";
 
 import resumeUploadMiddleware from "../middleware/resumeUploadMiddleware.js";
+import { getMyResumeJobMatches, createMyResumeJobMatch } from "../controllers/resumeJobMatchController.js";
 import {
     getMyResumes,
     getMyResumeFile,
@@ -48,6 +49,9 @@ router.post(
     resumeUploadMiddleware,
     uploadMyResume
 );
+
+router.get("/me/resumes/:resumeId/matches", protect, authorize("student"), getMyResumeJobMatches);
+router.post("/me/resumes/:resumeId/matches", protect, authorize("student"), createMyResumeJobMatch);
 
 router.get(
     "/me/resumes/:resumeId/file",

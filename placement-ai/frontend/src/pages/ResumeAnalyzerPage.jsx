@@ -4,6 +4,7 @@ import { apiRequest, apiRequestBlob } from "../services/api";
 import { useLocation, useNavigate } from "react-router-dom";
 import StudentSidebar from "../components/StudentSidebar";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
+import ResumeJobMatcher from "../components/ResumeJobMatcher";
 import "./ResumeAnalyzerPage.css";
 import { ResumeSectionSkeleton } from "../components/SkeletonLoader";
 
@@ -216,7 +217,7 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                     <h1>{showRequiredOnboarding ? "Start with your resume" : "Resume Analyzer"}</h1>
                     <p>{showRequiredOnboarding
                         ? "Upload a current resume to unlock your Third Year or Final Year student workspace."
-                        : "Get an ATS score and suggestions for your resume."}</p>
+                        : "Get your ATS score, placement readiness and job-specific resume matches."}</p>
                     {resumeData.requirement?.required && <span className="resume-required-label">Required for {resumeData.requirement.yearLabel}</span>}
                 </div>
                 <div className="resume-page-header-icon"><FileText size={30} /></div>
@@ -278,6 +279,8 @@ export default function ResumeAnalyzerPage({ requiredMode = false, onCompleted }
                         fileActionId={fileActionId}
                     />}
             </section>
+
+            {resumeData.activeResume?._id && <ResumeJobMatcher resumeId={resumeData.activeResume._id} />}
 
             <section className="resume-history-section">
                 <div className="resume-history-heading">
