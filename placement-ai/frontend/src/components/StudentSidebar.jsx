@@ -10,6 +10,7 @@ const links = [
     { to: "/study-planner", label: "Study Planner", icon: "▦" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
+    { to: "/student-applications", label: "My Applications", icon: "✓" },
     { to: "/student/notifications", label: "Notifications", icon: "✉" },
     { to: "/interview-history", label: "Interview History", icon: "◷" }
 ];
@@ -71,7 +72,7 @@ export default function StudentSidebar({ audience }) {
     }, [audience]);
 
     const visibleLinks = resolvedAudience === "earlyYear"
-        ? links.filter(link => link.to !== "/student-placement-drives")
+        ? links.filter(link => link.to !== "/student-placement-drives" && link.to !== "/student-applications")
         : resolvedAudience === "finalYear"
             ? links
             : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/study-planner" || link.to === "/student/notifications");

@@ -21,3 +21,57 @@
 .student-drive-empty{color:#71858c}.student-drive-empty h2{color:#173442}
 .student-drives-main footer,.student-drives-main footer span{color:#829198}
 @media(max-width:760px){.student-drives-main{margin-left:0;padding:24px 18px 36px}}
+
+/* Student application tracking */
+.my-applications-main{max-width:1500px}
+.my-applications-header{margin-bottom:24px}
+.my-applications-header h1{color:#173442}
+.my-applications-browse{display:inline-flex;align-items:center;gap:9px;flex-shrink:0;padding:11px 15px;border-radius:9px;background:#087f8c;color:#fff;text-decoration:none;font-size:12px;font-weight:750}
+.my-applications-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:22px}
+.my-applications-stats article{display:flex;flex-direction:column;gap:8px;padding:17px 18px;border:1px solid #e0e9ea;border-radius:12px;background:#fff}
+.my-applications-stats span{color:#71858c;font-size:11px;font-weight:650}
+.my-applications-stats strong{color:#173442;font-size:25px}
+.my-applications-list-section{padding:22px;border:1px solid #e0e9ea;border-radius:15px;background:#fff}
+.my-applications-list-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.my-applications-list-heading>div>span{color:#087f8c;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.my-applications-list-heading h2{margin:5px 0 0;color:#173442;font-size:19px}
+.my-applications-list-heading label{display:flex;align-items:center;gap:9px;color:#71858c;font-size:11px;font-weight:700}
+.my-applications-list-heading select{padding:9px 10px;border:1px solid #dce5e9;border-radius:8px;background:#fff;color:#24434e;font:inherit}
+.my-applications-loading{padding:28px;text-align:center;color:#71858c;font-size:12px}
+.my-applications-list{display:grid;gap:14px}
+.my-application-card{padding:18px;border:1px solid #e4ebed;border-radius:12px;background:#fff}
+.my-application-card-header{display:flex;align-items:center;gap:12px}
+.my-application-company-mark{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:11px;background:#e7f3f3;color:#087f8c;font-size:17px;font-weight:800}
+.my-application-company{flex:1;min-width:0}
+.my-application-company h3{margin:0 0 4px;color:#173442;font-size:15px}
+.my-application-company p{margin:0;color:#71858c;font-size:11px}
+.my-application-status{padding:6px 10px;border-radius:20px;background:#f0f4f6;color:#506975;font-size:10px;font-weight:800}
+.my-application-status.status-shortlisted{background:#e9f1ff;color:#315fa4}
+.my-application-status.status-rejected{background:#fff0ee;color:#a74646}
+.my-application-status.status-selected{background:#e4f3ec;color:#258363}
+.my-application-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:15px 0;margin-top:14px;border-top:1px solid #edf1f2;border-bottom:1px solid #edf1f2}
+.my-application-facts span{display:flex;flex-direction:column;gap:5px;min-width:0}
+.my-application-facts small{color:#829198;font-size:9px;font-weight:800;letter-spacing:.7px}
+.my-application-facts b{color:#38545d;font-size:11px;overflow-wrap:anywhere}
+.my-application-timeline{margin-top:16px}
+.my-application-timeline h4{margin:0 0 12px;color:#23434e;font-size:12px}
+.my-application-timeline ol{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.my-application-timeline li{position:relative;display:flex;gap:11px;padding:0 0 15px}
+.my-application-timeline li:not(:last-child):before{position:absolute;content:"";left:5px;top:12px;bottom:0;width:1px;background:#dce7e9}
+.my-application-timeline-dot{position:relative;z-index:1;flex:0 0 11px;width:11px;height:11px;margin-top:2px;border-radius:50%;background:#9aaeb4}
+.my-application-timeline-dot.status-shortlisted{background:#477ac4}
+.my-application-timeline-dot.status-rejected{background:#c66a61}
+.my-application-timeline-dot.status-selected{background:#258363}
+.my-application-timeline li>div{flex:1;min-width:0}
+.my-application-timeline-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.my-application-timeline-top b{color:#294853;font-size:11px}
+.my-application-timeline-top time,.my-application-timeline small{color:#829198;font-size:10px}
+.my-application-timeline p{margin:5px 0 0;color:#60767e;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.my-application-timeline small{display:block;margin-top:5px}
+.my-application-no-history{color:#829198;font-size:11px}
+.my-applications-alert{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.my-applications-alert button{border:0;background:transparent;color:#a74646;text-decoration:underline;font:inherit;font-weight:750;cursor:pointer}
+.my-applications-footer{display:flex;justify-content:space-between;padding:20px 2px;color:#829198;font-size:10px}
+.my-applications-footer span{color:#9aa6ac}
+@media(max-width:900px){.my-applications-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.my-application-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.my-applications-list-section{padding:16px}.my-applications-list-heading{align-items:flex-start;flex-direction:column}.my-applications-list-heading label{width:100%;justify-content:space-between}.my-applications-list-heading select{min-width:150px}.my-application-card{padding:14px}.my-application-card-header{align-items:flex-start;flex-wrap:wrap}.my-application-status{margin-left:54px}.my-applications-footer{flex-direction:column;gap:6px}}

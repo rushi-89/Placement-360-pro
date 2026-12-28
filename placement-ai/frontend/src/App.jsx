@@ -23,6 +23,7 @@ import FacultyManagement from "./pages/FacultyManagement";
 import FacultyDashboard from "./pages/FacultyDashboard";
 import PlacementDrives from "./pages/PlacementDrives";
 import StudentPlacementDrives from "./pages/StudentPlacementDrives";
+import MyApplications from "./pages/MyApplications";
 import FacultyDriveAnnouncements from "./pages/FacultyDriveAnnouncements";
 import StudentNotifications from "./pages/StudentNotifications";
 import { ForgotPassword, ResetPassword } from "./pages/PasswordRecovery";
@@ -54,6 +55,7 @@ function App() {
                     <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
                     <Route path="/study-planner" element={<StudyPlanner />} />
                     <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
+                    <Route path="/student-applications" element={<MyApplications />} />
                 </Route>
                 <Route element={<ProtectedRoute allowedRoles={["faculty"]} />}>
                     <Route path="/faculty-dashboard" element={<FacultyDashboard />} />
