@@ -27,7 +27,7 @@ test("normalizes escaped newlines in the private key", () => {
         ...configEnv,
         GITHUB_APP_PRIVATE_KEY: keys.privateKey.replace(/\n/g, "\\n")
     });
-    assert.equal(config.privateKey, keys.privateKey);
+    assert.equal(config.privateKey, keys.privateKey.trim());
 });
 
 test("creates a short-lived RS256 app JWT", () => {
