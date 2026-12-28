@@ -199,8 +199,41 @@ export async function uploadMyResume(req, res) {
         const duplicate = await Resume.findOne({ studentId: student._id, fileHash, status: "analyzed" })
             .select("-fileBuffer");
 
-        // Reuse an identical prior analysis without deleting any archived versions.
+        // Reuse complete prior analyses. Refresh older analyses on re-upload so existing
+        // resume versions receive placement-readiness scoring without creating duplicates.
         if (duplicate?.analysis?.ats) {
+            if (!duplicate.analysis.resumeReadiness) {
+                const academicYear = classifyStudentAcademicYear(student.graduationYear);
+                const refreshedAnalysis = await analyzeResume({
+                    buffer: fileBytes,
+                    mimeType,
+                    studentContext: {
+                        branch: student.branch,
+                        graduationYear: student.graduationYear,
+                        academicYear
+                    }
+                });
+                const refreshedSkills = getResumeSkillList(refreshedAnalysis.analysis);
+                if (refreshedSkills.length === 0) {
+                    throw new Error("No skills could be reliably extracted. Please upload a clearer or more complete resume.");
+                }
+                await commitActiveResume({
+                    student,
+                    resume: duplicate,
+                    skills: refreshedSkills,
+                    analysis: refreshedAnalysis
+                });
+                duplicate.isCurrent = true;
+                return res.status(200).json({
+                    success: true,
+                    duplicate: true,
+                    refreshed: true,
+                    message: "This resume was already uploaded. Its analysis has been refreshed with the placement-readiness score.",
+                    activeResume: withoutPrivateFields(duplicate),
+                    studentSkills: student.skills
+                });
+            }
+
             await commitActiveResume({
                 student,
                 resume: duplicate,

@@ -20,6 +20,49 @@ function TagList({ values }) {
     return <div className="resume-analysis-tags">{values.map((value, index) => <span key={value + index}>{value}</span>)}</div>;
 }
 
+const readinessLabels = {
+    profileCompleteness: "Profile completeness",
+    academicFoundation: "Education",
+    technicalSkills: "Technical skills",
+    projectStrength: "Projects",
+    practicalExperience: "Practical experience",
+    impactEvidence: "Measurable impact",
+    credentials: "Certifications & achievements",
+    atsCompatibility: "ATS compatibility"
+};
+
+function ReadinessReport({ report }) {
+    if (!report) return <p className="resume-readiness-missing">
+        This resume version has not been refreshed with placement-readiness scoring yet. Upload the same file again to update its analysis without creating a duplicate version.
+    </p>;
+
+    const level = report.score >= 80 ? "strong" : report.score >= 60 ? "developing" : "improve";
+    const verdict = { strong: "Strong", developing: "Developing", improve: "Needs improvement" }[level];
+
+    return <section className={"resume-readiness-report resume-readiness-" + level}>
+        <div className="resume-readiness-top">
+            <div className="resume-readiness-ring" style={{ "--score": report.score }} role="img" aria-label={"Placement readiness score " + report.score + " out of 100"}>
+                <span><b>{report.score}</b><small>/100</small></span>
+            </div>
+            <div className="resume-readiness-breakdown">
+                <h4>Placement readiness · {verdict}</h4>
+                <p>Weighted resume-evidence assessment. This is not a prediction of placement, interview success or selection.</p>
+                {Object.entries(readinessLabels).map(([key, label]) => <div className="resume-readiness-bar" key={key}>
+                    <span>{label} <small>{report.weights?.[key] ?? 0}% weight</small></span>
+                    <i><em style={{ width: (report.breakdown?.[key] ?? 0) + "%" }} /></i>
+                    <b>{report.breakdown?.[key] ?? "—"}</b>
+                </div>)}
+            </div>
+        </div>
+        {report.feedback?.length > 0 && <div className="resume-readiness-feedback">
+            <h4>Why these scores?</h4>
+            {report.feedback.map((item, index) => readinessLabels[item.dimension] ? <p key={item.dimension + index}>
+                <b>{readinessLabels[item.dimension]}:</b> {item.detail}
+            </p> : null)}
+        </div>}
+    </section>;
+}
+
 const atsLabels = { keywords: "Keywords", experience: "Experience & projects", skills: "Skills", structure: "Structure", readability: "Readability" };
 
 function AtsReport({ ats }) {
@@ -91,6 +134,7 @@ export default function ResumeAnalysisList({
                     <p className="resume-analysis-failed">Analysis could not be completed: {resume.errorMessage || "Please upload a readable PDF, DOCX or TXT file."}</p>
                 ) : (
                     <>
+                        <ReadinessReport report={analysis.resumeReadiness} />
                         <AtsReport ats={analysis.ats} />
                         {analysis.profileSummary && <p className="resume-analysis-summary">{analysis.profileSummary}</p>}
 

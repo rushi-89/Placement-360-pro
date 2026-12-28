@@ -2,6 +2,7 @@ import { inflateRawSync } from "node:zlib";
 import { Type } from "@google/genai";
 import { ai, GEMINI_MODEL } from "./config/gemini.js";
 import { retryRequest } from "./config/retry.js";
+import { normalizeResumeReadiness, RESUME_READINESS_KEYS } from "./utils/resumeReadinessScore.js";
 
 const strings = { type: Type.ARRAY, items: { type: Type.STRING } };
 // ATS categories and how much each one counts towards the score.
@@ -25,6 +26,25 @@ const AtsSchema = {
         }
     },
     required: [...Object.keys(ATS_WEIGHTS), "suggestions"]
+};
+
+const ResumeReadinessSchema = {
+    type: Type.OBJECT,
+    properties: {
+        ...Object.fromEntries(RESUME_READINESS_KEYS.map(key => [key, { type: Type.NUMBER }])),
+        feedback: {
+            type: Type.ARRAY,
+            items: {
+                type: Type.OBJECT,
+                properties: {
+                    dimension: { type: Type.STRING, enum: [...RESUME_READINESS_KEYS] },
+                    detail: { type: Type.STRING }
+                },
+                required: ["dimension", "detail"]
+            }
+        }
+    },
+    required: [...RESUME_READINESS_KEYS, "feedback"]
 };
 
 const ResumeAnalysisSchema = {
@@ -113,9 +133,10 @@ const ResumeAnalysisSchema = {
             }
         },
         keywords: strings,
-        ats: AtsSchema
+        ats: AtsSchema,
+        resumeReadiness: ResumeReadinessSchema
     },
-    required: ["ats", "profileSummary", "targetRoles", "skillGroups", "workExperience", "projects", "education", "certifications", "achievements", "strengths", "improvementAreas", "learningPriorities", "keywords"]
+    required: ["ats", "profileSummary", "targetRoles", "skillGroups", "workExperience", "projects", "education", "certifications", "achievements", "strengths", "improvementAreas", "learningPriorities", "keywords", "resumeReadiness"]
 };
 
 const cleanText = value => String(value ?? "").trim().slice(0, 1200);
@@ -218,7 +239,8 @@ function normalizeAnalysis(raw) {
         improvementAreas: cleanList(raw?.improvementAreas),
         learningPriorities: cleanObjects(raw?.learningPriorities, ["skill", "reason", "suggestedPractice"], 15),
         keywords: cleanList(raw?.keywords, 60),
-        ats: normalizeAts(raw?.ats)
+        ats: normalizeAts(raw?.ats),
+        resumeReadiness: normalizeResumeReadiness(raw?.resumeReadiness)
     };
 }
 
@@ -262,7 +284,19 @@ Read the attached resume and return structured JSON based only on evidence in th
    skills (clear, relevant skills section), structure (contact details, standard section headings, sensible length),
    readability (simple layout that software can parse, consistent dates, no spelling errors). Be strict and realistic.
    Add 3 to 8 specific suggestions that would raise the score, most important first. Never suggest adding untrue information.
-11. Return every response-schema field. Output JSON only.`;
+11. Separately score resumeReadiness across these dimensions, each from 0 to 100:
+   profileCompleteness (evidence of contact details, a useful summary and relevant profile links),
+   academicFoundation (clearly stated qualification, institution, branch or field, graduation year and results),
+   technicalSkills (specific, organized and relevant technical skills, not just generic claims),
+   projectStrength (problem addressed, the student's contribution, technologies used and outcomes),
+   practicalExperience (internships, employment, freelance work, open-source contributions, volunteering, hackathons or practical club work),
+   impactEvidence (credible measurable results, scale, improvements or concrete outcomes supported by the resume),
+   credentials (relevant certifications, awards and achievements),
+   atsCompatibility (standard section headings, consistent dates and a readable, parseable layout).
+12. Do not treat the absence of an internship as proof of low ability, especially for early-career students. Evaluate practical evidence appropriate to the student's stage; coursework and academic projects may support projectStrength. Do not count the same detail as both employment and a project.
+13. Do not invent skills, proficiency levels, grades, experience, metrics, credentials or project outcomes. Missing evidence is a resume-documentation opportunity, not proof that the student lacks that ability.
+14. Provide concise, specific feedback for each readiness dimension using its exact dimension key. Explain what evidence led to the score and what truthful improvement could raise it.
+15. Do not provide an overall resumeReadiness score. The backend calculates it using fixed weights. Return every response-schema field. Output JSON only.`;
 
     let contents;
     if (mimeType === "application/pdf") {
@@ -289,6 +323,7 @@ Read the attached resume and return structured JSON based only on evidence in th
     catch { throw new Error("The AI service returned an unreadable analysis. Please try again."); }
 
     const analysis = normalizeAnalysis(raw);
+    if (!analysis.resumeReadiness) throw new Error("The AI service returned an incomplete placement-readiness score. Please try again.");
     if (!analysis.profileSummary && !getResumeSkillList(analysis).length &&
         !analysis.projects.length && !analysis.workExperience.length) {
         throw new Error("The resume did not contain enough readable information to build a reliable profile.");
