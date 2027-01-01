@@ -4,6 +4,7 @@ import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
 import Faculty from "../models/Faculty.js";
+import PlacementOfficer from "../models/PlacementOfficer.js";
 import Resume from "../models/Resume.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
@@ -632,9 +633,10 @@ export const createStudent = async (req, res) => {
         const existing = await Student.findOne({
             $or: [{ email }, { registrationId }]
         }).select("email registrationId");
+        const existingOfficer = await PlacementOfficer.findOne({ email }).select("email");
 
-        if (existing) {
-            const duplicate = existing.email === email
+        if (existing || existingOfficer) {
+            const duplicate = existing?.email === email || existingOfficer
                 ? "This college email address already belongs to an account."
                 : "This registration ID already belongs to a student.";
             return res.status(409).json({ success: false, message: duplicate });
@@ -1234,7 +1236,8 @@ export const createFaculty = async (req, res) => {
 
         const existingStudent = await Student.findOne({ email });
         const existingFaculty = await Faculty.findOne({ email });
-        if (existingStudent || existingFaculty) {
+        const existingPlacementOfficer = await PlacementOfficer.findOne({ email });
+        if (existingStudent || existingFaculty || existingPlacementOfficer) {
             return res.status(409).json({ success: false, message: "This email already belongs to an account." });
         }
 
@@ -1769,7 +1772,8 @@ export async function createPlacementDrive(req, res) {
             packageLPA: numericPackage, eligibleBranches: normalizeDepartmentList(cleanStrings(eligibleBranches)),
             graduationYears: years, minimumCGPA: numericCGPA,
             requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
-            driveDate: scheduledDate, status, createdBy: req.user.id
+            driveDate: scheduledDate, status, createdBy: req.user.id,
+            createdByModel: req.user.role === "placementOfficer" ? "PlacementOfficer" : "Student"
         });
         if (drive.status === "open") {
             console.info("[DriveAnnouncement] Open drive created; queueing announcement", {
