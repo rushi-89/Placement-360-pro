@@ -279,29 +279,40 @@ const menuItems = [
                                     </div>
                                 </div>
 
-                                <div className="roadmap-task">
-                                    <div>
-                                        <h4>Branch</h4>
-                                        <p>{student.branch ? getDepartmentDisplayName(student.branch) : "Not available"}</p>
+                                <div className="profile-info-grid">
+                                    <div className="profile-info-card">
+                                        <span className="profile-info-icon" aria-hidden="true">▤</span>
+                                        <div>
+                                            <h4>Branch</h4>
+                                            <p>{student.branch ? getDepartmentDisplayName(student.branch) : "Not available"}</p>
+                                        </div>
+                                    </div>
+
+                                    <div className="profile-info-card">
+                                        <span className="profile-info-icon" aria-hidden="true">◷</span>
+                                        <div>
+                                            <h4>Graduation Year</h4>
+                                            <p>{student.graduationYear || "Not available"}</p>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="roadmap-task">
-                                    <div>
-                                        <h4>Graduation Year</h4>
-                                        <p>{student.graduationYear || "Not available"}</p>
-                                    </div>
-                                </div>
-
-                                <div className="roadmap-task">
-                                    <div>
-                                        <h4>Skills</h4>
-                                        <p>
-                                            {student.skills?.length
-                                                ? student.skills.join(", ")
-                                                : "No skills added yet"}
-                                        </p>
-                                    </div>
+                                <div className="profile-skills-section">
+                                    <h4 className="profile-skills-heading">
+                                        <span className="profile-info-icon" aria-hidden="true">◇</span>
+                                        Technical Skills
+                                    </h4>
+                                    {student.skills?.length ? (
+                                        <div className="profile-skills-list">
+                                            {student.skills.map((skill, index) => (
+                                                <span className="profile-skill-chip" key={`${skill}-${index}`}>
+                                                    {skill}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="profile-skills-empty">No skills added yet</p>
+                                    )}
                                 </div>
                             </div>
 
