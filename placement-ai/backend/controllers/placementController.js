@@ -2123,7 +2123,7 @@ async function dispatchPlacementDriveAnnouncement(drive) {
     const title = drive.companyName + " placement drive";
     const message = "A new placement opportunity from " + drive.companyName + " is available. Review the roles, eligibility criteria and application deadline in Placement 360.";
     const facultyNotifications = facultyTargets.flatMap(target => target.departments.map(department => ({
-        driveId: drive._id, recipientId: target.faculty._id, recipientRole: "faculty",
+        driveId: drive._id, recipientId: target.faculty._id, recipientModel: "Faculty", recipientRole: "faculty",
         kind: "faculty_announcement", department, title, message
     })));
     if (facultyNotifications.length) {
@@ -2222,7 +2222,7 @@ export async function notifyDepartmentStudents(req, res) {
                 departments.includes(normalizeDepartment(student.branch));
         });
         const docs = recipients.map(student => ({
-            driveId: drive._id, recipientId: student._id, recipientRole: "student",
+            driveId: drive._id, recipientId: student._id, recipientModel: "Student", recipientRole: "student",
             kind: "student_announcement", department: normalizeDepartment(student.branch),
             title: drive.companyName + " placement drive",
             message: "Your department faculty has shared a placement opportunity from " + drive.companyName + ". Open Placement Drives to review the roles and eligibility criteria.",
