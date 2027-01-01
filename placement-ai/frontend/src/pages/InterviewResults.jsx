@@ -101,7 +101,7 @@ function InterviewResults() {
                     <p>Skills selected: <strong>{(interview.skills || []).join(", ") || "Not available"}</strong></p>
                     <p>Questions assessed: <strong>{history.length} / {interview.totalQuestions || history.length}</strong></p>
                     <p>Interview status: <strong>{interview.completed ? "Completed" : "Incomplete"}</strong></p>
-                    <p className="results-privacy-note">Your interview conversation is not included in these results. Only assessment scores and concise feedback are retained.</p>
+                    <p className="results-privacy-note">Raw interview transcripts are not retained. Placement-360 stores the completion summary and concise assessment feedback.</p>
 
                     <div className="result-question-card">
                         <h3>What went well</h3>
