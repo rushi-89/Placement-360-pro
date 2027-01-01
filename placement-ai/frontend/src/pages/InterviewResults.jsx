@@ -67,23 +67,33 @@ function InterviewResults() {
                     <button type="button" onClick={() => navigate("/dashboard")}>Back to dashboard</button>
                 </header>
 
-                <section className="results-summary" aria-label="Interview scores">
-                    <div className="result-card">
-                        <span>Overall performance</span>
-                        <h2>{scores.overall}/100</h2>
-                        <p>{performanceLabel(scores.overall)}</p>
-                    </div>
-                    <div className="result-card">
-                        <span>Technical skills</span>
-                        <h2>{scores.technical}/100</h2>
-                        <p>Correctness, understanding and completeness</p>
-                    </div>
-                    <div className="result-card">
-                        <span>Communication</span>
-                        <h2>{scores.communication}/100</h2>
-                        <p>Clarity, structure and relevance</p>
-                    </div>
-                </section>
+                {history.length > 0 ? (
+                    <section className="results-summary" aria-label="Interview scores">
+                        <div className="result-card">
+                            <span>Overall performance</span>
+                            <h2>{scores.overall}/100</h2>
+                            <p>{performanceLabel(scores.overall)}</p>
+                        </div>
+                        <div className="result-card">
+                            <span>Technical skills</span>
+                            <h2>{scores.technical}/100</h2>
+                            <p>Correctness, understanding and completeness</p>
+                        </div>
+                        <div className="result-card">
+                            <span>Communication</span>
+                            <h2>{scores.communication}/100</h2>
+                            <p>Clarity, structure and relevance</p>
+                        </div>
+                    </section>
+                ) : interview.voiceSummary ? (
+                    <section className="results-details">
+                        <div className="result-question-card">
+                            <h2>AI Interview Summary</h2>
+                            <p>{interview.voiceSummary}</p>
+                            <p>Per-question scores are unavailable because the agent did not return structured question-and-answer data.</p>
+                        </div>
+                    </section>
+                ) : null}
 
                 <section className="results-details">
                     <h2>Performance review</h2>
