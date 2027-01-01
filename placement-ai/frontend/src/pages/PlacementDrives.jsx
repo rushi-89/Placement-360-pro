@@ -22,6 +22,8 @@ export default function PlacementDrives() {
     const [filter, setFilter] = useState("all");
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [jdFile, setJdFile] = useState(null);
+    const [extractingJD, setExtractingJD] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
     const [retryingDriveId, setRetryingDriveId] = useState("");
@@ -50,6 +52,46 @@ export default function PlacementDrives() {
 
     const updateField = event => setForm(current => ({ ...current, [event.target.name]: event.target.value }));
 
+    const extractJobDescription = async () => {
+        if (!jdFile) {
+            setError("Choose a company job-description PDF first.");
+            return;
+        }
+        const data = new FormData();
+        data.append("file", jdFile);
+        setExtractingJD(true);
+        setError("");
+        setMessage("");
+        try {
+            const result = await apiRequest("/placement/drives/extract-job-description", {
+                method: "POST",
+                body: data
+            });
+            const extracted = result.extracted || {};
+            setForm(current => ({
+                ...current,
+                jobRole: extracted.jobRole || current.jobRole,
+                jobDescription: extracted.jobDescription || current.jobDescription,
+                location: extracted.location || current.location,
+                packageLPA: extracted.packageLPA != null ? String(extracted.packageLPA) : current.packageLPA,
+                minimumCGPA: extracted.minimumCGPA != null ? String(extracted.minimumCGPA) : current.minimumCGPA,
+                requiredSkills: extracted.requiredSkills?.length ? extracted.requiredSkills.join(", ") : current.requiredSkills,
+                eligibleBranches: extracted.eligibleBranches?.length
+                    ? extracted.eligibleBranches.filter(branch => DEPARTMENTS.includes(branch))
+                    : current.eligibleBranches,
+                graduationYears: extracted.graduationYears?.length
+                    ? extracted.graduationYears.join(", ")
+                    : current.graduationYears
+            }));
+            setMessage("PDF extracted successfully. Review and correct the populated fields before creating the drive.");
+        } catch (err) {
+            setError(err.message || "Unable to extract the PDF. You can enter the details manually.");
+        } finally {
+            setExtractingJD(false);
+        }
+    };
+
+
     const handleCreate = async event => {
         event.preventDefault();
         setSaving(true);
@@ -66,6 +108,7 @@ export default function PlacementDrives() {
             };
             await apiRequest("/placement/drives", { method: "POST", body: JSON.stringify(payload) });
             setForm(initialForm);
+            setJdFile(null);
             setMessage("Placement drive created successfully.");
             await loadDrives();
         } catch (err) {
@@ -231,7 +274,27 @@ export default function PlacementDrives() {
                         </div>
                         <label className="drive-wide">Eligible graduation years<input name="graduationYears" value={form.graduationYears} onChange={updateField} placeholder="2027, 2028 (comma separated)" /></label>
                         <label className="drive-wide">Required skills<input name="requiredSkills" value={form.requiredSkills} onChange={updateField} placeholder="JavaScript, React, SQL (comma separated)" /></label>
-                        <label className="drive-wide">Job description<textarea name="jobDescription" rows="3" value={form.jobDescription} onChange={updateField} placeholder="Describe responsibilities and selection process..." /></label>
+                        <div className="drive-wide drive-jd-upload">
+                            <span className="drive-field-label">Job description</span>
+                            <div className="drive-jd-upload-box">
+                                <div className="drive-jd-upload-copy">
+                                    <strong>Upload company JD as PDF</strong>
+                                    <small>Gemini will read selectable text, tables and scanned pages, then suggest drive details.</small>
+                                </div>
+                                <input
+                                    type="file"
+                                    accept="application/pdf,.pdf"
+                                    aria-label="Upload job description PDF"
+                                    onChange={event => setJdFile(event.target.files?.[0] || null)}
+                                />
+                                <button type="button" className="drive-primary" onClick={extractJobDescription} disabled={!jdFile || extractingJD}>
+                                    {extractingJD ? "Extracting…" : "Extract PDF details"}
+                                </button>
+                                {jdFile && <small className="drive-jd-file">Selected: {jdFile.name} · {(jdFile.size / (1024 * 1024)).toFixed(2)} MB</small>}
+                            </div>
+                            <label>Review / edit extracted job description<textarea name="jobDescription" rows="6" value={form.jobDescription} onChange={updateField} placeholder="Upload a PDF to extract the job description, or enter it manually..." /></label>
+                            <small className="drive-branch-help">Extraction is a draft only. Verify role, package, eligibility and skills before creating or publishing the drive. Maximum PDF size: 10 MB.</small>
+                        </div>
                         <div className="drive-form-actions"><button type="reset" className="drive-secondary" onClick={() => setForm(initialForm)}>Clear form</button><button type="submit" className="drive-primary" disabled={saving}>{saving ? "Creating..." : "Create drive"} <span>→</span></button></div>
                     </form>
                 </section>
