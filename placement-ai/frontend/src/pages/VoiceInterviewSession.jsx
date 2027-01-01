@@ -5,6 +5,7 @@ import { apiRequest } from "../services/api";
 import "./VoiceInterviewSession.css";
 import { BadgeSkeleton, InterviewResultsSkeleton } from "../components/SkeletonLoader";
 import VoiceBot from "../components/interview/VoiceBot";
+import InterviewIntegrityMonitor from "../components/interview/InterviewIntegrityMonitor";
 import { Mic, MicOff, PhoneOff, CheckCircle2, Volume2 } from "lucide-react";
 
 const LIVEKIT_SDK_URL = "https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js";
@@ -43,7 +44,7 @@ function VoiceInterviewSession() {
     const location = useLocation();
     const navigate = useNavigate();
     const session = location.state || {};
-    const { interviewId, roomName, serverUrl, token, role, department, totalQuestions, skills = [], difficulty } = session;
+    const { interviewId, roomName, serverUrl, token, role, department, totalQuestions, skills = [], difficulty, enableIntegrityMonitoring = false } = session;
     const roomRef = useRef(null);
     const audioElementsRef = useRef(new Set());
     const transcriptRef = useRef([]);
@@ -59,6 +60,8 @@ function VoiceInterviewSession() {
     const [seconds, setSeconds] = useState(0);
     const [agentLate, setAgentLate] = useState(false);
     const [audioBlocked, setAudioBlocked] = useState(false);
+    const [integrityReport, setIntegrityReport] = useState(null);
+    const updateIntegrityReport = useCallback(report => setIntegrityReport(report), []);
 
     const addTranscript = useCallback((speaker, text) => {
         const clean = String(text || "").trim();
@@ -177,7 +180,7 @@ function VoiceInterviewSession() {
         setSaving(true);
         setError("");
         try {
-            await apiRequest(`/interviews/voice/${interviewId}/finish`, { method: "POST", body: JSON.stringify({ transcript: transcriptRef.current }) });
+            await apiRequest(`/interviews/voice/${interviewId}/finish`, { method: "POST", body: JSON.stringify({ transcript: transcriptRef.current, integrityReport }) });
             await roomRef.current?.disconnect();
             setJoined(false);
             setStatus("Interview ended. Waiting for your results…");
@@ -255,6 +258,7 @@ function VoiceInterviewSession() {
                     {audioBlocked && <button type="button" className="vi-notice" onClick={enableAudio}><Volume2 size={16} /> Tap to hear the interviewer</button>}
                     {agentLate && joined && !agentPresent && <p className="vi-notice" role="alert">The interviewer has not joined. Check that the deployed LiveKit agent name matches LIVEKIT_AGENT_NAME on Render.</p>}
                     {error && <p className="vi-notice error" role="alert">{error}</p>}
+                    {enableIntegrityMonitoring && <InterviewIntegrityMonitor enabled={enableIntegrityMonitoring} onReport={updateIntegrityReport} />}
                     <div className="vi-controls">
                         <button type="button" className={micEnabled ? "vi-round" : "vi-round off"} onClick={toggleMic} disabled={!joined || saving} aria-pressed={!micEnabled} aria-label={micEnabled ? "Mute microphone" : "Unmute microphone"}>{micEnabled ? <Mic size={22} /> : <MicOff size={22} />}</button>
                         <button type="button" className="vi-finish" onClick={finishInterview} disabled={!joined || saving}><CheckCircle2 size={18} /> Finish &amp; view results</button>
