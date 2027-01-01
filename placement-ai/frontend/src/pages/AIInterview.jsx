@@ -242,7 +242,8 @@ function AIInterview() {
     const [totalQuestions, setTotalQuestions] = useState("");
     const [interviewMode, setInterviewMode] = useState("");
     const [enableIntegrityMonitoring, setEnableIntegrityMonitoring] = useState(false);
-    const [projectDefenceEnabled, setProjectDefenceEnabled] = useState(false);
+    const [interviewType, setInterviewType] = useState("normal_interview");
+    const projectDefenceEnabled = interviewType === "project_defence";
     const [projectUrl, setProjectUrl] = useState("");
     const [projectDescription, setProjectDescription] = useState("");
     const [loading, setLoading] = useState(false);
@@ -434,8 +435,8 @@ function AIInterview() {
             alert("Your saved student profile does not have a supported branch. Please update your branch in My Profile.");
             return;
         }
-        if (!role.trim() || skills.length === 0 || !difficulty || !totalQuestions || !interviewMode) {
-            alert("Please select a target role, at least one skill, difficulty, question count, and interview experience.");
+        if ((!projectDefenceEnabled && (!role.trim() || skills.length === 0)) || !difficulty || !totalQuestions || !interviewMode) {
+            alert(projectDefenceEnabled ? "Please select difficulty, question count, and voice interview." : "Please select a target role, at least one skill, difficulty, question count, and interview experience.");
             return;
         }
         if (projectDefenceEnabled && interviewMode !== "voice") {
@@ -456,7 +457,7 @@ function AIInterview() {
             if (interviewMode === "voice") {
                 const data = await apiRequest("/interviews/voice/start", {
                     method: "POST",
-                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext, enableIntegrityMonitoring, projectDefenceEnabled, projectUrl: projectUrl.trim(), projectDescription: projectDescription.trim() })
+                    body: JSON.stringify({ role: projectDefenceEnabled ? "Project Defence" : role.trim(), skills: projectDefenceEnabled ? [] : skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext: projectDefenceEnabled ? false : useResumeContext, enableIntegrityMonitoring, interviewType, projectDefenceEnabled, projectUrl: projectUrl.trim(), projectDescription: projectDescription.trim() })
                 });
                 navigate("/voice-interview-session", { state: { ...data, enableIntegrityMonitoring } });
                 return;
@@ -509,6 +510,11 @@ function AIInterview() {
                         </section>
                         {catalogError && <p className="career-catalog-error" role="status">{catalogError}</p>}
                         {department ? <>
+                            <section className="project-defence-opt-in interview-type-picker"><h3>Choose interview type</h3><div className="interview-mode-options">
+                                <button type="button" className={interviewType === "normal_interview" ? "active" : ""} onClick={() => setInterviewType("normal_interview")}><strong>Normal Interview</strong><span>Questions based on your selected role and skills</span></button>
+                                <button type="button" className={interviewType === "project_defence" ? "active" : ""} onClick={() => { setInterviewType("project_defence"); setInterviewMode("voice"); setUseResumeContext(false); }}><strong>AI Project Defence</strong><span>Questions based on your project link and description</span></button>
+                            </div></section>
+                            {!projectDefenceEnabled && <>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(""); setSelectedRoleCode(""); setRoleSkillSuggestions([]); setSkills([]); setSkillSearch(""); }} />
@@ -549,6 +555,7 @@ function AIInterview() {
                                 {skills.length === 0 && <p className="interview-selection-hint">No skills selected yet. Choose as many relevant skills as you need.</p>}
                                 <small>{skills.length} skills selected</small>
                             </div>
+                            </>}
                             <div className="form-row">
                                 <div className="form-group"><label>Difficulty Level <span className="interview-required-mark">*</span></label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="" disabled>Select difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
                                 <div className="form-group"><label>Number of Questions <span className="interview-required-mark">*</span></label><select value={totalQuestions} onChange={event => setTotalQuestions(event.target.value ? Number(event.target.value) : "")}><option value="" disabled>Select question count</option>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
@@ -566,12 +573,7 @@ function AIInterview() {
                                 </div>
                                 {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
                             </div>
-                            {interviewMode === "voice" && <section className="project-defence-opt-in">
-                                <label className="project-defence-toggle">
-                                    <input type="checkbox" checked={projectDefenceEnabled} onChange={event => setProjectDefenceEnabled(event.target.checked)} />
-                                    <span><strong>Include AI Project Defence</strong><small>Let the interviewer analyse your project and ask project-specific questions one by one.</small></span>
-                                </label>
-                                {projectDefenceEnabled && <>
+                            {projectDefenceEnabled && <section className="project-defence-opt-in"><h3>Project details</h3><>
                                     <div className="form-group">
                                         <label>Public project link</label>
                                         <input type="url" value={projectUrl} onChange={event => setProjectUrl(event.target.value)} placeholder="GitHub, GitLab, Hackster, GrabCAD, MATLAB, Autodesk…" />
@@ -582,7 +584,6 @@ function AIInterview() {
                                         <textarea rows={4} value={projectDescription} onChange={event => setProjectDescription(event.target.value)} placeholder="What problem does it solve? What did you build? Tools, components, methods, your contribution and results…" />
                                     </div>
                                     <p>The system will fetch a brief from supported public project pages. It will not sign in to accounts or access private repositories.</p>
-                                </>}
                             </section>}
                             {interviewMode === "voice" && <section className="integrity-opt-in">
                                 <label className="integrity-opt-in-label">
@@ -599,9 +600,9 @@ function AIInterview() {
                                 <p>Difficulty: {difficulty}</p>
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
-                            <p className="interview-setup-required-note">To start, choose a target role, add at least one skill, select a difficulty and question count, and choose text or voice.</p>
+                            <p className="interview-setup-required-note">{projectDefenceEnabled ? "To start Project Defence, add your project link or description, choose difficulty and question count, and use voice interview." : "To start, choose a target role, add at least one skill, select a difficulty and question count, and choose text or voice."}</p>
                             <p className="interview-privacy-note">Your answers are processed for assessment. Conversation transcripts are not retained; only scores and concise feedback are saved.</p>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || !role.trim() || skills.length === 0 || !difficulty || !totalQuestions || !interviewMode}>Start Personalised AI Interview →</button>
+                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || (!projectDefenceEnabled && (!role.trim() || skills.length === 0)) || (projectDefenceEnabled && interviewMode !== "voice") || (projectDefenceEnabled && !projectUrl.trim() && !projectDescription.trim()) || !difficulty || !totalQuestions || !interviewMode}>{projectDefenceEnabled ? "Start AI Project Defence →" : "Start Personalised AI Interview →"}</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
                 </main>
