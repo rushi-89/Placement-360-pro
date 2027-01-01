@@ -22,6 +22,7 @@ const placementDriveSchema = new mongoose.Schema({
     eligibleBranches: { type: [String], default: [] },
     graduationYears: { type: [Number], default: [] },
     minimumCGPA: { type: Number, min: 0, max: 10, default: null },
+    minimumTwelfthPercentage: { type: Number, min: 0, max: 100, default: null },
     requiredSkills: { type: [String], default: [] },
     applicationDeadline: { type: Date, required: true },
     driveDate: { type: Date, default: null },
