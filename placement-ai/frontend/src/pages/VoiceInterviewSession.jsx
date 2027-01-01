@@ -177,7 +177,7 @@ function VoiceInterviewSession() {
         setSaving(true);
         setError("");
         try {
-            await apiRequest(`/interviews/voice/${interviewId}/finish`, { method: "POST" });
+            await apiRequest(`/interviews/voice/${interviewId}/finish`, { method: "POST", body: JSON.stringify({ transcript: transcriptRef.current }) });
             await roomRef.current?.disconnect();
             setJoined(false);
             setStatus("Interview ended. Waiting for your results…");
