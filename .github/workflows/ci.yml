@@ -55,6 +55,7 @@ jobs:
           node --check models/MentorFeedback.js
           node --check models/DriveNotification.js
           node --check controllers/authController.js
+          node --check routes/authRoutes.js
           node --check models/Resume.js
           node --check resumeAnalyzer.js
           node --check utils/resumeReadinessScore.js
