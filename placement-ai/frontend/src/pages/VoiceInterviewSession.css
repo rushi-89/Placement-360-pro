@@ -61,3 +61,12 @@
 
 @media(max-width:1050px){.vi-layout{grid-template-columns:minmax(0,1fr)}.vi-panel{height:420px}}
 @media(max-width:760px){.voice-interview-page{margin-left:0;padding:18px 12px}.vi-stage{min-height:520px;padding:20px 14px}.vbot{width:200px;height:200px;margin:0}.vbot-core{width:120px;height:120px}.vbot-ripple{inset:40px}.vbot-orbit{inset:26px}.vi-finish{order:3;width:100%}}
+
+
+.vi-integrity{width:100%;max-width:520px;display:flex;align-items:center;justify-content:center;gap:14px;padding:12px;border:1px solid rgba(159,220,220,.28);border-radius:14px;background:rgba(255,255,255,.07);text-align:left}
+.vi-integrity-copy{display:flex;flex:1;flex-direction:column;gap:5px;min-width:0}
+.vi-integrity-copy strong{font-size:12px;color:#e8ffff}
+.vi-integrity-copy span{font-size:11px;color:#8de0d7}
+.vi-integrity-copy small{font-size:10px;line-height:1.45;color:#a9c7cb}
+.vi-integrity-preview{width:112px;height:82px;object-fit:cover;transform:scaleX(-1);border-radius:9px;background:#102d35}
+@media(max-width:520px){.vi-integrity{align-items:flex-start}.vi-integrity-preview{width:88px;height:68px}}
