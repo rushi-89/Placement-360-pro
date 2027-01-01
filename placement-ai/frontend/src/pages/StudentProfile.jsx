@@ -27,6 +27,7 @@ function StudentProfile() {
         branch: student.branch || "",
         graduationYear: student.graduationYear || "",
         cgpa: student.cgpa ?? "",
+        twelfthPercentage: student.twelfthPercentage ?? "",
         skills: student.skills || [],
         platforms: student.platforms || []
     });
@@ -107,6 +108,7 @@ function StudentProfile() {
             branch: student.branch || "",
             graduationYear: student.graduationYear || "",
             cgpa: student.cgpa ?? "",
+            twelfthPercentage: student.twelfthPercentage ?? "",
             skills: [...(student.skills || [])],
             platforms: [...(student.platforms || [])]
         });
@@ -135,6 +137,7 @@ function StudentProfile() {
                 name: formData.name,
                 collegeName: formData.collegeName.trim(),
                 cgpa: formData.cgpa === "" ? null : Number(formData.cgpa),
+                twelfthPercentage: formData.twelfthPercentage === "" ? null : Number(formData.twelfthPercentage),
                 skills: formData.skills,
                 platforms: formData.platforms
             };
@@ -446,6 +449,12 @@ function StudentProfile() {
                             CGPA (out of 10)
                             <input type="number" name="cgpa" value={formData.cgpa} onChange={handleChange} min="0" max="10" step="0.01" placeholder="e.g. 8.25" />
                             <small>Enter your current cumulative CGPA. Leave blank if not available.</small>
+                        </label>
+
+                        <label>
+                            12th Percentage
+                            <input type="number" name="twelfthPercentage" value={formData.twelfthPercentage} onChange={handleChange} min="0" max="100" step="0.01" placeholder="e.g. 78.50" />
+                            <small>Enter your HSC / 12th standard percentage. This is checked only when a company specifies a 12th percentage cutoff.</small>
                         </label>
 
                         <div className="profile-editor-section">
