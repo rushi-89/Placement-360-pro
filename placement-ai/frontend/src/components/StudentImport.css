@@ -484,3 +484,234 @@
 .student-import-preview-table {
     min-width: 1120px;
 }
+
+
+/* Accessible, theme-matched single-student modal. */
+.student-manual-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow-y: auto;
+    background: rgba(18, 29, 54, 0.58);
+    backdrop-filter: blur(6px);
+    animation: student-modal-fade-in 0.18s ease-out;
+}
+
+.student-manual-form {
+    width: min(860px, 100%);
+    max-height: min(820px, calc(100vh - 48px));
+    margin: auto;
+    padding: 0;
+    overflow: auto;
+    border: 1px solid #e1e5f0;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 28px 90px rgba(18, 29, 54, 0.28);
+    animation: student-modal-rise-in 0.22s ease-out;
+}
+
+.student-manual-modal-top {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) 36px;
+    align-items: start;
+    gap: 14px;
+    padding: 23px 25px 20px;
+    border-bottom: 1px solid #ebeaf5;
+    background: linear-gradient(118deg, #fbfaff 0%, #f4f7ff 100%);
+}
+
+.student-manual-modal-mark {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid #e2dcff;
+    border-radius: 13px;
+    background: #eeeaff;
+    color: #6958c8;
+    font-size: 27px;
+    font-weight: 500;
+}
+
+.student-manual-form-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-width: 0;
+    margin: 0;
+}
+
+.student-manual-form-heading h3 {
+    margin: 4px 0 5px;
+    color: #1d2942;
+    font-size: 20px;
+    font-weight: 760;
+    letter-spacing: -0.35px;
+}
+
+.student-manual-form-heading p {
+    margin: 0;
+    color: #748098;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.student-manual-close {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e2e5ef;
+    border-radius: 9px;
+    background: #fff;
+    color: #6d7890;
+    font-size: 23px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.student-manual-close:hover:not(:disabled) {
+    border-color: #d5cff4;
+    background: #f2efff;
+    color: #5c4ab9;
+}
+
+.student-manual-close:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.student-manual-form-body {
+    padding: 20px 25px 24px;
+}
+
+.student-manual-form-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+    color: #8b95a7;
+    font-size: 11px;
+}
+
+.student-manual-form-meta span {
+    color: #5f6980;
+    font-weight: 700;
+}
+
+.student-manual-form-meta b {
+    color: #d04a56;
+}
+
+.student-manual-form-meta small {
+    color: #8b95a7;
+    font-size: 10px;
+    text-align: right;
+}
+
+.student-manual-form .student-manual-grid {
+    row-gap: 16px;
+    column-gap: 17px;
+}
+
+.student-manual-form .student-form-field {
+    gap: 7px;
+}
+
+.student-manual-form .student-form-field input,
+.student-manual-form .student-form-field select {
+    min-height: 44px;
+    border-color: #d9deea;
+    border-radius: 9px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.student-manual-form .student-form-field input:focus,
+.student-manual-form .student-form-field select:focus {
+    border-color: #8877df;
+    box-shadow: 0 0 0 3px rgba(112, 94, 202, 0.13);
+}
+
+.student-manual-form .student-form-field input:invalid:not(:placeholder-shown) {
+    border-color: #e2a1a8;
+}
+
+.student-manual-form .student-manual-actions {
+    padding-top: 17px;
+    border-top: 1px solid #edf0f5;
+}
+
+.student-manual-form .student-manual-actions .student-primary-button {
+    min-width: 205px;
+}
+
+.student-manual-form .student-form-error,
+.student-manual-form .student-form-success {
+    margin-top: 16px;
+}
+
+@keyframes student-modal-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes student-modal-rise-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 650px) {
+    .student-manual-backdrop {
+        align-items: end;
+        padding: 10px;
+    }
+
+    .student-manual-form {
+        width: 100%;
+        max-height: calc(100dvh - 20px);
+        border-radius: 16px;
+    }
+
+    .student-manual-modal-top {
+        grid-template-columns: 40px minmax(0, 1fr) 32px;
+        gap: 10px;
+        padding: 18px 16px 15px;
+    }
+
+    .student-manual-modal-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+    }
+
+    .student-manual-form-heading h3 {
+        font-size: 17px;
+    }
+
+    .student-manual-form-body {
+        padding: 16px;
+    }
+
+    .student-manual-form-meta {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .student-manual-form-meta small {
+        text-align: left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .student-manual-backdrop,
+    .student-manual-form {
+        animation: none;
+    }
+}
