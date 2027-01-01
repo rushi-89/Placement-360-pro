@@ -111,6 +111,7 @@ const studentId = req.user.id;
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
+                twelfthPercentage: student.twelfthPercentage ?? null,
                 skills: student.skills,
                 resumeSkills: student.resumeSkills || [],
                 githubSkills: student.githubSkills || [],
@@ -159,7 +160,7 @@ export const getMyStudentProfile = async (req, res) => {
         }
 
         const student = await Student.findById(studentId).select(
-            "name email collegeName +photo branch graduationYear cgpa skills platforms resumeSkills githubSkills activeResumeId"
+            "name email collegeName +photo branch graduationYear cgpa twelfthPercentage skills platforms resumeSkills githubSkills activeResumeId"
         );
         if (!student) {
             return res.status(404).json({ success: false, message: "Student not found." });
@@ -175,6 +176,7 @@ export const getMyStudentProfile = async (req, res) => {
                 branch: student.branch,
                 graduationYear: student.graduationYear,
                 cgpa: student.cgpa,
+                twelfthPercentage: student.twelfthPercentage ?? null,
                 skills: student.skills || [],
                 platforms: student.platforms || [],
                 resumeSkills: student.resumeSkills || [],
@@ -191,7 +193,7 @@ export const updateStudentProfile = async (req, res) => {
     try {
         const studentId = req.user.id;
 
-        const { name, cgpa, skills, platforms, collegeName, photo } = req.body;
+        const { name, cgpa, twelfthPercentage, skills, platforms, collegeName, photo } = req.body;
 
         if (req.body.branch !== undefined || req.body.graduationYear !== undefined) {
             return res.status(403).json({
@@ -250,6 +252,14 @@ export const updateStudentProfile = async (req, res) => {
                 return res.status(400).json({ success: false, message: "CGPA must be a number between 0 and 10." });
             }
             student.cgpa = value;
+        }
+
+        if (twelfthPercentage !== undefined) {
+            const value = twelfthPercentage === null || twelfthPercentage === "" ? null : Number(twelfthPercentage);
+            if (value !== null && (!Number.isFinite(value) || value < 0 || value > 100)) {
+                return res.status(400).json({ success: false, message: "12th percentage must be a number between 0 and 100." });
+            }
+            student.twelfthPercentage = value;
         }
 
         if (skills !== undefined) {
