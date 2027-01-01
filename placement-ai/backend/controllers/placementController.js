@@ -1960,7 +1960,7 @@ export async function getStudentPlacementDrives(req, res) {
             const application = applicationMap.get(String(drive._id));
             return { ...drive, eligibility: checkDriveEligibility(drive, student), application: application || null };
         });
-        return res.status(200).json({ success: true, student: { branch: student.branch, graduationYear: student.graduationYear, cgpa: student.cgpa, skills: student.skills }, count: result.length, drives: result });
+        return res.status(200).json({ success: true, student: { branch: student.branch, graduationYear: student.graduationYear, cgpa: student.cgpa, twelfthPercentage: student.twelfthPercentage, resumeSkills: student.resumeSkills || [] }, count: result.length, drives: result });
     } catch (error) {
         console.error("Student placement drives error:", error);
         return res.status(500).json({ success: false, message: "Failed to load placement drives." });
