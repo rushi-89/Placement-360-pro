@@ -50,24 +50,18 @@ function AIInterview() {
     const departmentOptions = DEPARTMENT_INTERVIEW_OPTIONS[department];
     const resumeSkills = Array.isArray(student.resumeSkills) ? student.resumeSkills : [];
     const profileSkills = Array.isArray(student.skills) ? student.skills : [];
-    const [role, setRole] = useState(departmentOptions?.roles[0] || "");
-    const [skills, setSkills] = useState(() => {
-        const preferred = resumeSkills.length
-            ? resumeSkills
-            : profileSkills.length
-                ? profileSkills
-                : departmentOptions?.skills || [];
-        return [...new Set(preferred.map(skill => String(skill).trim()).filter(Boolean))].slice(0, 10);
-    });
+    const [role, setRole] = useState("");
+    // Suggestions are displayed separately; students must explicitly select every skill.
+    const [skills, setSkills] = useState([]);
     const [roleSearch, setRoleSearch] = useState("");
     const [skillSearch, setSkillSearch] = useState("");
     const [roleMatches, setRoleMatches] = useState(() => ALL_ROLES.slice(0, 8));
     const [skillMatches, setSkillMatches] = useState(() => departmentOptions?.skills.slice(0, 10) || ALL_SKILLS.slice(0, 10));
     const [catalogLoading, setCatalogLoading] = useState(false);
     const [catalogError, setCatalogError] = useState("");
-    const [difficulty, setDifficulty] = useState("medium");
-    const [totalQuestions, setTotalQuestions] = useState(5);
-    const [interviewMode, setInterviewMode] = useState("text");
+    const [difficulty, setDifficulty] = useState("");
+    const [totalQuestions, setTotalQuestions] = useState("");
+    const [interviewMode, setInterviewMode] = useState("");
     const [loading, setLoading] = useState(false);
     const [activeResume, setActiveResume] = useState(null);
     const [resumeCheckLoading, setResumeCheckLoading] = useState(true);
@@ -80,7 +74,7 @@ function AIInterview() {
                 if (!active) return;
                 const resume = data.activeResume || null;
                 setActiveResume(resume);
-                setUseResumeContext(Boolean(resume?._id));
+                setUseResumeContext(false);
             })
             .catch(() => {
                 if (active) {
@@ -148,15 +142,6 @@ function AIInterview() {
         return () => { clearTimeout(timer); controller.abort(); };
     }, [skillSearch, skills]);
 
-    const loadOccupationSkills = async code => {
-        if (!code) return;
-        try {
-            const result = await apiRequest(`/career/roles/${encodeURIComponent(code)}/skills`);
-            const related = (result.skills || []).map(item => item.label).filter(Boolean);
-            setSkills(previous => [...new Set([...related.slice(0, 10), ...previous])].slice(0, 15));
-        } catch (error) { setCatalogError(error.message || "Could not load skills for this role."); }
-    };
-
     const addSkill = value => {
         const skill = String(value || "").trim();
         if (!skill || skills.some(item => item.toLowerCase() === skill.toLowerCase()) || skills.length >= 15) return;
@@ -170,8 +155,8 @@ function AIInterview() {
             alert("Your saved student profile does not have a supported branch. Please update your branch in My Profile.");
             return;
         }
-        if (!role.trim() || skills.length === 0) {
-            alert("Enter a target role and select at least one skill.");
+        if (!role.trim() || skills.length === 0 || !difficulty || !totalQuestions || !interviewMode) {
+            alert("Please select a target role, at least one skill, difficulty, question count, and interview experience.");
             return;
         }
         try {
@@ -184,14 +169,14 @@ function AIInterview() {
             if (interviewMode === "voice") {
                 const data = await apiRequest("/interviews/voice/start", {
                     method: "POST",
-                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions, useResumeContext })
+                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext })
                 });
                 navigate("/voice-interview-session", { state: data });
                 return;
             }
             const data = await apiRequest("/interviews/start", {
                 method: "POST",
-                body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions, useResumeContext })
+                body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext })
             });
             navigate("/interview-session", {
                 state: {
@@ -238,21 +223,21 @@ function AIInterview() {
                         {catalogError && <p className="career-catalog-error" role="status">{catalogError}</p>}
                         {department ? <>
                             <div className="form-group interview-search-group">
-                                <label htmlFor="interview-role-search">Target Job Role</label>
+                                <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
                                 {catalogLoading && <InterviewSearchSkeleton />}
                                 {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label="Matching job roles">
-                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); if (option.code) loadOccupationSkills(option.code); }}>{option.label}</button>)}
+                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label);  }}>{option.label}</button>)}
                                 </div>}
-                                <small>Suggestions use ESCO when available, with built-in engineering role suggestions as backup. You can also enter your own role.</small>
+                                <small>Choose a suggested role or type your own. Suggestions are not selected until you click one.</small>
                             </div>
                             <div className="form-group interview-search-group">
-                                <label htmlFor="interview-skill-search">Skills to Assess</label>
+                                <label htmlFor="interview-skill-search">Skills to Assess <span className="interview-required-mark">*</span></label>
                                 <div className="interview-skill-entry">
                                     <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
                                     <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
-                                <small>Search ESCO skills when available, or use built-in suggestions from engineering branches and add a custom skill. Selecting a role can automatically add its associated skills when ESCO is available.</small>
+                                <small>Search or choose skills for this interview. Skills are never preselected; click a suggestion or add a custom skill to include it.</small>
                                 {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
                                 <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
                                     {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
@@ -261,14 +246,16 @@ function AIInterview() {
                                 <div className="selected-interview-skills">
                                     {skills.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>×</button></span>)}
                                 </div>
+                                {skills.length === 0 && <p className="interview-selection-hint">No skills selected yet. Choose at least one skill to continue.</p>}
                                 <small>{skills.length}/15 skills selected</small>
                             </div>
                             <div className="form-row">
-                                <div className="form-group"><label>Difficulty Level</label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
-                                <div className="form-group"><label>Number of Questions</label><select value={totalQuestions} onChange={event => setTotalQuestions(Number(event.target.value))}>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
+                                <div className="form-group"><label>Difficulty Level <span className="interview-required-mark">*</span></label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="" disabled>Select difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
+                                <div className="form-group"><label>Number of Questions <span className="interview-required-mark">*</span></label><select value={totalQuestions} onChange={event => setTotalQuestions(event.target.value ? Number(event.target.value) : "")}><option value="" disabled>Select question count</option>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
                             </div>
                             <div className="interview-mode-picker">
-                                <h3>Interview experience</h3>
+                                <h3>Interview experience <span className="interview-required-mark">*</span></h3>
+                                <p className="interview-selection-hint">Choose how you want to practise. No interview mode is selected by default.</p>
                                 <div className="interview-mode-options">
                                     <button type="button" className={interviewMode === "text" ? "active" : ""} onClick={() => setInterviewMode("text")}>
                                         <strong>Text interview</strong><span>Type answers as usual</span>
@@ -287,8 +274,9 @@ function AIInterview() {
                                 <p>Difficulty: {difficulty}</p>
                                 <p>Total questions: {totalQuestions}</p>
                             </div>
+                            <p className="interview-setup-required-note">To start, choose a target role, add at least one skill, select a difficulty and question count, and choose text or voice.</p>
                             <p className="interview-privacy-note">Your answers are processed for assessment. Conversation transcripts are not retained; only scores and concise feedback are saved.</p>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || !role.trim() || skills.length === 0}>Start Personalised AI Interview →</button>
+                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || !role.trim() || skills.length === 0 || !difficulty || !totalQuestions || !interviewMode}>Start Personalised AI Interview →</button>
                         </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
                     </div>
                 </main>
