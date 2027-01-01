@@ -526,7 +526,7 @@ export const createStudent = async (req, res) => {
         const lastName = String(req.body.lastName || "").trim();
         const name = [firstName, middleName, lastName].filter(Boolean).join(" ");
         const email = String(req.body.email || "").trim().toLowerCase();
-        const phoneNumber = String(req.body.phoneNumber || "").replace(/[\\s()-]/g, "");
+        const phoneNumber = String(req.body.phoneNumber || "").replace(/[\s()-]/g, "");
         const rawBranch = String(req.body.branch || "").trim();
         const branch = normalizeImportBranch(rawBranch);
         const cgpaText = String(req.body.cgpa ?? "").trim();
@@ -573,13 +573,13 @@ export const createStudent = async (req, res) => {
                 message: "The full student name must be 100 characters or fewer."
             });
         }
-        if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+        if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return res.status(400).json({
                 success: false,
                 message: "A valid college email address is required."
             });
         }
-        if (!/^\\+?\\d{10,15}$/.test(phoneNumber)) {
+        if (!/^\+?\d{10,15}$/.test(phoneNumber)) {
             return res.status(400).json({
                 success: false,
                 message: "A valid phone number is required (10–15 digits; country code is allowed)."
@@ -600,13 +600,13 @@ export const createStudent = async (req, res) => {
                 message: "CGPA is required and must be a number between 0 and 10."
             });
         }
-        if (yearGapText === "" || !/^\\d+$/.test(yearGapText) || !Number.isInteger(yearGap) || yearGap < 0 || yearGap > 20) {
+        if (yearGapText === "" || !/^\d+$/.test(yearGapText) || !Number.isInteger(yearGap) || yearGap < 0 || yearGap > 20) {
             return res.status(400).json({
                 success: false,
                 message: "Year gap is required and must be a whole number between 0 and 20 (enter 0 for no gap)."
             });
         }
-        if (!/^\\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+        if (!/^\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
             return res.status(400).json({
                 success: false,
                 message: "Graduation year must be a four-digit year between 2000 and 2100."
@@ -639,7 +639,7 @@ export const createStudent = async (req, res) => {
             return res.status(409).json({ success: false, message: duplicate });
         }
 
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
         if (!frontendUrl) {
             return res.status(500).json({
                 success: false,
