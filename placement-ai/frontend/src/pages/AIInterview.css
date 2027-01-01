@@ -307,3 +307,61 @@
     font-weight: 800;
     letter-spacing: .15px;
 }
+
+
+.interview-custom-role-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border: 1px dashed #9bc9c8;
+    border-radius: 10px;
+    background: #f3faf9;
+}
+
+.interview-custom-role-option > div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.interview-custom-role-option strong {
+    color: #24545b;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.interview-custom-role-option span {
+    color: #6d858b;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.interview-custom-role-option button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 0 13px;
+    border: 1px solid #087f8c;
+    border-radius: 8px;
+    background: #087f8c;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: background .15s ease, transform .15s ease;
+}
+
+.interview-custom-role-option button:hover {
+    transform: translateY(-1px);
+    background: #066d78;
+}
+
+@media (max-width: 520px) {
+    .interview-custom-role-option {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}
