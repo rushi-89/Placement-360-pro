@@ -26,11 +26,11 @@ export const registerStudent = async (req, res) => {
         }
 
         // Check whether email already exists
-        const existingStudent = await Student.findOne({
-            email: email.toLowerCase()
-        });
+        const normalizedEmail = email.toLowerCase().trim();
+        const existingStudent = await Student.findOne({ email: normalizedEmail });
+        const existingFaculty = await Faculty.findOne({ email: normalizedEmail });
 
-        if (existingStudent) {
+        if (existingStudent || existingFaculty) {
             return res.status(409).json({
                 message: "Email is already registered"
             });
@@ -298,7 +298,7 @@ export const setStudentPassword = async (req, res) => {
 // Request a password-reset email for an active student account.
 // The response is intentionally identical whether or not the email exists.
 export const forgotStudentPassword = async (req, res) => {
-    const genericMessage = "If an active student account exists for that email, a password-reset link has been sent.";
+    const genericMessage = "If an active account exists for that email, a password-reset link has been sent.";
 
     try {
         const email = String(req.body.email || "").trim().toLowerCase();
