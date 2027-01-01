@@ -1,6 +1,7 @@
 import express from "express";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import Student from "../models/Student.js";
+import Faculty from "../models/Faculty.js";
 const router = express.Router();
 const feeds = {
  all:["https://techcrunch.com/feed/","https://www.theverge.com/rss/index.xml","https://feeds.arstechnica.com/arstechnica/index"],
@@ -37,7 +38,9 @@ router.get("/",protect,authorize("student","faculty"),async(req,res)=>{
  let selectedFeeds=feeds[category];
  let departments=[];
  if(req.user.role==="faculty"){
-  const faculty=await Student.findById(req.user.id).select("role branch branches").lean();
+  // Faculty accounts live in the Faculty collection. They were migrated out
+  // of Student while preserving their _id, so resolve faculty JWTs here.
+  const faculty=await Faculty.findById(req.user.id).select("role branch branches").lean();
   if(!faculty||faculty.role!=="faculty")return res.status(403).json({message:"Faculty access required."});
   departments=[...new Set([...(faculty.branches||[]),faculty.branch].filter(Boolean))];
   if(!departments.length)return res.status(400).json({message:"No department is assigned to your faculty account."});
