@@ -198,9 +198,61 @@ export async function finishLiveKitVoiceInterview(req, res) {
             return res.status(400).json({ success: false, message: "This is not an active LiveKit voice interview." });
         }
         if (!interview.completed) {
+            const transcript = Array.isArray(req.body?.transcript) ? req.body.transcript.slice(0, 200) : [];
+            const pairs = [];
+            let pendingQuestion = "";
+
+            for (const entry of transcript) {
+                const text = String(entry?.text || "").trim();
+                if (!text) continue;
+                if (entry.speaker === "interviewer") {
+                    pendingQuestion = pendingQuestion ? `${pendingQuestion} ${text}` : text;
+                } else if (entry.speaker === "student" && pendingQuestion) {
+                    pairs.push({ question: pendingQuestion.slice(0, 2000), answer: text.slice(0, 4000) });
+                    pendingQuestion = "";
+                }
+            }
+
+            const scoreHistory = [];
+            for (const pair of pairs.slice(0, interview.totalQuestions)) {
+                const evaluation = await evaluateAnswer({
+                    question: pair.question,
+                    expectedConcepts: interview.skills,
+                    department: interview.department,
+                    role: interview.role,
+                    resumeContext: interview.resumeContext,
+                    studentAnswer: pair.answer
+                });
+                scoreHistory.push(scoreSummary(evaluation));
+            }
+
             await livekitPost(config, "RoomService/DeleteRoom", { room: interview.livekitRoomName });
+
+            if (scoreHistory.length) {
+                const average = field => Math.round(
+                    scoreHistory.reduce((sum, item) => sum + Number(item.evaluation?.[field] || 0), 0) / scoreHistory.length
+                );
+                interview.history = scoreHistory;
+                interview.averageScore = average("score");
+                interview.technicalSkillsScore = average("technicalSkillsScore");
+                interview.communicationScore = average("communicationScore");
+                interview.completed = true;
+                interview.currentQuestion = null;
+                await interview.save();
+                console.info("[LiveKit] Results evaluated from client transcription", {
+                    interviewId: String(interview._id),
+                    evaluatedResponses: scoreHistory.length
+                });
+            }
         }
-        return res.status(202).json({ success: true, message: "Interview ending. Results will appear when LiveKit sends the completion payload.", completed: interview.completed });
+        return res.status(202).json({
+            success: true,
+            message: interview.completed
+                ? "Interview ended and results saved."
+                : "Interview ended. Waiting for the LiveKit completion callback; structured answers or transcription are required for scores.",
+            completed: interview.completed,
+            evaluatedResponses: interview.history?.length || 0
+        });
     } catch (error) {
         console.error("[LiveKit] Finish voice interview failed:", error);
         return res.status(502).json({ success: false, message: error.message || "Could not end the LiveKit interview." });
