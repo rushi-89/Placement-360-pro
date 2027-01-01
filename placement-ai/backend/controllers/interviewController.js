@@ -182,11 +182,11 @@ const studentId = req.user.id;
 
 
 const getVideoSdkConfig = () => {
-    const { VIDEOSDK_API_KEY, VIDEOSDK_SECRET, VIDEOSDK_AGENT_ID, VIDEOSDK_AGENT_VERSION_TAG } = process.env;
+    const { VIDEOSDK_API_KEY, VIDEOSDK_SECRET, VIDEOSDK_AGENT_ID, VIDEOSDK_AGENT_VERSION_TAG, VIDEOSDK_AGENT_VERSION_ID } = process.env;
     if (!VIDEOSDK_API_KEY || !VIDEOSDK_SECRET || !VIDEOSDK_AGENT_ID) {
         throw new Error("Video interview is not configured. Please contact the placement administrator.");
     }
-    return { apiKey: VIDEOSDK_API_KEY, secret: VIDEOSDK_SECRET, agentId: VIDEOSDK_AGENT_ID, versionTag: VIDEOSDK_AGENT_VERSION_TAG };
+    return { apiKey: VIDEOSDK_API_KEY, secret: VIDEOSDK_SECRET, agentId: VIDEOSDK_AGENT_ID, versionTag: VIDEOSDK_AGENT_VERSION_TAG, versionId: VIDEOSDK_AGENT_VERSION_ID };
 };
 
 const createVideoSdkToken = (roomId, participantId, secret, apiKey) => jwt.sign({
@@ -253,11 +253,15 @@ export async function startVoiceInterview(req, res) {
         });
         const participantId = String(studentId);
         const token = createVideoSdkToken(roomId, participantId, config.secret, config.apiKey);
-        console.info("[VoiceInterview] Dispatching agent", { agentId: config.agentId, versionTag: config.versionTag || "latest deployed", roomId });
-        const dispatch = await videoSdkRequest("agent/dispatch", managementToken, {
+        console.info("[VoiceInterview] Dispatching agent", { agentId: config.agentId, versionTag: config.versionTag || "latest deployed", versionId: config.versionId || "not set", roomId });
+        // A dashboard agent with a known version ID goes through the general route, which requires that ID.
+        const dispatchPath = config.versionId ? "agent/general/dispatch" : "agent/dispatch";
+        const dispatch = await videoSdkRequest(dispatchPath, managementToken, {
             meetingId: roomId,
             agentId: config.agentId,
-            ...(config.versionTag && { versionTag: config.versionTag }),
+            ...(config.versionId
+                ? { versionId: config.versionId }
+                : config.versionTag && { versionTag: config.versionTag }),
             metadata: { variables: [
                 { name: "role", value: selectedRole },
                 { name: "branch", value: departmentProfile.department },
