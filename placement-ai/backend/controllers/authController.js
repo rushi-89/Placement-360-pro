@@ -1,6 +1,7 @@
 
 import Student from "../models/Student.js";
 import Faculty from "../models/Faculty.js";
+import PlacementOfficer from "../models/PlacementOfficer.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "crypto";
@@ -29,8 +30,9 @@ export const registerStudent = async (req, res) => {
         const normalizedEmail = email.toLowerCase().trim();
         const existingStudent = await Student.findOne({ email: normalizedEmail });
         const existingFaculty = await Faculty.findOne({ email: normalizedEmail });
+        const existingPlacementOfficer = await PlacementOfficer.findOne({ email: normalizedEmail });
 
-        if (existingStudent || existingFaculty) {
+        if (existingStudent || existingFaculty || existingPlacementOfficer) {
             return res.status(409).json({
                 message: "Email is already registered"
             });
@@ -84,6 +86,7 @@ export const loginUser = async (req, res) => {
         // Find user and explicitly include password
         const normalizedEmail = email.toLowerCase().trim();
         const user = await Faculty.findOne({ email: normalizedEmail }).select("+password")
+            || await PlacementOfficer.findOne({ email: normalizedEmail }).select("+password")
             || await Student.findOne({ email: normalizedEmail }).select("+password");
 
         console.log("USER FOUND:", !!user);
@@ -179,7 +182,8 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        const accountModel = req.user.role === "faculty" ? Faculty : Student;
+        const accountModel = req.user.role === "faculty" ? Faculty
+            : req.user.role === "placementOfficer" ? PlacementOfficer : Student;
         const student = await accountModel.findById(req.user.id).select("+password");
 
         if (!student) {
@@ -258,6 +262,9 @@ export const setStudentPassword = async (req, res) => {
         const student = await Faculty.findOne({
             activationTokenHash: tokenHash, activationTokenExpires: { $gt: new Date() }, isActive: true
         }).select("+activationTokenHash +activationTokenExpires +password")
+            || await PlacementOfficer.findOne({
+                activationTokenHash: tokenHash, activationTokenExpires: { $gt: new Date() }, isActive: true
+            }).select("+activationTokenHash +activationTokenExpires +password")
             || await Student.findOne({
                 activationTokenHash: tokenHash, activationTokenExpires: { $gt: new Date() },
                 role: "student", isActive: true
@@ -308,6 +315,8 @@ export const forgotStudentPassword = async (req, res) => {
 
         const student = await Faculty.findOne({ email, isActive: true })
             .select("+passwordResetTokenHash +passwordResetExpires")
+            || await PlacementOfficer.findOne({ email, isActive: true })
+                .select("+passwordResetTokenHash +passwordResetExpires")
             || await Student.findOne({ email, role: "student", isActive: true })
                 .select("+passwordResetTokenHash +passwordResetExpires");
 
@@ -376,6 +385,9 @@ export const resetStudentPassword = async (req, res) => {
         const student = await Faculty.findOne({
             passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() }, isActive: true
         }).select("+passwordResetTokenHash +passwordResetExpires +password")
+            || await PlacementOfficer.findOne({
+                passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() }, isActive: true
+            }).select("+passwordResetTokenHash +passwordResetExpires +password")
             || await Student.findOne({
                 passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() },
                 role: "student", isActive: true
