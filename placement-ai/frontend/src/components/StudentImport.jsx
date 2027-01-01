@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { apiRequest } from "../services/api";
 import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 import "./StudentImport.css";
@@ -388,7 +389,7 @@ const StudentImport = ({ onImportSuccess }) => {
                 </article>
             </div>
 
-            {showManualForm && (
+            {showManualForm && createPortal((
                 <div
                     className="student-manual-backdrop"
                     onMouseDown={(event) => {
@@ -600,7 +601,7 @@ const StudentImport = ({ onImportSuccess }) => {
                         </div>
                     </section>
                 </div>
-            )}
+                ), document.body)}
         </div>
     );
 };
