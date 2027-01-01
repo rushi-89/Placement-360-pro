@@ -107,7 +107,7 @@ const studentId = req.user.id;
         const requestedSkills = Array.isArray(skills)
             ? [...new Set(skills.map(skill => String(skill || "").trim()).filter(Boolean))]
             : [];
-        const selectedSkills = requestedSkills.slice(0, 15).map(skill => skill.slice(0, 80));
+        const selectedSkills = requestedSkills.map(skill => skill.slice(0, 80));
         const selectedRole = String(role || "").trim().slice(0, 100);
 
         // Validate interview details
@@ -225,7 +225,7 @@ export async function startVoiceInterview(req, res) {
         }
         const selectedRole = String(role || "").trim().slice(0, 100);
         const selectedSkills = Array.isArray(skills)
-            ? [...new Set(skills.map(value => String(value || "").trim()).filter(Boolean))].slice(0, 15).map(value => value.slice(0, 80))
+            ? [...new Set(skills.map(value => String(value || "").trim()).filter(Boolean))].map(value => value.slice(0, 80))
             : [];
         if (!selectedRole || !selectedSkills.length) {
             return res.status(400).json({ success: false, message: "Enter a target role and select at least one skill." });
