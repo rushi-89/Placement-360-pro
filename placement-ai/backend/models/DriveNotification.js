@@ -9,9 +9,10 @@ const driveNotificationSchema = new mongoose.Schema({
     },
     recipientId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: "Student",
+        refPath: "recipientModel",
         required: true
     },
+    recipientModel: { type: String, enum: ["Student", "Faculty"], default: "Student" },
     recipientRole: {
         type: String,
         enum: ["student", "faculty"],
