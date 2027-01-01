@@ -28,6 +28,14 @@ const makeRoomAdminToken = (config, roomName) => jwt.sign(
     { algorithm: "HS256", issuer: config.apiKey, subject: config.apiKey, expiresIn: "5m" }
 );
 
+// LiveKit DeleteRoom requires roomCreate, not roomAdmin.
+// Keep this grant separate from the room-scoped admin token used for agent dispatch.
+const makeRoomCreateToken = (config) => jwt.sign(
+    { video: { roomCreate: true } },
+    config.apiSecret,
+    { algorithm: "HS256", issuer: config.apiKey, subject: config.apiKey, expiresIn: "5m" }
+);
+
 const makeParticipantToken = (config, roomName, identity, name) => jwt.sign(
     {
         video: {
@@ -47,7 +55,7 @@ async function livekitPost(config, path, body) {
     const response = await fetch(`${config.host}/twirp/livekit.${path}`, {
         method: "POST",
         headers: {
-            Authorization: `Bearer ${makeRoomAdminToken(config, body.room)}`,
+            Authorization: `Bearer ${path === "RoomService/DeleteRoom" ? makeRoomCreateToken(config) : makeRoomAdminToken(config, body.room)}`,
             "Content-Type": "application/json"
         },
         body: JSON.stringify(body)
