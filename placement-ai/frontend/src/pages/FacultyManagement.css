@@ -28,3 +28,171 @@
 .faculty-edit-button{padding:7px 12px;border:1px solid #d7e4f5;border-radius:7px;background:#f5f9ff;color:#2c66b8;font-size:11px;font-weight:750;cursor:pointer}
 .faculty-edit-button:hover{border-color:#8fb3e8;background:#eaf3ff}
 @media(max-width:750px){.faculty-form-heading{flex-direction:column}.faculty-department-selection{grid-column:auto}.faculty-form-actions{grid-column:auto;flex-wrap:wrap}.faculty-list-heading{align-items:flex-start;gap:10px}.faculty-list-heading>span{display:none}}
+
+
+/* One-time faculty password setup link shown after a successful add. */
+.faculty-invite-result {
+    position: relative;
+    display: grid;
+    grid-template-columns: 42px minmax(0, 1fr) 30px;
+    align-items: start;
+    gap: 15px;
+    margin: 0 0 22px;
+    padding: 20px 22px;
+    border: 1px solid #cfe0f7;
+    border-radius: 15px;
+    background: linear-gradient(115deg, #f1f7ff 0%, #f8faff 58%, #f4f2ff 100%);
+    box-shadow: 0 6px 20px rgba(47, 91, 151, 0.07);
+}
+
+.faculty-invite-result-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #c9e9d8;
+    border-radius: 12px;
+    background: #e4f8ed;
+    color: #168052;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.faculty-invite-result-content {
+    min-width: 0;
+}
+
+.faculty-invite-eyebrow {
+    color: #5879ac;
+    font-size: 9px;
+    font-weight: 850;
+    letter-spacing: 1.25px;
+}
+
+.faculty-invite-result-content h2 {
+    margin: 5px 0 6px;
+    color: #1c3455;
+    font-size: 18px;
+    font-weight: 780;
+    letter-spacing: -0.3px;
+}
+
+.faculty-invite-result-content > p {
+    margin: 0;
+    color: #667b98;
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.faculty-invite-result-content > p strong {
+    color: #3c577d;
+    font-weight: 750;
+}
+
+.faculty-invite-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 13px;
+}
+
+.faculty-set-password-link,
+.faculty-copy-link-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 37px;
+    box-sizing: border-box;
+    padding: 9px 13px;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 750;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.faculty-set-password-link {
+    border: 1px solid #245fc4;
+    background: #2868cf;
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(40, 104, 207, 0.16);
+}
+
+.faculty-set-password-link:hover {
+    background: #1f57b3;
+    color: #fff;
+}
+
+.faculty-copy-link-button {
+    border: 1px solid #ccdaed;
+    background: #fff;
+    color: #385d91;
+}
+
+.faculty-copy-link-button:hover {
+    border-color: #9ebbe4;
+    background: #f5f9ff;
+}
+
+.faculty-invite-result-content > small {
+    display: block;
+    margin-top: 10px;
+    color: #8191a8;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.faculty-invite-result-content .faculty-invite-link-note {
+    margin-top: 10px;
+    color: #8a6a2d;
+}
+
+.faculty-invite-dismiss {
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    border: 1px solid #dce5f1;
+    border-radius: 8px;
+    background: rgba(255,255,255,.8);
+    color: #72839a;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.faculty-invite-dismiss:hover {
+    background: #fff;
+    color: #294e80;
+}
+
+@media (max-width: 600px) {
+    .faculty-invite-result {
+        grid-template-columns: 34px minmax(0, 1fr) 27px;
+        gap: 10px;
+        padding: 16px 14px;
+    }
+
+    .faculty-invite-result-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+    }
+
+    .faculty-invite-result-content h2 {
+        font-size: 16px;
+    }
+
+    .faculty-invite-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .faculty-set-password-link,
+    .faculty-copy-link-button {
+        width: 100%;
+    }
+}
