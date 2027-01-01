@@ -166,7 +166,7 @@ async function fetchProjectContext(projectUrlValue, suppliedDescription, branch)
         if (!description) throw new Error(`Could not automatically read this project link: ${error.message} Add a short project description and try again.`);
     }
 
-    const brief = [fetchedText, description].filter(Boolean).join("\\n\\nStudent-provided additional context:\\n");
+    const brief = [fetchedText, description].filter(Boolean).join("\n\nStudent-provided additional context:\n");
     if (!brief.trim()) throw new Error("No readable project details were found. Add a short project description before starting Project Defence.");
     return {
         url: url.toString().slice(0, 1000),
