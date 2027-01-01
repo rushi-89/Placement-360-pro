@@ -119,7 +119,7 @@ const studentSchema = new mongoose.Schema(
 
         role: {
             type: String,
-            enum: ["student", "faculty", "placementOfficer", "admin"],
+            enum: ["student", "admin"],
             default: "student"
         },
 
