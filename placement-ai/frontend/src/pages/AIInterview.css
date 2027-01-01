@@ -297,3 +297,13 @@
 .ai-interview-page .form-row select:invalid {
     color: #849499;
 }
+
+
+.interview-suggestion-context {
+    display: block;
+    margin: 12px 0 8px;
+    color: #55767c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .15px;
+}
