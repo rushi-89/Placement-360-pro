@@ -33,7 +33,11 @@ const interviewSchema = new mongoose.Schema(
         livekitJobId: { type: String, default: "" },
         voiceSummary: { type: String, default: "" },
         integrityMonitoringEnabled: { type: Boolean, default: false },
-        integrityReport: { type: mongoose.Schema.Types.Mixed, default: null }
+        integrityReport: { type: mongoose.Schema.Types.Mixed, default: null },
+        projectDefenceEnabled: { type: Boolean, default: false },
+        projectUrl: { type: String, default: "" },
+        projectTitle: { type: String, default: "" },
+        projectContext: { type: String, default: "", select: false }
     },
     { timestamps: true }
 );
