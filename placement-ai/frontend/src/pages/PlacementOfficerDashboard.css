@@ -33,8 +33,32 @@
 .dashboard-hero h1 { margin: 15px 0 10px; font-size: clamp(26px, 3vw, 36px); line-height: 1.2; letter-spacing: -1.2px; }
 .dashboard-hero h1 span { color: #91caff; }
 .dashboard-hero p { max-width: 620px; margin: 0; color: #c5d4eb; font-size: 14px; line-height: 1.7; }
-.hero-action { display: inline-flex; align-items: center; gap: 15px; padding: 14px 18px; border-radius: 10px; background: #75baff; color: #10213c; text-decoration: none; font-size: 13px; font-weight: 800; white-space: nowrap; transition: .2s; }
-.hero-action:hover { background: #a1d2ff; transform: translateY(-2px); }
+.placement-dashboard .hero-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 18px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: #10858d;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(16, 133, 141, .16);
+    transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.placement-dashboard .hero-action:hover {
+    background: #0b747c;
+    color: #ffffff;
+    box-shadow: 0 5px 12px rgba(16, 133, 141, .22);
+    transform: translateY(-1px);
+}
+.placement-dashboard .hero-action:focus-visible {
+    outline: 3px solid rgba(16, 133, 141, .28);
+    outline-offset: 3px;
+}
 .dashboard-section { margin-bottom: 32px; }
 .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
 .section-kicker { color: #6782a8; font-size: 10px; font-weight: 800; letter-spacing: 1.6px; }
