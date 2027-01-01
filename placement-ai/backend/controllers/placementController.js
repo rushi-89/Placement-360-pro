@@ -2147,6 +2147,35 @@ export async function updatePlacementApplicationStatus(req, res) {
 async function dispatchPlacementDriveAnnouncement(drive) {
     const driveId = String(drive._id);
     console.info("[DriveAnnouncement] Dispatch started", { driveId, companyName: drive.companyName, status: drive.status });
+    // In-app placement announcements are broadcast to every active student account,
+    // regardless of branch, graduation year, or the drive's eligibility filters.
+    const allActiveStudents = await Student.find({ role: "student", isActive: true }).select("_id branch");
+    const studentNotifications = allActiveStudents.map(student => ({
+        driveId: drive._id,
+        recipientId: student._id,
+        recipientModel: "Student",
+        recipientRole: "student",
+        kind: "student_announcement",
+        department: "",
+        title: drive.companyName + " placement drive",
+        message: "A new placement opportunity from " + drive.companyName + " for " + drive.jobRole + " has been announced. Open Placement 360 to review the details and check your individual eligibility."
+    }));
+    let inAppNotificationsCreated = 0;
+    if (studentNotifications.length) {
+        try {
+            const inserted = await DriveNotification.insertMany(studentNotifications, { ordered: false });
+            inAppNotificationsCreated = inserted.length;
+        } catch (error) {
+            inAppNotificationsCreated = error.insertedDocs?.length || error.result?.nInserted || 0;
+            if (error.code !== 11000 && !error.writeErrors) {
+                console.error("[DriveAnnouncement] Student in-app notification persistence error", error);
+            }
+        }
+    }
+    console.info("[DriveAnnouncement] In-app student notifications created", {
+        driveId, activeStudentAccounts: allActiveStudents.length, inAppNotificationsCreated
+    });
+
     const students = await Student.find({ role: "student", email: { $exists: true, $ne: "" } }).select("name email branch graduationYear");
     const eligibleBranches = normalizeDepartmentList(drive.eligibleBranches || []);
     const eligibleGraduationYears = Array.isArray(drive.graduationYears) ? drive.graduationYears.map(Number).filter(Number.isInteger) : [];
@@ -2176,6 +2205,7 @@ async function dispatchPlacementDriveAnnouncement(drive) {
     console.info("[DriveAnnouncement] Recipients resolved", {
         driveId, studentRecords: students.length, eligibleBranches, eligibleGraduationYears,
         studentRecipients: finalYearStudents.length,
+        inAppStudentRecipients: allActiveStudents.length,
         facultyRecords: facultyRecords.length, facultyRecipients: facultyTargets.length
     });
     const title = drive.companyName + " placement drive";
