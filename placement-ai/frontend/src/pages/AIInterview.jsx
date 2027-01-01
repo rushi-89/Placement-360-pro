@@ -121,55 +121,55 @@ const ROLE_SKILL_SUGGESTIONS = {
 
 const ROLE_KEYWORD_SKILLS = [
     {
-        pattern: /\\b(ai|artificial intelligence|machine learning|ml engineer|genai|generative ai|deep learning|data scientist|computer vision|nlp)\\b/i,
+        pattern: /\b(ai|artificial intelligence|machine learning|ml engineer|genai|generative ai|deep learning|data scientist|computer vision|nlp)\b/i,
         skills: ["Python", "Programming Fundamentals", "Data Structures", "Algorithms", "Linear Algebra", "Probability and Statistics", "Machine Learning", "Deep Learning", "Neural Networks", "Data Preprocessing", "Model Evaluation", "SQL", "TensorFlow", "PyTorch", "Natural Language Processing", "Computer Vision", "Generative AI", "Prompt Engineering", "LLM Applications", "MLOps"]
     },
     {
-        pattern: /\\b(software|developer|frontend|front.end|backend|back.end|full.stack|web|application)\\b/i,
+        pattern: /\b(software|developer|frontend|front.end|backend|back.end|full.stack|web|application)\b/i,
         skills: ["Programming", "Data Structures", "Algorithms", "Object-Oriented Programming", "DBMS", "SQL", "Operating Systems", "Computer Networks", "Git and GitHub", "HTML", "CSS", "JavaScript", "React", "Node.js", "REST APIs", "Testing", "Debugging", "Problem Solving", "Software Engineering"]
     },
     {
-        pattern: /\\b(data engineer|data analyst|analytics|business intelligence|database)\\b/i,
+        pattern: /\b(data engineer|data analyst|analytics|business intelligence|database)\b/i,
         skills: ["SQL", "Python", "Excel", "Statistics", "Data Analysis", "Data Visualization", "Power BI", "Tableau", "DBMS", "Data Modelling", "ETL", "Data Warehousing", "Pandas", "NumPy", "Apache Spark", "Data Quality"]
     },
     {
-        pattern: /\\b(cloud|devops|site reliability|sre|platform engineer)\\b/i,
+        pattern: /\b(cloud|devops|site reliability|sre|platform engineer)\b/i,
         skills: ["Cloud Computing", "AWS", "Microsoft Azure", "Google Cloud", "Linux", "Networking", "Python", "Shell Scripting", "Docker", "Kubernetes", "CI/CD", "Git", "Infrastructure as Code", "Monitoring", "Security", "Terraform"]
     },
     {
-        pattern: /\\b(cyber|security|penetration|ethical hacking|information security)\\b/i,
+        pattern: /\b(cyber|security|penetration|ethical hacking|information security)\b/i,
         skills: ["Cybersecurity", "Computer Networks", "Linux", "Operating Systems", "Network Security", "Web Security", "Cryptography", "Ethical Hacking", "Penetration Testing", "Vulnerability Assessment", "Security Monitoring", "Incident Response", "Python", "Cloud Security"]
     },
     {
-        pattern: /\\b(embedded|firmware|iot|internet of things)\\b/i,
+        pattern: /\b(embedded|firmware|iot|internet of things)\b/i,
         skills: ["Embedded C", "C", "C++", "Microcontrollers", "Microprocessors", "Digital Electronics", "Computer Architecture", "RTOS", "Device Drivers", "Communication Protocols", "UART", "SPI", "I2C", "IoT", "PCB Design", "Python"]
     },
     {
-        pattern: /\\b(vlsi|semiconductor|chip design|asic|fpga)\\b/i,
+        pattern: /\b(vlsi|semiconductor|chip design|asic|fpga)\b/i,
         skills: ["Digital Electronics", "Analog Electronics", "VLSI", "CMOS Design", "Verilog", "SystemVerilog", "VHDL", "FPGA", "ASIC Design", "Static Timing Analysis", "Semiconductor Devices", "Computer Architecture", "EDA Tools"]
     },
     {
-        pattern: /\\b(network|telecom|telecommunication|wireless|5g)\\b/i,
+        pattern: /\b(network|telecom|telecommunication|wireless|5g)\b/i,
         skills: ["Computer Networks", "Network Protocols", "TCP/IP", "Routing and Switching", "Wireless Communication", "5G", "Communication Systems", "Signals and Systems", "RF Engineering", "Network Security", "Linux", "Python"]
     },
     {
-        pattern: /\\b(robotics|automation|simulation|simulink|control systems|mechatronics)\\b/i,
+        pattern: /\b(robotics|automation|simulation|simulink|control systems|mechatronics)\b/i,
         skills: ["Engineering Mathematics", "Programming", "Python", "MATLAB", "Simulink", "Control Systems", "Robotics", "Sensors and Actuators", "Microcontrollers", "Embedded Systems", "CAD", "Simulation and Modelling", "PLC", "Industrial Automation"]
     },
     {
-        pattern: /\\b(simulation|simulink|cae|finite element|mechanical|automotive)\\b/i,
+        pattern: /\b(simulation|simulink|cae|finite element|mechanical|automotive)\b/i,
         skills: ["Engineering Mechanics", "Engineering Mathematics", "MATLAB", "Simulink", "CAD", "CAE", "Finite Element Analysis", "ANSYS", "SolidWorks", "Thermodynamics", "Fluid Mechanics", "Machine Design", "Simulation and Modelling"]
     },
     {
-        pattern: /\\b(civil|structural|construction|site engineer|transportation)\\b/i,
+        pattern: /\b(civil|structural|construction|site engineer|transportation)\b/i,
         skills: ["Structural Analysis", "RCC Design", "Steel Structures", "Geotechnical Engineering", "Surveying", "AutoCAD", "Revit", "STAAD.Pro", "Construction Management", "Estimation and Costing", "Concrete Technology", "Project Planning"]
     },
     {
-        pattern: /\\b(electrical|power systems|ev systems|power electronics)\\b/i,
+        pattern: /\b(electrical|power systems|ev systems|power electronics)\b/i,
         skills: ["Circuit Theory", "Electrical Machines", "Power Systems", "Power Electronics", "Control Systems", "Electrical Measurements", "MATLAB", "Simulink", "Protection Systems", "Renewable Energy", "Electric Vehicles", "PLC"]
     },
     {
-        pattern: /\\b(chemical|process engineer|plant engineer)\\b/i,
+        pattern: /\b(chemical|process engineer|plant engineer)\b/i,
         skills: ["Chemical Process Calculations", "Mass Transfer", "Heat Transfer", "Fluid Mechanics", "Chemical Reaction Engineering", "Process Control", "Thermodynamics", "Process Equipment", "Plant Design", "Process Safety", "Quality Control"]
     }
 ];
@@ -189,17 +189,15 @@ const getLocalRoleSkills = (branch, targetRole) => {
     const normalizedRole = String(targetRole || "").trim().toLowerCase();
     const compactRole = normalizedRole.replace(/[^a-z0-9]+/g, " ").trim();
     const canonicalRole = ROLE_ALIASES[compactRole] || targetRole;
+    const normalizeTitle = value => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    const canonicalTitle = normalizeTitle(canonicalRole);
     const branchRoles = ROLE_SKILL_SUGGESTIONS[branch] || {};
 
-    const branchMatch = Object.keys(branchRoles).find(
-        name => name.toLowerCase() === String(canonicalRole).trim().toLowerCase()
-    );
+    const branchMatch = Object.keys(branchRoles).find(name => normalizeTitle(name) === canonicalTitle);
     if (branchMatch) return branchRoles[branchMatch];
 
     for (const roleProfiles of Object.values(ROLE_SKILL_SUGGESTIONS)) {
-        const crossBranchMatch = Object.keys(roleProfiles).find(
-            name => name.toLowerCase() === String(canonicalRole).trim().toLowerCase()
-        );
+        const crossBranchMatch = Object.keys(roleProfiles).find(name => normalizeTitle(name) === canonicalTitle);
         if (crossBranchMatch) return roleProfiles[crossBranchMatch];
     }
 
