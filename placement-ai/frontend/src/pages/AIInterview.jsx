@@ -242,6 +242,9 @@ function AIInterview() {
     const [totalQuestions, setTotalQuestions] = useState("");
     const [interviewMode, setInterviewMode] = useState("");
     const [enableIntegrityMonitoring, setEnableIntegrityMonitoring] = useState(false);
+    const [projectDefenceEnabled, setProjectDefenceEnabled] = useState(false);
+    const [projectUrl, setProjectUrl] = useState("");
+    const [projectDescription, setProjectDescription] = useState("");
     const [loading, setLoading] = useState(false);
     const [activeResume, setActiveResume] = useState(null);
     const [resumeCheckLoading, setResumeCheckLoading] = useState(true);
@@ -435,6 +438,14 @@ function AIInterview() {
             alert("Please select a target role, at least one skill, difficulty, question count, and interview experience.");
             return;
         }
+        if (projectDefenceEnabled && interviewMode !== "voice") {
+            alert("Project Defence currently requires Voice interview mode.");
+            return;
+        }
+        if (projectDefenceEnabled && !projectUrl.trim() && !projectDescription.trim()) {
+            alert("Add a public project link or a short project description for Project Defence.");
+            return;
+        }
         try {
             setLoading(true);
             if (!localStorage.getItem("token")) {
@@ -445,7 +456,7 @@ function AIInterview() {
             if (interviewMode === "voice") {
                 const data = await apiRequest("/interviews/voice/start", {
                     method: "POST",
-                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext, enableIntegrityMonitoring })
+                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext, enableIntegrityMonitoring, projectDefenceEnabled, projectUrl: projectUrl.trim(), projectDescription: projectDescription.trim() })
                 });
                 navigate("/voice-interview-session", { state: { ...data, enableIntegrityMonitoring } });
                 return;
@@ -555,6 +566,24 @@ function AIInterview() {
                                 </div>
                                 {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
                             </div>
+                            {interviewMode === "voice" && <section className="project-defence-opt-in">
+                                <label className="project-defence-toggle">
+                                    <input type="checkbox" checked={projectDefenceEnabled} onChange={event => setProjectDefenceEnabled(event.target.checked)} />
+                                    <span><strong>Include AI Project Defence</strong><small>Let the interviewer analyse your project and ask project-specific questions one by one.</small></span>
+                                </label>
+                                {projectDefenceEnabled && <>
+                                    <div className="form-group">
+                                        <label>Public project link</label>
+                                        <input type="url" value={projectUrl} onChange={event => setProjectUrl(event.target.value)} placeholder="GitHub, GitLab, Hackster, GrabCAD, MATLAB, Autodesk…" />
+                                        <small>For private projects or platforms that cannot be read automatically, add a short description below or upload/share accessible documentation in a future update.</small>
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Project description (optional fallback)</label>
+                                        <textarea rows={4} value={projectDescription} onChange={event => setProjectDescription(event.target.value)} placeholder="What problem does it solve? What did you build? Tools, components, methods, your contribution and results…" />
+                                    </div>
+                                    <p>The system will fetch a brief from supported public project pages. It will not sign in to accounts or access private repositories.</p>
+                                </>}
+                            </section>}
                             {interviewMode === "voice" && <section className="integrity-opt-in">
                                 <label className="integrity-opt-in-label">
                                     <input type="checkbox" checked={enableIntegrityMonitoring} onChange={event => setEnableIntegrityMonitoring(event.target.checked)} />
