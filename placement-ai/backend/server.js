@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import interviewRoutes from "./routes/interviewRoutes.js";
+import { receiveLiveKitAgentCompletion } from "./controllers/livekitInterviewController.js";
 import mlRoutes from "./routes/mlRoutes.js";
 import connectDB from "./config/db.js";
 import Student from "./models/Student.js";
@@ -23,7 +24,8 @@ import careerRoutes from "./routes/careerRoutes.js";
 const app = express();
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
+app.post("/api/webhooks/livekit/agent-complete", receiveLiveKitAgentCompletion);
 app.use("/api/auth", authRoutes);
 app.use("/api/placement", placementRoutes);
 app.use("/api/integrations/github", githubIntegrationRoutes);
