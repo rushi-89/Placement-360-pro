@@ -146,7 +146,10 @@ export default function FacultyDashboard() {
         { label: "Active accounts", value: stats.activeStudents ?? 0, note: "Ready to use the portal", icon: "✓", tone: "green" },
         { label: "Interviews taken", value: stats.interviews ?? 0, note: "Mock interviews attempted", icon: "◎", tone: "violet" },
         { label: "Completed interviews", value: stats.completedInterviews ?? 0, note: completion + "% completion rate", icon: "◷", tone: "amber" },
-        { label: "Average score", value: Number(stats.averageScore || 0).toFixed(1), suffix: "/100", note: "Across completed interviews", icon: "★", tone: "cyan" }
+        { label: "Average score", value: Number(stats.averageScore || 0).toFixed(1), suffix: "/100", note: "Across completed interviews", icon: "★", tone: "cyan" },
+        { label: "Placed students", value: data?.analytics?.placements?.placedStudents ?? 0, note: "In your assigned departments", icon: "✓", tone: "green" },
+        { label: "Final-year placement rate", value: Number(data?.analytics?.placements?.placementRate || 0).toFixed(1), suffix: "%", note: "Selected students / final-year cohort", icon: "↗", tone: "violet" },
+        { label: "Average package", value: Number(data?.analytics?.placements?.averagePackageLPA || 0).toFixed(2), suffix: " LPA", note: "For recorded selected offers", icon: "₹", tone: "amber" }
     ];
 
     if (loading) return (
@@ -268,10 +271,43 @@ export default function FacultyDashboard() {
                             <div className="faculty-stat-number"><strong>{item.value}</strong></div><small>{item.note}</small></article>)}
                     </div>
                     <div className="faculty-table-wrap" style={{marginTop: "20px"}}><table className="faculty-table">
-                        <thead><tr><th>DEPARTMENT</th><th>STUDENTS</th><th>ASSESSED</th><th>AVERAGE SCORE</th></tr></thead>
+                        <thead><tr><th>DEPARTMENT</th><th>STUDENTS</th><th>ASSESSED</th><th>AVERAGE SCORE</th><th>PLACED</th><th>FINAL-YEAR PLACEMENT</th></tr></thead>
                         <tbody>{(data?.analytics?.branchAnalytics || []).map(item => <tr key={item.branch}><td><b>{item.branch}</b></td><td>{item.students}</td><td>{item.assessed}</td>
-                            <td>{item.assessed ? <b>{Number(item.averageScore).toFixed(1)} / 100</b> : <small className="faculty-muted">No scores yet</small>}</td></tr>)}</tbody>
+                            <td>{item.assessed ? <b>{Number(item.averageScore).toFixed(1)} / 100</b> : <small className="faculty-muted">No scores yet</small>}</td>
+                            <td>{item.placedStudents ?? 0}</td><td>{Number(item.placementRate || 0).toFixed(1)}%</td></tr>)}</tbody>
                     </table></div>
+                </section>
+
+                <section className="faculty-section">
+                    <div className="faculty-section-head">
+                        <div>
+                            <p className="faculty-section-kicker">PLACEMENT OUTCOMES</p>
+                            <h2>Department placement analysis</h2>
+                            <p className="faculty-description">Offer outcomes and package insights for students belonging to your assigned department(s) only.</p>
+                        </div>
+                    </div>
+                    <div className="faculty-stats">
+                        {[
+                            { label: "Placed students", value: data?.analytics?.placements?.placedStudents ?? 0, note: "Unique students with selected offers", tone: "green" },
+                            { label: "Final-year cohort", value: data?.analytics?.placements?.finalYearStudents ?? 0, note: "Students in the current final year", tone: "blue" },
+                            { label: "Highest package", value: Number(data?.analytics?.placements?.highestPackageLPA || 0).toFixed(2) + " LPA", note: "Recorded selected offer", tone: "violet" },
+                            { label: "Selected applications", value: data?.analytics?.placements?.selectedApplications ?? 0, note: "Offers marked selected", tone: "amber" }
+                        ].map(item => <article className="faculty-stat" key={item.label}>
+                            <div className={"faculty-stat-icon " + item.tone}>◈</div><p>{item.label}</p>
+                            <div className="faculty-stat-number"><strong>{item.value}</strong></div><small>{item.note}</small>
+                        </article>)}
+                    </div>
+                    <div className="faculty-table-wrap" style={{marginTop: "20px"}}>
+                        <table className="faculty-table">
+                            <thead><tr><th>COMPANY</th><th>SELECTED APPLICATIONS</th></tr></thead>
+                            <tbody>{(data?.analytics?.placements?.companyAnalytics || []).map(item =>
+                                <tr key={item.company}><td><b>{item.company}</b></td><td>{item.selectedApplications}</td></tr>
+                            )}</tbody>
+                        </table>
+                        {!(data?.analytics?.placements?.companyAnalytics || []).length && (
+                            <p className="faculty-description">No selected placement offers have been recorded for your assigned department(s) yet.</p>
+                        )}
+                    </div>
                 </section>
 
                 <section className="faculty-section faculty-performance">
