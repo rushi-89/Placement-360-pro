@@ -1,5 +1,6 @@
 
 import Student from "../models/Student.js";
+import Faculty from "../models/Faculty.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "crypto";
@@ -81,9 +82,9 @@ export const loginUser = async (req, res) => {
         }
 
         // Find user and explicitly include password
-        const user = await Student.findOne({
-            email: email.toLowerCase().trim()
-        }).select("+password");
+        const normalizedEmail = email.toLowerCase().trim();
+        const user = await Faculty.findOne({ email: normalizedEmail }).select("+password")
+            || await Student.findOne({ email: normalizedEmail }).select("+password");
 
         console.log("USER FOUND:", !!user);
 console.log("EMAIL:", user?.email);
@@ -178,8 +179,8 @@ export const changePassword = async (req, res) => {
             });
         }
 
-        const student = await Student.findById(req.user.id)
-            .select("+password");
+        const accountModel = req.user.role === "faculty" ? Faculty : Student;
+        const student = await accountModel.findById(req.user.id).select("+password");
 
         if (!student) {
             return res.status(404).json({
@@ -254,13 +255,13 @@ export const setStudentPassword = async (req, res) => {
             .update(token)
             .digest("hex");
 
-        // Find student with a valid, unexpired invitation
-        const student = await Student.findOne({
-            activationTokenHash: tokenHash,
-            activationTokenExpires: { $gt: new Date() },
-            role: { $in: ["student", "faculty"] },
-            isActive: true
-        }).select("+activationTokenHash +activationTokenExpires +password");
+        const student = await Faculty.findOne({
+            activationTokenHash: tokenHash, activationTokenExpires: { $gt: new Date() }, isActive: true
+        }).select("+activationTokenHash +activationTokenExpires +password")
+            || await Student.findOne({
+                activationTokenHash: tokenHash, activationTokenExpires: { $gt: new Date() },
+                role: "student", isActive: true
+            }).select("+activationTokenHash +activationTokenExpires +password");
 
         if (!student) {
             return res.status(400).json({
@@ -305,11 +306,10 @@ export const forgotStudentPassword = async (req, res) => {
             return res.status(200).json({ success: true, message: genericMessage });
         }
 
-        const student = await Student.findOne({
-            email,
-            role: "student",
-            isActive: true
-        }).select("+passwordResetTokenHash +passwordResetExpires");
+        const student = await Faculty.findOne({ email, isActive: true })
+            .select("+passwordResetTokenHash +passwordResetExpires")
+            || await Student.findOne({ email, role: "student", isActive: true })
+                .select("+passwordResetTokenHash +passwordResetExpires");
 
         if (student) {
             const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
@@ -373,12 +373,13 @@ export const resetStudentPassword = async (req, res) => {
         }
 
         const tokenHash = createHash("sha256").update(token).digest("hex");
-        const student = await Student.findOne({
-            passwordResetTokenHash: tokenHash,
-            passwordResetExpires: { $gt: new Date() },
-            role: "student",
-            isActive: true
-        }).select("+passwordResetTokenHash +passwordResetExpires +password");
+        const student = await Faculty.findOne({
+            passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() }, isActive: true
+        }).select("+passwordResetTokenHash +passwordResetExpires +password")
+            || await Student.findOne({
+                passwordResetTokenHash: tokenHash, passwordResetExpires: { $gt: new Date() },
+                role: "student", isActive: true
+            }).select("+passwordResetTokenHash +passwordResetExpires +password");
 
         if (!student) {
             return res.status(400).json({
