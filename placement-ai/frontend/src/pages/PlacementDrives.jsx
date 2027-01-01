@@ -23,6 +23,7 @@ export default function PlacementDrives() {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [jdFile, setJdFile] = useState(null);
+    const [creationMode, setCreationMode] = useState("manual");
     const [extractingJD, setExtractingJD] = useState(false);
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
@@ -240,6 +241,14 @@ export default function PlacementDrives() {
                         <div><span className="drives-eyebrow">NEW OPPORTUNITY</span><h2>Create a placement drive</h2></div>
                         <span className="drive-required">* Required fields</span>
                     </div>
+                    <div className="drive-creation-modes" role="tablist" aria-label="Choose how to create a placement drive">
+                        <button type="button" role="tab" aria-selected={creationMode === "manual"} className={"drive-mode-card " + (creationMode === "manual" ? "active" : "")} onClick={() => { setCreationMode("manual"); setError(""); setMessage(""); }}>
+                            <span className="drive-mode-icon">✍</span><span><strong>Manual entry</strong><small>Fill in the placement drive details yourself.</small></span>
+                        </button>
+                        <button type="button" role="tab" aria-selected={creationMode === "pdf"} className={"drive-mode-card " + (creationMode === "pdf" ? "active" : "")} onClick={() => { setCreationMode("pdf"); setError(""); setMessage(""); }}>
+                            <span className="drive-mode-icon">PDF</span><span><strong>Upload job description PDF</strong><small>Extract role, skills and eligibility details automatically.</small></span>
+                        </button>
+                    </div>
                     <form className="drive-form" onSubmit={handleCreate}>
                         <label>Company name *<input name="companyName" value={form.companyName} onChange={updateField} placeholder="e.g. Google" required /></label>
                         <label>Job role *<input name="jobRole" value={form.jobRole} onChange={updateField} placeholder="e.g. Software Engineer" required /></label>
@@ -275,26 +284,27 @@ export default function PlacementDrives() {
                         <label className="drive-wide">Eligible graduation years<input name="graduationYears" value={form.graduationYears} onChange={updateField} placeholder="2027, 2028 (comma separated)" /></label>
                         <label className="drive-wide">Required skills<input name="requiredSkills" value={form.requiredSkills} onChange={updateField} placeholder="JavaScript, React, SQL (comma separated)" /></label>
                         <div className="drive-wide drive-jd-upload">
-                            <span className="drive-field-label">Job description</span>
-                            <div className="drive-jd-upload-box">
-                                <div className="drive-jd-upload-copy">
-                                    <strong>Upload company JD as PDF</strong>
-                                    <small>Gemini will read selectable text, tables and scanned pages, then suggest drive details.</small>
+                            {creationMode === "pdf" ? <>
+                                <span className="drive-field-label">Company job description PDF *</span>
+                                <div className="drive-jd-upload-box">
+                                    <div className="drive-jd-upload-copy">
+                                        <strong>Upload the official company JD</strong>
+                                        <small>AI will extract the job role, description, skills, package and eligibility details where stated.</small>
+                                    </div>
+                                    <input type="file" accept="application/pdf,.pdf" aria-label="Upload job description PDF" onChange={event => setJdFile(event.target.files?.[0] || null)} />
+                                    <button type="button" className="drive-primary" onClick={extractJobDescription} disabled={!jdFile || extractingJD}>
+                                        {extractingJD ? "Extracting…" : "Extract details from PDF"}
+                                    </button>
+                                    {jdFile && <small className="drive-jd-file">Selected: {jdFile.name} · {(jdFile.size / (1024 * 1024)).toFixed(2)} MB</small>}
                                 </div>
-                                <input
-                                    type="file"
-                                    accept="application/pdf,.pdf"
-                                    aria-label="Upload job description PDF"
-                                    onChange={event => setJdFile(event.target.files?.[0] || null)}
-                                />
-                                <button type="button" className="drive-primary" onClick={extractJobDescription} disabled={!jdFile || extractingJD}>
-                                    {extractingJD ? "Extracting…" : "Extract PDF details"}
-                                </button>
-                                {jdFile && <small className="drive-jd-file">Selected: {jdFile.name} · {(jdFile.size / (1024 * 1024)).toFixed(2)} MB</small>}
-                            </div>
-                            <label>Review / edit extracted job description<textarea name="jobDescription" rows="6" value={form.jobDescription} onChange={updateField} placeholder="Upload a PDF to extract the job description, or enter it manually..." /></label>
-                            <small className="drive-branch-help">Extraction is a draft only. Verify role, package, eligibility and skills before creating or publishing the drive. Maximum PDF size: 10 MB.</small>
+                                <label>Extracted job description (editable)<textarea name="jobDescription" rows="6" value={form.jobDescription} onChange={updateField} placeholder="Upload the PDF and select Extract details..." /></label>
+                                <small className="drive-branch-help">Review all extracted fields before creating the drive. Company name, application deadline and drive date must be entered or confirmed manually. Maximum PDF size: 10 MB.</small>
+                            </> : <>
+                                <label>Job description<textarea name="jobDescription" rows="6" value={form.jobDescription} onChange={updateField} placeholder="Enter the job description and responsibilities..." /></label>
+                                <small className="drive-branch-help">Enter the job description manually. You can add role requirements, responsibilities and qualifications.</small>
+                            </>}
                         </div>
+
                         <div className="drive-form-actions"><button type="reset" className="drive-secondary" onClick={() => setForm(initialForm)}>Clear form</button><button type="submit" className="drive-primary" disabled={saving}>{saving ? "Creating..." : "Create drive"} <span>→</span></button></div>
                     </form>
                 </section>
