@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 
-const VISION_SCRIPT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.js";
+const VISION_MODULE_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
 const WASM_ROOT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
 let visionLoader;
 function loadVision() {
-    if (window.vision?.FaceLandmarker) return Promise.resolve(window.vision);
-    if (!visionLoader) visionLoader = new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = VISION_SCRIPT;
-        script.async = true;
-        script.onload = () => window.vision?.FaceLandmarker
-            ? resolve(window.vision)
-            : reject(new Error("The face-analysis library did not initialise."));
-        script.onerror = () => reject(new Error("Could not load the face-analysis library."));
-        document.head.appendChild(script);
-    });
+    if (!visionLoader) {
+        // Load the package as an ES module. The previous UMD-global lookup could
+        // fail on CDN responses where the bundle did not expose window.vision.
+        visionLoader = import(/* @vite-ignore */ VISION_MODULE_URL).then(module => {
+            if (!module.FaceLandmarker || !module.FilesetResolver) {
+                throw new Error("MediaPipe loaded, but its face-landmark APIs were not found.");
+            }
+            return module;
+        }).catch(error => {
+            visionLoader = null;
+            throw new Error(`Face-analysis library failed to load: ${error.message || error}`);
+        });
+    }
     return visionLoader;
 }
 
@@ -85,6 +87,7 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                 if (!active) { detector.close(); return; }
                 detectorRef.current = detector;
                 reportRef.current.status = "monitoring";
+                reportRef.current.error = "";
                 setStatus("Camera monitoring active");
                 const analyse = () => {
                     if (!active || !videoRef.current || videoRef.current.readyState < 2) { raf = requestAnimationFrame(analyse); return; }
@@ -139,10 +142,17 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                 raf = requestAnimationFrame(analyse);
             } catch (cameraError) {
                 if (!active) return;
-                reportRef.current.status = "unavailable";
-                reportRef.current.cameraInterruptions += 1;
+                reportRef.current.status = cameraError.name === "NotAllowedError" || cameraError.name === "PermissionDeniedError" ? "permission_denied" : "initialization_failed";
+                // Startup failures are not camera interruptions. Only an ended camera track
+                // after monitoring has started should increment cameraInterruptions.
                 setStatus("Monitoring unavailable");
-                setError(cameraError.name === "NotAllowedError" ? "Camera permission was not granted. Your voice interview can continue normally." : cameraError.message || "Camera monitoring could not start. Your voice interview can continue.");
+                const reason = cameraError.name === "NotAllowedError" || cameraError.name === "PermissionDeniedError"
+                    ? "Camera permission was denied. Allow camera access in your browser and retry, or continue without monitoring."
+                    : cameraError.name === "NotFoundError"
+                        ? "No camera was found on this device."
+                        : cameraError.message || "Camera monitoring could not start. Your voice interview can continue."; 
+                setError(reason);
+                reportRef.current.error = String(reason).slice(0, 240);
                 onReport?.({ ...reportRef.current, events: [...reportRef.current.events] });
             }
         };
