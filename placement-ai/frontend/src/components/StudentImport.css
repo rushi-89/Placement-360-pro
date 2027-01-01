@@ -490,19 +490,29 @@
 .student-manual-backdrop {
     position: fixed;
     inset: 0;
-    z-index: 1200;
+    z-index: 10000;
     display: grid;
     place-items: center;
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
     padding: 24px;
+    overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: rgba(18, 29, 54, 0.58);
     backdrop-filter: blur(6px);
     animation: student-modal-fade-in 0.18s ease-out;
 }
 
 .student-manual-form {
-    width: min(860px, 100%);
-    max-height: min(820px, calc(100vh - 48px));
+    justify-self: center;
+    align-self: center;
+    width: min(880px, calc(100vw - 48px));
+    max-width: 100%;
+    max-height: calc(100dvh - 48px);
+    min-width: 0;
     margin: auto;
     padding: 0;
     overflow: auto;
@@ -668,12 +678,13 @@
 
 @media (max-width: 650px) {
     .student-manual-backdrop {
-        align-items: end;
+        place-items: center;
         padding: 10px;
     }
 
     .student-manual-form {
-        width: 100%;
+        justify-self: center;
+        width: min(100%, calc(100vw - 20px));
         max-height: calc(100dvh - 20px);
         border-radius: 16px;
     }
