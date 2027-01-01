@@ -18,6 +18,8 @@ export default function FacultyManagement() {
     const [submitting, setSubmitting] = useState(false);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
+    const [createdInvitation, setCreatedInvitation] = useState(null);
+    const [linkCopied, setLinkCopied] = useState(false);
 
     const loadFaculty = async () => {
         try {
@@ -57,6 +59,18 @@ export default function FacultyManagement() {
             ...current,
             branches: current.branches.filter(item => item !== department)
         }));
+    };
+
+    const copySetPasswordLink = async () => {
+        if (!createdInvitation?.setPasswordUrl) return;
+
+        try {
+            await navigator.clipboard.writeText(createdInvitation.setPasswordUrl);
+            setLinkCopied(true);
+            setError("");
+        } catch {
+            setError("Could not copy automatically. Open the Set Password link and copy it from the address bar.");
+        }
     };
 
     const startEdit = (person) => {
@@ -113,6 +127,12 @@ export default function FacultyManagement() {
                     })
                 });
                 setMessage(data.message || "Faculty invitation sent successfully.");
+                setCreatedInvitation({
+                    name: data.faculty?.name || form.name.trim(),
+                    email: data.faculty?.email || form.email.trim(),
+                    setPasswordUrl: data.setPasswordUrl || ""
+                });
+                setLinkCopied(false);
             }
 
             resetForm();
@@ -135,6 +155,51 @@ export default function FacultyManagement() {
                 </div>
                 <div className="faculty-count"><strong>{faculty.length}</strong><span>Faculty accounts</span></div>
             </header>
+
+            {createdInvitation && (
+                <section className="faculty-invite-result" aria-live="polite">
+                    <div className="faculty-invite-result-icon" aria-hidden="true">✓</div>
+                    <div className="faculty-invite-result-content">
+                        <span className="faculty-invite-eyebrow">OFFICER ACCOUNT CREATED</span>
+                        <h2>{createdInvitation.name} can set their password</h2>
+                        <p>
+                            An invitation email was sent to <strong>{createdInvitation.email}</strong>.
+                            You can also share the setup link directly with the officer.
+                        </p>
+                        {createdInvitation.setPasswordUrl ? (
+                            <div className="faculty-invite-actions">
+                                <a
+                                    className="faculty-set-password-link"
+                                    href={createdInvitation.setPasswordUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                >
+                                    Set Password <span aria-hidden="true">↗</span>
+                                </a>
+                                <button type="button" className="faculty-copy-link-button" onClick={copySetPasswordLink}>
+                                    {linkCopied ? "✓ Link copied" : "Copy setup link"}
+                                </button>
+                            </div>
+                        ) : (
+                            <p className="faculty-invite-link-note">
+                                The email invitation was sent. The setup link was not returned by the server; ask the officer to use the link in their email.
+                            </p>
+                        )}
+                        <small>This is a one-time setup link and expires after 24 hours. It is shown here only after account creation.</small>
+                    </div>
+                    <button
+                        type="button"
+                        className="faculty-invite-dismiss"
+                        aria-label="Dismiss password setup link"
+                        onClick={() => {
+                            setCreatedInvitation(null);
+                            setLinkCopied(false);
+                        }}
+                    >
+                        ×
+                    </button>
+                </section>
+            )}
 
             <section className="faculty-panel">
                 <div className="faculty-form-heading">
