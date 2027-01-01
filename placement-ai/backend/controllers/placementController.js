@@ -1791,7 +1791,7 @@ export async function createPlacementDrive(req, res) {
         const {
             companyName, jobRole, jobDescription = "", location = "",
             packageLPA = null, eligibleBranches = [], graduationYears = [],
-            minimumCGPA = null, requiredSkills = [], applicationDeadline,
+            minimumCGPA = null, minimumTwelfthPercentage = null, requiredSkills = [], applicationDeadline,
             driveDate = null, status = "draft"
         } = req.body;
 
@@ -1814,6 +1814,10 @@ export async function createPlacementDrive(req, res) {
         if (numericCGPA !== null && (!Number.isFinite(numericCGPA) || numericCGPA < 0 || numericCGPA > 10)) {
             return res.status(400).json({ success: false, message: "Minimum CGPA must be between 0 and 10." });
         }
+        const numericTwelfth = minimumTwelfthPercentage === "" || minimumTwelfthPercentage === null ? null : Number(minimumTwelfthPercentage);
+        if (numericTwelfth !== null && (!Number.isFinite(numericTwelfth) || numericTwelfth < 0 || numericTwelfth > 100)) {
+            return res.status(400).json({ success: false, message: "Minimum 12th percentage must be between 0 and 100." });
+        }
         const cleanStrings = values => Array.isArray(values) ? [...new Set(values.map(v => String(v).trim()).filter(Boolean))] : [];
         const years = Array.isArray(graduationYears) ? [...new Set(graduationYears.map(Number).filter(y => Number.isInteger(y) && y >= 2000 && y <= 2100))] : [];
 
@@ -1821,7 +1825,7 @@ export async function createPlacementDrive(req, res) {
             companyName: companyName.trim(), jobRole: jobRole.trim(),
             jobDescription: String(jobDescription).trim(), location: String(location).trim(),
             packageLPA: numericPackage, eligibleBranches: normalizeDepartmentList(cleanStrings(eligibleBranches)),
-            graduationYears: years, minimumCGPA: numericCGPA,
+            graduationYears: years, minimumCGPA: numericCGPA, minimumTwelfthPercentage: numericTwelfth,
             requiredSkills: cleanStrings(requiredSkills), applicationDeadline: deadline,
             driveDate: scheduledDate, status, createdBy: req.user.id,
             createdByModel: req.user.role === "placementOfficer" ? "PlacementOfficer" : "Student"
@@ -1927,9 +1931,13 @@ function checkDriveEligibility(drive, student) {
     if (drive.graduationYears?.length && !drive.graduationYears.includes(Number(student.graduationYear))) {
         reasons.push("Your graduation year is not eligible.");
     }
-    const studentSkills = (student.skills || []).map(value => String(value).trim().toLowerCase());
+    const studentSkills = (student.resumeSkills || []).map(value => String(value).trim().toLowerCase());
     const missingSkills = (drive.requiredSkills || []).filter(skill => !studentSkills.includes(String(skill).trim().toLowerCase()));
     if (missingSkills.length) reasons.push("Missing required skills: " + missingSkills.join(", ") + ".");
+    if (drive.minimumTwelfthPercentage != null) {
+        if (student.twelfthPercentage == null) reasons.push("Add your 12th percentage to your profile to check this drive’s 12th-grade requirement.");
+        else if (Number(student.twelfthPercentage) < Number(drive.minimumTwelfthPercentage)) reasons.push(`Your 12th percentage (${student.twelfthPercentage}%) is below the required minimum (${drive.minimumTwelfthPercentage}%).`);
+    }
     if (drive.minimumCGPA != null) {
         if (student.cgpa == null) reasons.push("Add your CGPA to your profile to check this drive’s minimum CGPA requirement.");
         else if (Number(student.cgpa) < Number(drive.minimumCGPA)) reasons.push(`Your CGPA (${student.cgpa}) is below the required minimum (${drive.minimumCGPA}).`);
@@ -1939,7 +1947,7 @@ function checkDriveEligibility(drive, student) {
 
 export async function getStudentPlacementDrives(req, res) {
     try {
-        const student = await Student.findById(req.user.id).select("name branch graduationYear cgpa skills role");
+        const student = await Student.findById(req.user.id).select("name branch graduationYear cgpa twelfthPercentage resumeSkills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
         const academicYear = classifyStudentAcademicYear(student.graduationYear);
         if (academicYear.status !== "current" || academicYear.yearOfStudy !== 4) {
@@ -1963,7 +1971,7 @@ export async function applyToPlacementDrive(req, res) {
     try {
         const { id } = req.params;
         if (!mongoose.Types.ObjectId.isValid(id)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
-        const student = await Student.findById(req.user.id).select("branch graduationYear cgpa skills role");
+        const student = await Student.findById(req.user.id).select("branch graduationYear cgpa twelfthPercentage resumeSkills role");
         if (!student || student.role !== "student") return res.status(404).json({ success: false, message: "Student profile not found." });
         const academicYear = classifyStudentAcademicYear(student.graduationYear);
         if (academicYear.status !== "current" || academicYear.yearOfStudy !== 4) {
