@@ -517,10 +517,24 @@ export const sendStudentInvitations = async (req, res) => {
 // Create one student manually and send a secure password-setup invitation.
 export const createStudent = async (req, res) => {
     try {
-        const name = String(req.body.name || "").trim();
+        // Keep single-student entry aligned with the CSV importer:
+        // registration ID, first/middle/last name, college email, phone,
+        // branch, CGPA, year gap and graduation year use the same rules.
+        const registrationId = String(req.body.registrationId || "").trim().toUpperCase();
+        const firstName = String(req.body.firstName || "").trim();
+        const middleName = String(req.body.middleName || "").trim();
+        const lastName = String(req.body.lastName || "").trim();
+        const name = [firstName, middleName, lastName].filter(Boolean).join(" ");
         const email = String(req.body.email || "").trim().toLowerCase();
-        const branch = normalizeDepartment(req.body.branch);
-        const graduationYear = Number(req.body.graduationYear);
+        const phoneNumber = String(req.body.phoneNumber || "").replace(/[\\s()-]/g, "");
+        const rawBranch = String(req.body.branch || "").trim();
+        const branch = normalizeImportBranch(rawBranch);
+        const cgpaText = String(req.body.cgpa ?? "").trim();
+        const cgpa = Number(cgpaText);
+        const yearGapText = String(req.body.yearGap ?? "").trim();
+        const yearGap = Number(yearGapText);
+        const graduationYearText = String(req.body.graduationYear ?? "").trim();
+        const graduationYear = Number(graduationYearText);
         const rawSkills = req.body.skills;
 
         const skills = [...new Set(
@@ -529,37 +543,78 @@ export const createStudent = async (req, res) => {
                 .filter(Boolean)
         )];
 
-        if (!name || !email || !branch || !req.body.graduationYear) {
+        if (!registrationId || registrationId.length > 50) {
             return res.status(400).json({
                 success: false,
-                message: "Name, email, branch, and graduation year are required."
+                message: "Registration ID is required and must be 50 characters or fewer."
+            });
+        }
+        if (!firstName || firstName.length > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "First name is required and must be 50 characters or fewer."
+            });
+        }
+        if (middleName.length > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Middle name must be 50 characters or fewer."
+            });
+        }
+        if (!lastName || lastName.length > 50) {
+            return res.status(400).json({
+                success: false,
+                message: "Last name is required and must be 50 characters or fewer."
+            });
+        }
+        if (!name || name.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "The full student name must be 100 characters or fewer."
+            });
+        }
+        if (!email || email.length > 254 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid college email address is required."
+            });
+        }
+        if (!/^\\+?\\d{10,15}$/.test(phoneNumber)) {
+            return res.status(400).json({
+                success: false,
+                message: "A valid phone number is required (10–15 digits; country code is allowed)."
             });
         }
 
         const approvedBranches = new Set(DEPARTMENTS);
-        if (!approvedBranches.has(branch)) {
+        if (!rawBranch || !approvedBranches.has(branch)) {
             return res.status(400).json({
                 success: false,
                 message: "Please select an approved Placement 360 branch."
             });
         }
 
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (cgpaText === "" || !Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) {
             return res.status(400).json({
                 success: false,
-                message: "Please enter a valid email address."
+                message: "CGPA is required and must be a number between 0 and 10."
+            });
+        }
+        if (yearGapText === "" || !/^\\d+$/.test(yearGapText) || !Number.isInteger(yearGap) || yearGap < 0 || yearGap > 20) {
+            return res.status(400).json({
+                success: false,
+                message: "Year gap is required and must be a whole number between 0 and 20 (enter 0 for no gap)."
+            });
+        }
+        if (!/^\\d{4}$/.test(graduationYearText) || !Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
+            return res.status(400).json({
+                success: false,
+                message: "Graduation year must be a four-digit year between 2000 and 2100."
             });
         }
 
-        if (!Number.isInteger(graduationYear) || graduationYear < 2000 || graduationYear > 2100) {
-            return res.status(400).json({
-                success: false,
-                message: "Graduation year must be between 2000 and 2100."
-            });
-        }
-
+        const academicYear = getCurrentAcademicYear();
         if (classifyStudentAcademicYear(graduationYear).status !== "current") {
-            const academicYear = getCurrentAcademicYear();
             return res.status(400).json({
                 success: false,
                 message: `Graduation year must map to a current student cohort for ${academicYear.label} (${academicYear.endYear}–${academicYear.endYear + 3}).`
@@ -573,15 +628,18 @@ export const createStudent = async (req, res) => {
             });
         }
 
-        const existing = await Student.findOne({ email }).select("_id");
+        const existing = await Student.findOne({
+            $or: [{ email }, { registrationId }]
+        }).select("email registrationId");
+
         if (existing) {
-            return res.status(409).json({
-                success: false,
-                message: "This email already belongs to an account."
-            });
+            const duplicate = existing.email === email
+                ? "This college email address already belongs to an account."
+                : "This registration ID already belongs to a student.";
+            return res.status(409).json({ success: false, message: duplicate });
         }
 
-        const frontendUrl = process.env.FRONTEND_URL?.replace(/\/+$/, "");
+        const frontendUrl = process.env.FRONTEND_URL?.replace(/\\/+$/, "");
         if (!frontendUrl) {
             return res.status(500).json({
                 success: false,
@@ -593,9 +651,16 @@ export const createStudent = async (req, res) => {
         const tokenHash = createHash("sha256").update(activationToken).digest("hex");
 
         const student = await Student.create({
+            registrationId,
+            firstName,
+            middleName,
+            lastName,
+            phoneNumber,
+            yearGap,
             name,
             email,
             branch,
+            cgpa,
             graduationYear,
             skills,
             role: "student",
@@ -626,9 +691,16 @@ export const createStudent = async (req, res) => {
             message: "Student added successfully. A password-setup invitation has been emailed.",
             student: {
                 id: student._id,
+                registrationId: student.registrationId,
+                firstName: student.firstName,
+                middleName: student.middleName,
+                lastName: student.lastName,
                 name: student.name,
                 email: student.email,
+                phoneNumber: student.phoneNumber,
                 branch: student.branch,
+                cgpa: student.cgpa,
+                yearGap: student.yearGap,
                 graduationYear: student.graduationYear,
                 skills: student.skills,
                 role: student.role,
@@ -637,9 +709,10 @@ export const createStudent = async (req, res) => {
         });
     } catch (error) {
         if (error.code === 11000) {
+            const duplicateField = error.keyPattern?.registrationId ? "registration ID" : "college email address";
             return res.status(409).json({
                 success: false,
-                message: "This email already belongs to an account."
+                message: "This " + duplicateField + " already belongs to a student."
             });
         }
         console.error("Create student error:", error);
