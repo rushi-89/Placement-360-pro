@@ -35,7 +35,7 @@ The backend dispatches these keys as JSON job metadata. Keep the four existing v
 Set the Agent Builder summary and data collection endpoint URL to:
 
 ```
-https://YOUR-RENDER-BACKEND-DOMAIN/api/webhooks/livekit/agent-complete
+https://placement-360-pro.onrender.com/api/webhooks/livekit/agent-complete
 ```
 
 Add this HTTP header in the endpoint configuration:
@@ -43,7 +43,7 @@ Add this HTTP header in the endpoint configuration:
 - Header name: `x-placement-webhook-secret`
 - Header value: the LiveKit secret variable containing the same value as Render's `LIVEKIT_AGENT_WEBHOOK_SECRET`.
 
-Do not enter the URL until the backend has been deployed with the webhook route.
+This is the backend domain currently configured as the production API base in the frontend. Confirm it is the active Render service and that this commit has deployed before testing the callback.
 
 ### Structured assessment results
 
