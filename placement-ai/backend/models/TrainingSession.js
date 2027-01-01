@@ -15,7 +15,8 @@ const trainingSessionSchema = new mongoose.Schema({
         match: /^$|^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/,
         default: ""
     },
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true }
+    createdBy: { type: mongoose.Schema.Types.ObjectId, refPath: "createdByModel", required: true },
+    createdByModel: { type: String, enum: ["Student", "PlacementOfficer"], default: "Student" }
 }, { timestamps: true });
 
 trainingSessionSchema.index({ date: 1, time: 1 });
