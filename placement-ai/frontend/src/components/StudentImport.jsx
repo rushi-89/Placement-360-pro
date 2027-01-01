@@ -384,7 +384,7 @@ const StudentImport = ({ onImportSuccess }) => {
                         {showManualForm ? "Close student form" : "Add student manually"}
                         <span aria-hidden="true">{showManualForm ? "−" : "→"}</span>
                     </button>
-                    <span className="student-option-footnote">Required: name, email, branch and graduation year</span>
+                    <span className="student-option-footnote">Required: registration ID, first and last name, college email, phone, branch, CGPA, year gap and graduation year. Middle name and skills are optional.</span>
                 </article>
             </div>
 
@@ -514,7 +514,7 @@ const StudentImport = ({ onImportSuccess }) => {
                                             autoComplete="tel"
                                             inputMode="tel"
                                             maxLength={20}
-                                            pattern="\\+?[0-9\\s()\\-]{10,20}"
+                                            pattern="\+?[0-9\s()\-]{10,20}"
                                             title="Enter a 10–15 digit phone number. Country code is optional."
                                             required
                                         />
