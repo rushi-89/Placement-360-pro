@@ -552,7 +552,7 @@ function AIInterview() {
                                         <strong>Voice interview · AI agent</strong><span>Live conversation with AI interviewer</span>
                                     </button>
                                 </div>
-                                {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed VideoSDK AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
+                                {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
                             </div>
                             <div className="interview-info">
                                 <h3>Interview Overview</h3>
