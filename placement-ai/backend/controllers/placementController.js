@@ -643,7 +643,7 @@ export const createStudent = async (req, res) => {
         const existingFaculty = await Faculty.findOne({ email }).select("email");
 
         if (existing || existingOfficer || existingFaculty) {
-            const duplicate = existing?.email === email || existingOfficer
+            const duplicate = existing?.email === email || existingOfficer || existingFaculty
                 ? "This college email address already belongs to an account."
                 : "This registration ID already belongs to a student.";
             return res.status(409).json({ success: false, message: duplicate });
