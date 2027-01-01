@@ -33,7 +33,7 @@ router.get("/", protect, viewers, handle(async (req, res) => {
 }));
 
 router.post("/", protect, managers, handle(async (req, res) => {
-    const session = await TrainingSession.create({ ...pickFields(req.body), createdBy: req.user.id });
+    const session = await TrainingSession.create({ ...pickFields(req.body), createdBy: req.user.id, createdByModel: req.user.role === "placementOfficer" ? "PlacementOfficer" : "Student" });
     return res.status(201).json({ success: true, session });
 }));
 
