@@ -48,8 +48,6 @@ function AIInterview() {
     }, []);
     const department = normalizeDepartment(student.branch);
     const departmentOptions = DEPARTMENT_INTERVIEW_OPTIONS[department];
-    const resumeSkills = Array.isArray(student.resumeSkills) ? student.resumeSkills : [];
-    const profileSkills = Array.isArray(student.skills) ? student.skills : [];
     const [role, setRole] = useState("");
     // Suggestions are displayed separately; students must explicitly select every skill.
     const [skills, setSkills] = useState([]);
