@@ -88,11 +88,100 @@ async function resolveResumeContext(student, enabled) {
     return { resumeId: resumeContext ? resume._id : null, resumeContext };
 }
 
+const PROJECT_HOSTS = [
+    "github.com", "gitlab.com", "hackster.io", "hackaday.io", "grabcad.com",
+    "mathworks.com", "autodesk.com", "onshape.com", "tinkercad.com",
+    "easyeda.com", "arduino.cc"
+];
+
+function validatePublicProjectUrl(value) {
+    let url;
+    try { url = new URL(String(value || "")); } catch { throw new Error("Enter a valid public project URL."); }
+    if (url.protocol !== "https:") throw new Error("Project links must use HTTPS.");
+    const host = url.hostname.toLowerCase();
+    const allowed = PROJECT_HOSTS.some(domain => host === domain || host.endsWith(`.${domain}`));
+    if (!allowed) throw new Error("This project platform is not supported for automatic fetching yet. Add a project description instead.");
+    if (url.username || url.password || url.port) throw new Error("Project URL contains unsupported credentials or port information.");
+    return url;
+}
+
+function stripHtml(value) {
+    return String(value || "")
+        .replace(/<script[\\s\\S]*?<\\/script>/gi, " ")
+        .replace(/<style[\\s\\S]*?<\\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&")
+        .replace(/&quot;/gi, '"').replace(/&#39;/gi, "'")
+        .replace(/\\s+/g, " ").trim();
+}
+
+async function fetchProjectContext(projectUrlValue, suppliedDescription, branch) {
+    const description = String(suppliedDescription || "").trim().slice(0, 7000);
+    if (!projectUrlValue) {
+        if (!description) return null;
+        return { url: "", source: "student_description", title: "Student-provided project description", brief: description };
+    }
+
+    const url = validatePublicProjectUrl(projectUrlValue);
+    let fetchedText = "";
+    let title = url.hostname;
+    let source = "public_project_page";
+    const headers = { "User-Agent": "Placement360-ProjectDefence/1.0", "Accept": "text/html,application/vnd.github.raw+json,application/json" };
+
+    try {
+        let target = url;
+        if (url.hostname === "github.com") {
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (parts.length < 2) throw new Error("Use a GitHub repository URL, not a profile or organisation link.");
+            const owner = parts[0], repo = parts[1].replace(/\\.git$/i, "");
+            const apiUrl = new URL(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`);
+            const response = await fetch(apiUrl, { headers: { ...headers, Accept: "application/vnd.github.raw+json" }, signal: AbortSignal.timeout(9000), redirect: "error" });
+            if (!response.ok) throw new Error(`GitHub README could not be fetched (HTTP ${response.status}).`);
+            fetchedText = (await response.text()).slice(0, 9000);
+            title = `${owner}/${repo}`;
+            source = "github_readme";
+        } else if (url.hostname === "gitlab.com") {
+            const parts = url.pathname.split("/").filter(Boolean);
+            if (parts.length < 2) throw new Error("Use a GitLab project URL.");
+            const projectPath = parts.join("/");
+            const apiUrl = new URL(`https://gitlab.com/api/v4/projects/${encodeURIComponent(projectPath)}/repository/files/README.md/raw?ref=HEAD`);
+            const response = await fetch(apiUrl, { headers, signal: AbortSignal.timeout(9000), redirect: "error" });
+            if (!response.ok) throw new Error(`GitLab README could not be fetched (HTTP ${response.status}).`);
+            fetchedText = (await response.text()).slice(0, 9000);
+            title = parts.slice(-1)[0];
+            source = "gitlab_readme";
+        } else {
+            const response = await fetch(target, { headers, signal: AbortSignal.timeout(9000), redirect: "error" });
+            if (!response.ok) throw new Error(`Project page could not be fetched (HTTP ${response.status}).`);
+            const contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("text/html")) throw new Error("This project page does not provide readable public HTML.");
+            const html = (await response.text()).slice(0, 600000);
+            const titleMatch = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+            const descMatch = html.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']+)["'][^>]*>/i)
+                || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["'](?:description|og:description)["'][^>]*>/i);
+            title = stripHtml(titleMatch?.[1] || title);
+            fetchedText = stripHtml(descMatch?.[1] || "");
+        }
+    } catch (error) {
+        if (!description) throw new Error(`Could not automatically read this project link: ${error.message} Add a short project description and try again.`);
+    }
+
+    const brief = [fetchedText, description].filter(Boolean).join("\\n\\nStudent-provided additional context:\\n");
+    if (!brief.trim()) throw new Error("No readable project details were found. Add a short project description before starting Project Defence.");
+    return {
+        url: url.toString().slice(0, 1000),
+        source,
+        title: String(title || "Student project").slice(0, 200),
+        branch: String(branch || "").slice(0, 80),
+        brief: brief.slice(0, 12000)
+    };
+}
+
 export async function startLiveKitVoiceInterview(req, res) {
     let interview;
     try {
         const config = getConfig();
-        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true, enableIntegrityMonitoring = false } = req.body;
+        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true, enableIntegrityMonitoring = false, projectDefenceEnabled = false, projectUrl = "", projectDescription = "" } = req.body;
         const studentId = req.user.id;
 
         if (!mongoose.Types.ObjectId.isValid(studentId || "")) {
@@ -121,6 +210,9 @@ export async function startLiveKitVoiceInterview(req, res) {
         }
 
         const resumeSnapshot = await resolveResumeContext(student, useResumeContext !== false);
+        const projectContext = projectDefenceEnabled
+            ? await fetchProjectContext(projectUrl, projectDescription, departmentProfile.department)
+            : null;
         const interviewId = new mongoose.Types.ObjectId();
         const roomName = `placement360-${interviewId.toString()}`;
         interview = await Interview.create({
@@ -138,6 +230,10 @@ export async function startLiveKitVoiceInterview(req, res) {
             completed: false,
             interviewMode: "voice",
             integrityMonitoringEnabled: Boolean(enableIntegrityMonitoring),
+            projectDefenceEnabled: Boolean(projectContext),
+            projectUrl: projectContext?.url || "",
+            projectTitle: projectContext?.title || "",
+            projectContext: projectContext?.brief || "",
             livekitRoomName: roomName
         });
 
@@ -150,7 +246,9 @@ export async function startLiveKitVoiceInterview(req, res) {
             student_name: student.name || "Student",
             interviewId: interview._id.toString(),
             resumeBased: Boolean(resumeSnapshot.resumeContext),
-            resumeContext: resumeSnapshot.resumeContext || {}
+            resumeContext: resumeSnapshot.resumeContext || {},
+            projectDefenceEnabled: Boolean(projectContext),
+            projectContext: projectContext || {}
         };
 
         await livekitPost(config, "AgentDispatchService/CreateDispatch", {
@@ -174,7 +272,9 @@ export async function startLiveKitVoiceInterview(req, res) {
             skills: selectedSkills,
             difficulty,
             totalQuestions,
-            resumeBased: Boolean(resumeSnapshot.resumeContext)
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
+            projectDefenceEnabled: Boolean(projectContext),
+            projectTitle: projectContext?.title || ""
         });
     } catch (error) {
         if (interview) await Interview.findByIdAndDelete(interview._id).catch(() => {});
