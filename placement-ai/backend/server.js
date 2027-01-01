@@ -6,6 +6,7 @@ import mlRoutes from "./routes/mlRoutes.js";
 import connectDB from "./config/db.js";
 import Student from "./models/Student.js";
 import Faculty from "./models/Faculty.js";
+import DriveNotification from "./models/DriveNotification.js";
 dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
 import trainingRoutes from "./routes/trainingRoutes.js";
@@ -80,6 +81,10 @@ for (const legacy of legacyFaculty) {
     }
 }
 if (migratedFacultyIds.length) {
+    await DriveNotification.updateMany(
+        { recipientRole: "faculty" },
+        { $set: { recipientModel: "Faculty" } }
+    );
     await Student.deleteMany({ _id: { $in: migratedFacultyIds }, role: "faculty" });
     console.info("[FacultyMigration] Moved legacy faculty accounts", { count: migratedFacultyIds.length });
 }
