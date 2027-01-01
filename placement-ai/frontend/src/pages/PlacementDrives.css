@@ -36,3 +36,14 @@
 .drive-jd-upload-box input[type=file]::file-selector-button{padding:8px 10px;margin-right:8px;border:1px solid #d6e0ee;border-radius:7px;background:#fff;color:#36547a;font-size:11px;font-weight:700;cursor:pointer}
 .drive-jd-upload-box .drive-primary{white-space:nowrap}
 .drive-jd-upload>label{display:flex;flex-direction:column;gap:7px;color:#4d607b;font-size:12px;font-weight:700}
+
+/* Placement drive creation mode selector */
+.drive-creation-modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 20px}
+.drive-mode-card{display:flex;align-items:center;gap:13px;padding:16px;text-align:left;border:1px solid #dce5f0;border-radius:12px;background:#fbfcfe;color:#243957;cursor:pointer;transition:border-color .18s,background .18s,box-shadow .18s}
+.drive-mode-card:hover{border-color:#9bb8e2;background:#f7f9ff}
+.drive-mode-card.active{border-color:#4f6fd1;background:#f1f4ff;box-shadow:0 0 0 2px #4f6fd11a}
+.drive-mode-icon{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:10px;background:#e6edff;color:#394fb0;font-size:13px;font-weight:850}
+.drive-mode-card>span:last-child{display:flex;flex-direction:column;gap:5px}
+.drive-mode-card strong{font-size:13px;color:#243957}
+.drive-mode-card small{font-size:10px;line-height:1.5;color:#7788a0;font-weight:500}
+@media(max-width:700px){.drive-creation-modes{grid-template-columns:1fr}}
