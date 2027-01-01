@@ -263,3 +263,37 @@
 .resume-interview-context label{display:flex;align-items:center;gap:9px;color:#24545b;font-size:13px;font-weight:750;cursor:pointer}
 .resume-interview-context input[type=checkbox]{width:16px;height:16px;accent-color:#087f8c}
 .resume-interview-context p{margin:0;color:#71858c;font-size:12px;line-height:1.55}
+
+
+/* Explicit-choice states for the interview setup form. */
+.interview-required-mark {
+    margin-left: 3px;
+    color: #d34b56;
+    font-weight: 800;
+}
+
+.interview-selection-hint {
+    margin: 10px 0 0;
+    color: #74888e;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.interview-setup-required-note {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid #dce9e9;
+    border-radius: 9px;
+    background: #f7fbfb;
+    color: #60777e;
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+.ai-interview-page .interview-search-group label {
+    color: #294d57;
+}
+
+.ai-interview-page .form-row select:invalid {
+    color: #849499;
+}
