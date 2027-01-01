@@ -35,6 +35,8 @@ import {
 } from "../controllers/placementController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import upload from "../middleware/uploadMiddleware.js";
+import uploadJobDescriptionPdf from "../middleware/jobDescriptionUploadMiddleware.js";
+import { extractPlacementJobDescription } from "../controllers/jobDescriptionController.js";
 
 const router = express.Router();
 
@@ -51,6 +53,7 @@ router.get("/performance-analytics", protect, authorize("placementOfficer", "adm
 router.get("/top-performing-students", protect, authorize("placementOfficer", "admin"), getTopPerformingStudents);
 router.get("/branch-performance", protect, authorize("placementOfficer", "admin"), getBranchPerformanceAnalytics);
 
+router.post("/drives/extract-job-description", protect, authorize("placementOfficer", "admin"), uploadJobDescriptionPdf.single("file"), extractPlacementJobDescription);
 router.post("/drives", protect, authorize("placementOfficer", "admin"), createPlacementDrive);
 router.get("/drives", protect, authorize("placementOfficer", "admin"), getPlacementDrives);
 router.patch("/drives/:id", protect, authorize("placementOfficer", "admin"), updatePlacementDrive);
