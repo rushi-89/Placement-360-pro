@@ -105,11 +105,17 @@ const ROLE_SKILL_SUGGESTIONS = {
 };
 
 const getLocalRoleSkills = (branch, targetRole) => {
+    const normalizedRole = String(targetRole || "").trim().toLowerCase();
     const branchRoles = ROLE_SKILL_SUGGESTIONS[branch] || {};
-    const matchedRole = Object.keys(branchRoles).find(
-        name => name.toLowerCase() === String(targetRole || "").trim().toLowerCase()
-    );
-    return matchedRole ? branchRoles[matchedRole] : [];
+    const branchMatch = Object.keys(branchRoles).find(name => name.toLowerCase() === normalizedRole);
+    if (branchMatch) return branchRoles[branchMatch];
+
+    // Allow cross-branch practice for a role outside the student's academic department.
+    for (const roleProfiles of Object.values(ROLE_SKILL_SUGGESTIONS)) {
+        const crossBranchMatch = Object.keys(roleProfiles).find(name => name.toLowerCase() === normalizedRole);
+        if (crossBranchMatch) return roleProfiles[crossBranchMatch];
+    }
+    return [];
 };
 
 function AIInterview() {
@@ -268,9 +274,47 @@ function AIInterview() {
         return () => { active = false; };
     }, [department, role, selectedRoleCode]);
 
+    const selectRole = option => {
+        setRole(option.label);
+        setRoleSearch(option.label);
+        setSelectedRoleCode(option.code || "");
+        setSkills([]);
+        setSkillSearch("");
+    };
+
+    const selectCustomRole = async () => {
+        const customRole = roleSearch.trim();
+        if (!customRole) return;
+
+        const exactMatch = roleMatches.find(
+            option => option.label?.trim().toLowerCase() === customRole.toLowerCase()
+        );
+
+        setRole(customRole);
+        setRoleSearch(customRole);
+        setSelectedRoleCode(exactMatch?.code || "");
+        setSkills([]);
+        setSkillSearch("");
+
+        // Try resolving an ESCO occupation; custom titles remain usable without ESCO.
+        if (!exactMatch?.code) {
+            try {
+                const result = await apiRequest(`/career/roles?q=${encodeURIComponent(customRole)}`);
+                const matches = result.results || [];
+                const normalizedCustom = customRole.toLowerCase().replace(/[^a-z0-9]/g, "");
+                const match = matches.find(option =>
+                    String(option.label || "").toLowerCase().replace(/[^a-z0-9]/g, "") === normalizedCustom
+                ) || matches[0];
+                if (match?.code) setSelectedRoleCode(match.code);
+            } catch {
+                // Cross-branch local suggestions and custom skill entry remain available.
+            }
+        }
+    };
+
     const addSkill = value => {
         const skill = String(value || "").trim();
-        if (!skill || skills.some(item => item.toLowerCase() === skill.toLowerCase()) || skills.length >= 15) return;
+        if (!skill || skills.some(item => item.toLowerCase() === skill.toLowerCase())) return;
         setSkills(previous => [...previous, skill]);
         setSkillSearch("");
     };
@@ -350,21 +394,30 @@ function AIInterview() {
                         {department ? <>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
-                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); setSelectedRoleCode(""); setSkills([]); setSkillSearch(""); }} />
+                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(""); setSelectedRoleCode(""); setRoleSkillSuggestions([]); setSkills([]); setSkillSearch(""); }} />
                                 {catalogLoading && <InterviewSearchSkeleton />}
                                 {roleMatches.length > 0 && !catalogLoading && <>
-                                    <small className="interview-suggestion-context">Suggested job roles for {getDepartmentDisplayName(department)}</small>
+                                    <small className="interview-suggestion-context">Suggested job roles for {getDepartmentDisplayName(department)} and matching catalogue results</small>
                                     <div className="interview-suggestions" aria-label={`Job roles suggested for ${getDepartmentDisplayName(department)}`}>
-                                        {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); setSelectedRoleCode(option.code || ""); setSkills([]); setSkillSearch(""); }}>{option.label}</button>)}
+                                        {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => selectRole(option)}>{option.label}</button>)}
                                     </div>
                                 </>}
-                                <small>Choose a suggested role or type your own. Suggestions are not selected until you click one.</small>
+                                {roleSearch.trim().length >= 2 && !catalogLoading && !roleMatches.some(option => option.label?.trim().toLowerCase() === roleSearch.trim().toLowerCase()) && (
+                                    <div className="interview-custom-role-option">
+                                        <div>
+                                            <strong>Can't find your job role?</strong>
+                                            <span>Use “{roleSearch.trim()}” as a custom interview role.</span>
+                                        </div>
+                                        <button type="button" onClick={selectCustomRole}>Use custom role</button>
+                                    </div>
+                                )}
+                                <small>Choose a suggested role for your branch, or select Use custom role for a title not listed.</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess <span className="interview-required-mark">*</span></label>
                                 <div className="interview-skill-entry">
                                     <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} disabled={!role.trim()} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
-                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!role.trim() || !skillSearch.trim() || skills.length >= 15}>Add skill</button>
+                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!role.trim() || !skillSearch.trim()}>Add skill</button>
                                 </div>
                                 <small>{role ? `Suggested skills for ${role}. Select only the skills you want to assess.` : "Choose a target job role first to see relevant skill suggestions."} Skills are never preselected.</small>
                                 {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
@@ -376,8 +429,8 @@ function AIInterview() {
                                 <div className="selected-interview-skills">
                                     {skills.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>×</button></span>)}
                                 </div>
-                                {skills.length === 0 && <p className="interview-selection-hint">No skills selected yet. Choose at least one skill to continue.</p>}
-                                <small>{skills.length}/15 skills selected</small>
+                                {skills.length === 0 && <p className="interview-selection-hint">No skills selected yet. Choose as many relevant skills as you need.</p>}
+                                <small>{skills.length} skills selected</small>
                             </div>
                             <div className="form-row">
                                 <div className="form-group"><label>Difficulty Level <span className="interview-required-mark">*</span></label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="" disabled>Select difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
