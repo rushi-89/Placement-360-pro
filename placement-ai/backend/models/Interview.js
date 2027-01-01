@@ -28,7 +28,6 @@ const interviewSchema = new mongoose.Schema(
         communicationScore: { type: Number, default: 0 },
         completed: { type: Boolean, default: false },
         interviewMode: { type: String, enum: ["text", "voice"], default: "text" },
-        videoSdkRoomId: { type: String, default: "" },
         livekitRoomName: { type: String, default: "", index: true },
         livekitRoomId: { type: String, default: "" },
         livekitJobId: { type: String, default: "" },
