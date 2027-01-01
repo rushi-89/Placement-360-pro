@@ -262,6 +262,7 @@ export async function finishLiveKitVoiceInterview(req, res) {
                     evaluatedResponses: scoreHistory.length
                 });
             }
+            if (interview.isModified()) await interview.save();
         }
         return res.status(202).json({
             success: true,
