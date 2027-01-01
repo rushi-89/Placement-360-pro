@@ -1,0 +1,125 @@
+import { useEffect, useRef, useState } from "react";
+
+const VISION_SCRIPT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.js";
+const WASM_ROOT = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
+const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+
+let visionLoader;
+function loadVision() {
+    if (window.vision?.FaceLandmarker) return Promise.resolve(window.vision);
+    if (!visionLoader) visionLoader = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = VISION_SCRIPT;
+        script.async = true;
+        script.onload = () => window.vision?.FaceLandmarker
+            ? resolve(window.vision)
+            : reject(new Error("The face-analysis library did not initialise."));
+        script.onerror = () => reject(new Error("Could not load the face-analysis library."));
+        document.head.appendChild(script);
+    });
+    return visionLoader;
+}
+
+export default function InterviewIntegrityMonitor({ enabled, onReport }) {
+    const videoRef = useRef(null);
+    const streamRef = useRef(null);
+    const detectorRef = useRef(null);
+    const frameRef = useRef(0);
+    const lastEventRef = useRef({});
+    const awaySinceRef = useRef(0);
+    const reportRef = useRef({ enabled: true, status: "starting", faceAbsentEvents: 0, multipleFaceEvents: 0, prolongedTurnEvents: 0, cameraInterruptions: 0, events: [] });
+    const [status, setStatus] = useState("Requesting camera permission…");
+    const [error, setError] = useState("");
+
+    useEffect(() => {
+        if (!enabled) return undefined;
+        let active = true;
+        let raf = 0;
+        const emit = (type, detail) => {
+            const now = Date.now();
+            if (now - (lastEventRef.current[type] || 0) < 8000) return;
+            lastEventRef.current[type] = now;
+            const report = reportRef.current;
+            if (type === "face_absent") report.faceAbsentEvents += 1;
+            if (type === "multiple_faces") report.multipleFaceEvents += 1;
+            if (type === "prolonged_head_turn") report.prolongedTurnEvents += 1;
+            report.events.push({ type, at: new Date(now).toISOString(), detail });
+            report.events = report.events.slice(-50);
+            onReport?.({ ...report, events: [...report.events] });
+        };
+        const start = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+                if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
+                streamRef.current = stream;
+                videoRef.current.srcObject = stream;
+                await videoRef.current.play();
+                const vision = await loadVision();
+                const fileset = await vision.FilesetResolver.forVisionTasks(WASM_ROOT);
+                const detector = await vision.FaceLandmarker.createFromOptions(fileset, {
+                    baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
+                    runningMode: "VIDEO",
+                    numFaces: 3,
+                    outputFaceBlendshapes: false,
+                    outputFacialTransformationMatrixes: false
+                });
+                if (!active) { detector.close(); return; }
+                detectorRef.current = detector;
+                reportRef.current.status = "monitoring";
+                setStatus("Camera monitoring active");
+                const analyse = () => {
+                    if (!active || !videoRef.current || videoRef.current.readyState < 2) { raf = requestAnimationFrame(analyse); return; }
+                    const now = performance.now();
+                    if (now - frameRef.current > 650) {
+                        frameRef.current = now;
+                        const result = detector.detectForVideo(videoRef.current, now);
+                        const faces = result.faceLandmarks || [];
+                        if (!faces.length) {
+                            emit("face_absent", "No face detected in sampled frame.");
+                            awaySinceRef.current = 0;
+                        } else if (faces.length > 1) {
+                            emit("multiple_faces", "More than one face detected.");
+                        }
+                        if (faces.length === 1) {
+                            const points = faces[0];
+                            const nose = points[1];
+                            const left = points[33];
+                            const right = points[263];
+                            const centre = (left.x + right.x) / 2;
+                            const width = Math.max(Math.abs(right.x - left.x), 0.001);
+                            const horizontalOffset = Math.abs(nose.x - centre) / width;
+                            if (horizontalOffset > 0.38) {
+                                if (!awaySinceRef.current) awaySinceRef.current = Date.now();
+                                if (Date.now() - awaySinceRef.current > 3500) emit("prolonged_head_turn", "Head orientation remained turned for several seconds.");
+                            } else awaySinceRef.current = 0;
+                        }
+                    }
+                    raf = requestAnimationFrame(analyse);
+                };
+                raf = requestAnimationFrame(analyse);
+            } catch (cameraError) {
+                if (!active) return;
+                reportRef.current.status = "unavailable";
+                reportRef.current.cameraInterruptions += 1;
+                setStatus("Monitoring unavailable");
+                setError(cameraError.name === "NotAllowedError" ? "Camera permission was not granted. Your voice interview can continue normally." : cameraError.message || "Camera monitoring could not start. Your voice interview can continue.");
+                onReport?.({ ...reportRef.current, events: [...reportRef.current.events] });
+            }
+        };
+        start();
+        return () => {
+            active = false;
+            cancelAnimationFrame(raf);
+            detectorRef.current?.close?.();
+            detectorRef.current = null;
+            streamRef.current?.getTracks().forEach(track => track.stop());
+            streamRef.current = null;
+        };
+    }, [enabled, onReport]);
+
+    if (!enabled) return null;
+    return <section className="vi-integrity">
+        <div className="vi-integrity-copy"><strong>Optional integrity monitoring</strong><span>{status}</span>{error && <small>{error}</small>}<small>Video is analysed locally. No camera footage is recorded or uploaded. Signals are not proof of misconduct.</small></div>
+        <video ref={videoRef} className="vi-integrity-preview" muted playsInline aria-label="Your webcam preview" />
+    </section>;
+}
