@@ -12,7 +12,9 @@ const text = (value, max = 500) => String(value ?? "").trim().slice(0, max);
 const list = (value, limit = 20, max = 100) => Array.isArray(value)
     ? [...new Set(value.map(item => text(item, max)).filter(Boolean))].slice(0, limit)
     : [];
-const round = value => Number.isFinite(Number(value)) ? Math.round(Number(value) * 10) / 10 : null;
+const round = value => value === null || value === undefined || value === ""
+    ? null
+    : (Number.isFinite(Number(value)) ? Math.round(Number(value) * 10) / 10 : null);
 
 function compactResumeAnalysis(analysis) {
     if (!analysis || typeof analysis !== "object") return null;
