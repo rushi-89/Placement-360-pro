@@ -14,7 +14,6 @@ const facultySchema = new mongoose.Schema({
     branches: { type: [String], default: [] }
 }, { timestamps: true });
 
-facultySchema.index({ email: 1 }, { unique: true });
 
 const Faculty = mongoose.model("Faculty", facultySchema);
 export default Faculty;
