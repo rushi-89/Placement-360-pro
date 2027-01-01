@@ -240,8 +240,13 @@ export async function startLiveKitVoiceInterview(req, res) {
         const selectedSkills = Array.isArray(skills)
             ? [...new Set(skills.map(value => String(value || "").trim()).filter(Boolean))].map(value => value.slice(0, 80))
             : [];
-        if (!selectedRole || !selectedSkills.length) {
+        const isProjectDefence = Boolean(projectDefenceEnabled);
+        if (!isProjectDefence && (!selectedRole || !selectedSkills.length)) {
             return res.status(400).json({ success: false, message: "Enter a target role and select at least one skill." });
+        }
+        if (isProjectDefence && !String(projectUrl || "").trim() && !String(projectDescription || "").trim()) {
+            return res.status(400).json({ success: false, message: "Provide a project link or description for Project Defence." });
+        }
         }
         if (!Number.isInteger(totalQuestions) || totalQuestions < 1 || totalQuestions > 20) {
             return res.status(400).json({ success: false, message: "Total questions must be between 1 and 20." });
@@ -259,9 +264,9 @@ export async function startLiveKitVoiceInterview(req, res) {
         interview = await Interview.create({
             _id: interviewId,
             studentId,
-            role: selectedRole,
+            role: isProjectDefence ? "AI Project Defence" : selectedRole,
             department: departmentProfile.department,
-            skills: selectedSkills,
+            skills: isProjectDefence ? [] : selectedSkills,
             currentDifficulty: difficulty,
             totalQuestions,
             resumeId: resumeSnapshot.resumeId,
@@ -288,6 +293,7 @@ export async function startLiveKitVoiceInterview(req, res) {
             interviewId: interview._id.toString(),
             resumeBased: Boolean(resumeSnapshot.resumeContext),
             resumeContext: resumeSnapshot.resumeContext || {},
+            interviewType: isProjectDefence ? "project_defence" : "normal_interview",
             projectDefenceEnabled: Boolean(projectContext),
             projectContext: projectContext || {}
         };
@@ -314,6 +320,7 @@ export async function startLiveKitVoiceInterview(req, res) {
             difficulty,
             totalQuestions,
             resumeBased: Boolean(resumeSnapshot.resumeContext),
+            interviewType: isProjectDefence ? "project_defence" : "normal_interview",
             projectDefenceEnabled: Boolean(projectContext),
             projectTitle: projectContext?.title || ""
         });
@@ -377,7 +384,7 @@ export async function finishLiveKitVoiceInterview(req, res) {
             for (const pair of pairs.slice(0, interview.totalQuestions)) {
                 const evaluation = await evaluateAnswer({
                     question: pair.question,
-                    expectedConcepts: interview.skills,
+                    expectedConcepts: interview.projectDefenceEnabled ? [interview.projectTitle, interview.projectContext].filter(Boolean) : interview.skills,
                     department: interview.department,
                     role: interview.role,
                     resumeContext: interview.resumeContext,
@@ -507,7 +514,7 @@ export async function receiveLiveKitAgentCompletion(req, res) {
             if (!question || !studentAnswer) continue;
             const evaluation = await evaluateAnswer({
                 question,
-                expectedConcepts: interview.skills,
+                expectedConcepts: interview.projectDefenceEnabled ? [interview.projectTitle, interview.projectContext].filter(Boolean) : interview.skills,
                 department: interview.department,
                 role: interview.role,
                 resumeContext: interview.resumeContext,
