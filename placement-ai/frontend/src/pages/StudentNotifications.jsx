@@ -41,15 +41,15 @@ export default function StudentNotifications() {
     return <div className="drive-announcements-layout">
         <StudentSidebar />
         <main className="drive-announcements-main">
-            <header><span>STUDENT WORKSPACE</span><h1>Notifications</h1><p>Placement announcements shared by your department faculty.</p></header>
+            <header><span>STUDENT WORKSPACE</span><h1>Notifications</h1><p>New placement drive announcements from the Placement Office, across all branches.</p></header>
             {error && <div className="da-alert error" role="alert">{error}</div>}
             {loading ? <StudentNotificationsSkeleton /> :
-                items.length === 0 ? (!error && <EmptyState icon="✉" title="You’re all caught up" description="Department placement announcements will appear here." />) :
+                items.length === 0 ? (!error && <EmptyState icon="✉" title="You’re all caught up" description="New placement drive announcements will appear here, regardless of your branch." />) :
                 <section className="da-list">{items.map(item => <article className={"da-card " + (!item.readAt ? "unread" : "")} key={item._id}>
                     <div className="da-card-heading"><div><span className="da-label">{item.readAt ? "Read" : "New announcement"}</span>
                         <h2>{item.driveId?.companyName || item.title}</h2></div><time>{new Date(item.createdAt).toLocaleDateString("en-IN")}</time></div>
                     <p>{item.message}</p>
-                    <div className="da-meta"><span>Shared by {item.sentBy?.name || "Department faculty"}</span>
+                    <div className="da-meta"><span>Announcement from {item.sentBy?.name || "Placement Office"}</span>
                         {item.driveId?.applicationDeadline && <span>Deadline: {new Date(item.driveId.applicationDeadline).toLocaleDateString("en-IN")}</span>}</div>
                     <div className="da-actions">
                         {item.readAt ? <span className="da-read-status">✓ Read</span> : <button className="secondary" onClick={() => markRead(item._id)}>Mark as read</button>}
