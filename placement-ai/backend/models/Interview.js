@@ -31,7 +31,9 @@ const interviewSchema = new mongoose.Schema(
         livekitRoomName: { type: String, default: "", index: true },
         livekitRoomId: { type: String, default: "" },
         livekitJobId: { type: String, default: "" },
-        voiceSummary: { type: String, default: "" }
+        voiceSummary: { type: String, default: "" },
+        integrityMonitoringEnabled: { type: Boolean, default: false },
+        integrityReport: { type: mongoose.Schema.Types.Mixed, default: null }
     },
     { timestamps: true }
 );
