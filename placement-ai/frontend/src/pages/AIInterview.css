@@ -365,3 +365,12 @@
         flex-direction: column;
     }
 }
+
+
+.integrity-opt-in{margin:0 0 22px;padding:16px;border:1px solid #cfe4e4;border-radius:12px;background:#f5fbfa}
+.integrity-opt-in-label{display:flex;align-items:flex-start;gap:11px;cursor:pointer;color:#214c55}
+.integrity-opt-in-label input{width:17px;height:17px;margin:2px 0 0;accent-color:#087f8c;flex:none}
+.integrity-opt-in-label span{display:grid;gap:5px}
+.integrity-opt-in-label strong{font-size:13px}
+.integrity-opt-in-label small,.integrity-opt-in>p{font-size:12px;line-height:1.55;color:#6c8389}
+.integrity-opt-in>p{margin:10px 0 0 28px}
