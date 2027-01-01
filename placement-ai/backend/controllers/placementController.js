@@ -285,16 +285,22 @@ const validateStudentUpload = async file => {
 
     const emails = validStudents.map(student => student.email);
     const registrationIds = validStudents.map(student => student.registrationId);
-    const existingStudents = (emails.length || registrationIds.length)
-        ? await Student.find({
-            $or: [
-                { email: { $in: emails } },
-                { registrationId: { $in: registrationIds } }
-            ]
-        }).select("email registrationId")
-        : [];
+    const [existingStudents, existingFaculty, existingPlacementOfficers] = await Promise.all([
+        (emails.length || registrationIds.length)
+            ? Student.find({
+                $or: [
+                    { email: { $in: emails } },
+                    { registrationId: { $in: registrationIds } }
+                ]
+            }).select("email registrationId")
+            : Promise.resolve([]),
+        emails.length ? Faculty.find({ email: { $in: emails } }).select("email") : Promise.resolve([]),
+        emails.length ? PlacementOfficer.find({ email: { $in: emails } }).select("email") : Promise.resolve([])
+    ]);
 
-    const existingEmails = new Set(existingStudents.map(student => String(student.email || "").toLowerCase()));
+    const existingEmails = new Set([
+        ...existingStudents, ...existingFaculty, ...existingPlacementOfficers
+    ].map(person => String(person.email || "").toLowerCase()));
     const existingRegistrationIds = new Set(existingStudents
         .map(student => String(student.registrationId || "").trim().toUpperCase()));
     const newStudents = [];
@@ -634,8 +640,9 @@ export const createStudent = async (req, res) => {
             $or: [{ email }, { registrationId }]
         }).select("email registrationId");
         const existingOfficer = await PlacementOfficer.findOne({ email }).select("email");
+        const existingFaculty = await Faculty.findOne({ email }).select("email");
 
-        if (existing || existingOfficer) {
+        if (existing || existingOfficer || existingFaculty) {
             const duplicate = existing?.email === email || existingOfficer
                 ? "This college email address already belongs to an account."
                 : "This registration ID already belongs to a student.";
