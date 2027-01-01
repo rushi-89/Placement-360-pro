@@ -26,7 +26,8 @@ const placementDriveSchema = new mongoose.Schema({
     applicationDeadline: { type: Date, required: true },
     driveDate: { type: Date, default: null },
     status: { type: String, enum: ["draft", "open", "closed", "completed"], default: "draft" },
-    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true }
+    createdBy: { type: mongoose.Schema.Types.ObjectId, refPath: "createdByModel", required: true },
+    createdByModel: { type: String, enum: ["Student", "PlacementOfficer"], default: "Student" }
 }, { timestamps: true });
 
 placementDriveSchema.index({ status: 1, applicationDeadline: 1 });
