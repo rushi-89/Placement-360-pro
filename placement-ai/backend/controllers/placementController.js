@@ -3,6 +3,7 @@ import Interview from "../models/Interview.js";
 import MentorFeedback from "../models/MentorFeedback.js";
 import ExcelJS from "exceljs";
 import Student from "../models/Student.js";
+import Faculty from "../models/Faculty.js";
 import Resume from "../models/Resume.js";
 import { randomBytes, createHash } from "crypto";
 import { sendInvitationEmail, sendAccountReactivationEmail, sendPlacementDriveAnnouncementEmail } from "../config/emailService.js";
@@ -1231,8 +1232,9 @@ export const createFaculty = async (req, res) => {
             return res.status(400).json({ success: false, message: "Please enter a valid email address." });
         }
 
-        const existing = await Student.findOne({ email });
-        if (existing) {
+        const existingStudent = await Student.findOne({ email });
+        const existingFaculty = await Faculty.findOne({ email });
+        if (existingStudent || existingFaculty) {
             return res.status(409).json({ success: false, message: "This email already belongs to an account." });
         }
 
@@ -1243,7 +1245,7 @@ export const createFaculty = async (req, res) => {
 
         const activationToken = randomBytes(32).toString("hex");
         const tokenHash = createHash("sha256").update(activationToken).digest("hex");
-        const faculty = await Student.create({
+        const faculty = await Faculty.create({
             name,
             email,
             branch: branches[0],
@@ -1258,7 +1260,7 @@ export const createFaculty = async (req, res) => {
         try {
             await sendInvitationEmail({ email: faculty.email, name: faculty.name, activationUrl });
         } catch (emailError) {
-            await Student.findByIdAndDelete(faculty._id);
+            await Faculty.findByIdAndDelete(faculty._id);
             return res.status(500).json({ success: false, message: "Faculty invitation email could not be sent. Please try again." });
         }
 
@@ -1284,7 +1286,7 @@ export const createFaculty = async (req, res) => {
 // List faculty and normalize older single-branch records for the UI.
 export const getFaculty = async (req, res) => {
     try {
-        const records = await Student.find({ role: "faculty" })
+        const records = await Faculty.find({})
             .select("name email branch branches role isActive createdAt")
             .sort({ name: 1 });
 
@@ -1315,8 +1317,8 @@ export const updateFaculty = async (req, res) => {
             return res.status(400).json({ success: false, message: "Name and at least one department are required." });
         }
 
-        const faculty = await Student.findOneAndUpdate(
-            { _id: id, role: "faculty" },
+        const faculty = await Faculty.findOneAndUpdate(
+            { _id: id },
             { $set: { name, branch: branches[0], branches } },
             { new: true, runValidators: true }
         ).select("name email branch branches role isActive createdAt");
@@ -1342,7 +1344,7 @@ export const updateFaculty = async (req, res) => {
 // Faculty dashboard includes students from every department assigned to the faculty member.
 export const getFacultyDashboard = async (req, res) => {
     try {
-        const facultyUser = await Student.findById(req.user.id).select("name branch branches role");
+        const facultyUser = await Faculty.findById(req.user.id).select("name branch branches role");
         if (!facultyUser || facultyUser.role !== "faculty") {
             return res.status(403).json({ success: false, message: "Faculty access required." });
         }
@@ -1420,7 +1422,7 @@ export async function getFacultyStudentPerformance(req, res) {
             return res.status(400).json({ success: false, message: "Invalid student ID." });
         }
 
-        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        const faculty = await Faculty.findById(req.user.id).select("branch branches role");
         if (!faculty || faculty.role !== "faculty") {
             return res.status(403).json({ success: false, message: "Faculty access required." });
         }
@@ -1507,7 +1509,7 @@ export async function createFacultyMentorFeedback(req, res) {
         if (typeof feedback !== "string" || !feedback.trim()) {
             return res.status(400).json({ success: false, message: "Please enter mentoring feedback." });
         }
-        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        const faculty = await Faculty.findById(req.user.id).select("branch branches role");
         if (!faculty || faculty.role !== "faculty") {
             return res.status(403).json({ success: false, message: "Faculty access required." });
         }
@@ -1555,7 +1557,7 @@ export async function updateFacultyMentorFeedbackStatus(req, res) {
         if (!["pending", "in_progress", "completed"].includes(status)) {
             return res.status(400).json({ success: false, message: "Invalid mentoring status." });
         }
-        const faculty = await Student.findById(req.user.id).select("branch branches role");
+        const faculty = await Faculty.findById(req.user.id).select("branch branches role");
         if (!faculty || faculty.role !== "faculty") {
             return res.status(403).json({ success: false, message: "Faculty access required." });
         }
@@ -2104,7 +2106,7 @@ async function dispatchPlacementDriveAnnouncement(drive) {
         return academic.status === "current" && academic.yearOfStudy === 4 &&
             matchesBranch && matchesGraduationYear && isDeliverableEmail(student.email);
     });
-    const facultyRecords = await Student.find({ role: "faculty", isActive: true, email: { $exists: true, $ne: "" } }).select("name email branch branches");
+    const facultyRecords = await Faculty.find({ isActive: true, email: { $exists: true, $ne: "" } }).select("name email branch branches");
     const facultyTargets = facultyRecords.map(faculty => {
         const assignedDepartments = normalizeFacultyBranches(faculty.branches, faculty.branch);
         // Notify faculty only for departments included in this drive's eligible branch list.
@@ -2188,7 +2190,7 @@ function schedulePlacementDriveAnnouncement(drive) {
 
 export async function getFacultyDriveAnnouncements(req, res) {
     try {
-        const faculty = await Student.findById(req.user.id).select("role branch branches");
+        const faculty = await Faculty.findById(req.user.id).select("role branch branches");
         if (!faculty || faculty.role !== "faculty") return res.status(403).json({ success: false, message: "Faculty access required." });
         const departments = normalizeFacultyBranches(faculty.branches, faculty.branch);
         const notifications = await DriveNotification.find({
@@ -2207,7 +2209,7 @@ export async function notifyDepartmentStudents(req, res) {
     try {
         const driveId = req.params.driveId;
         if (!mongoose.Types.ObjectId.isValid(driveId)) return res.status(400).json({ success: false, message: "Invalid placement drive ID." });
-        const faculty = await Student.findById(req.user.id).select("role branch branches");
+        const faculty = await Faculty.findById(req.user.id).select("role branch branches");
         if (!faculty || faculty.role !== "faculty") return res.status(403).json({ success: false, message: "Faculty access required." });
         const departments = normalizeFacultyBranches(faculty.branches, faculty.branch);
         if (!departments.length) return res.status(403).json({ success: false, message: "No department is assigned to your faculty account." });
