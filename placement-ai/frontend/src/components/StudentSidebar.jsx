@@ -8,6 +8,7 @@ const links = [
     { to: "/student-profile", label: "My Profile", icon: "◎" },
     { to: "/resume-analyzer", label: "Resume Analyzer", icon: "▤" },
     { to: "/study-planner", label: "Study Planner", icon: "▦" },
+    { to: "/career-mentor", label: "AI Career Mentor", icon: "✧" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
     { to: "/student-applications", label: "My Applications", icon: "✓" },
