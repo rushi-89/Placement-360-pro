@@ -10,7 +10,7 @@ import EmptyState from "../components/ui/EmptyState";
 const initialForm = {
     companyName: "", jobRole: "", jobDescription: "", location: "",
     packageLPA: "", eligibleBranches: [], graduationYears: "",
-    minimumCGPA: "", requiredSkills: "", applicationDeadline: "",
+    minimumCGPA: "", minimumTwelfthPercentage: "", requiredSkills: "", applicationDeadline: "",
     driveDate: "", status: "draft"
 };
 
@@ -76,6 +76,7 @@ export default function PlacementDrives() {
                 location: extracted.location || current.location,
                 packageLPA: extracted.packageLPA != null ? String(extracted.packageLPA) : current.packageLPA,
                 minimumCGPA: extracted.minimumCGPA != null ? String(extracted.minimumCGPA) : current.minimumCGPA,
+                minimumTwelfthPercentage: extracted.minimumTwelfthPercentage != null ? String(extracted.minimumTwelfthPercentage) : current.minimumTwelfthPercentage,
                 requiredSkills: extracted.requiredSkills?.length ? extracted.requiredSkills.join(", ") : current.requiredSkills,
                 eligibleBranches: extracted.eligibleBranches?.length
                     ? extracted.eligibleBranches.map(normalizeDepartment).filter(branch => DEPARTMENTS.includes(branch))
@@ -103,6 +104,7 @@ export default function PlacementDrives() {
                 ...form,
                 packageLPA: form.packageLPA === "" ? null : Number(form.packageLPA),
                 minimumCGPA: form.minimumCGPA === "" ? null : Number(form.minimumCGPA),
+                minimumTwelfthPercentage: form.minimumTwelfthPercentage === "" ? null : Number(form.minimumTwelfthPercentage),
                 eligibleBranches: form.eligibleBranches,
                 graduationYears: splitValues(form.graduationYears).map(Number),
                 requiredSkills: splitValues(form.requiredSkills)
@@ -255,6 +257,7 @@ export default function PlacementDrives() {
                         <label>Location<input name="location" value={form.location} onChange={updateField} placeholder="e.g. Bengaluru / Remote" /></label>
                         <label>Package (LPA)<input name="packageLPA" type="number" min="0" step="0.1" value={form.packageLPA} onChange={updateField} placeholder="e.g. 8" /></label>
                         <label>Minimum CGPA<input name="minimumCGPA" type="number" min="0" max="10" step="0.1" value={form.minimumCGPA} onChange={updateField} placeholder="e.g. 7" /></label>
+                        <label>Minimum 12th percentage<input name="minimumTwelfthPercentage" type="number" min="0" max="100" step="0.1" value={form.minimumTwelfthPercentage} onChange={updateField} placeholder="e.g. 60" /></label>
                         <label>Application deadline *<input name="applicationDeadline" type="date" value={form.applicationDeadline} onChange={updateField} min={new Date().toISOString().slice(0, 10)} required /></label>
                         <label>Drive date<input name="driveDate" type="date" value={form.driveDate} onChange={updateField} /></label>
                         <label>Initial status<select name="status" value={form.status} onChange={updateField}><option value="draft">Draft</option><option value="open">Open</option></select></label>
