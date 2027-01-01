@@ -92,7 +92,7 @@ export async function startLiveKitVoiceInterview(req, res) {
     let interview;
     try {
         const config = getConfig();
-        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true } = req.body;
+        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true, enableIntegrityMonitoring = false } = req.body;
         const studentId = req.user.id;
 
         if (!mongoose.Types.ObjectId.isValid(studentId || "")) {
@@ -137,6 +137,7 @@ export async function startLiveKitVoiceInterview(req, res) {
             history: [],
             completed: false,
             interviewMode: "voice",
+            integrityMonitoringEnabled: Boolean(enableIntegrityMonitoring),
             livekitRoomName: roomName
         });
 
@@ -198,6 +199,23 @@ export async function finishLiveKitVoiceInterview(req, res) {
             return res.status(400).json({ success: false, message: "This is not an active LiveKit voice interview." });
         }
         if (!interview.completed) {
+            if (interview.integrityMonitoringEnabled && req.body?.integrityReport) {
+                const supplied = req.body.integrityReport;
+                interview.integrityReport = {
+                    status: String(supplied.status || "reported").slice(0, 40),
+                    faceAbsentEvents: Math.max(0, Math.min(500, Number(supplied.faceAbsentEvents) || 0)),
+                    multipleFaceEvents: Math.max(0, Math.min(500, Number(supplied.multipleFaceEvents) || 0)),
+                    prolongedTurnEvents: Math.max(0, Math.min(500, Number(supplied.prolongedTurnEvents) || 0)),
+                    cameraInterruptions: Math.max(0, Math.min(100, Number(supplied.cameraInterruptions) || 0)),
+                    events: Array.isArray(supplied.events) ? supplied.events.slice(0, 50).map(event => ({
+                        type: String(event?.type || "unknown").slice(0, 50),
+                        at: String(event?.at || "").slice(0, 40),
+                        detail: String(event?.detail || "").slice(0, 180)
+                    })) : [],
+                    reviewed: false,
+                    savedAt: new Date()
+                };
+            }
             const transcript = Array.isArray(req.body?.transcript) ? req.body.transcript.slice(0, 200) : [];
             const pairs = [];
             let pendingQuestion = "";
