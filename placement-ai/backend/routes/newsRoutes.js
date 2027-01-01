@@ -12,7 +12,7 @@ const feeds = {
  industry:["https://news.google.com/rss/search?q=technology+industry+OR+startup+OR+IT+jobs&hl=en-IN&gl=IN&ceid=IN:en"],
  current:["https://news.google.com/rss/search?q=India+current+affairs+science+technology&hl=en-IN&gl=IN&ceid=IN:en"]
 };
-const decode=v=>(v||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();
+const decode=v=>(v||"").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g,"$1").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&nbsp;|&#160;|&#xA0;/gi," ").trim();
 const tag=(xml,name)=>decode(xml.match(new RegExp("<"+name+"[^>]*>([\\s\\S]*?)</"+name+">","i"))?.[1]||"");
 const departmentTopics = {
  CSE:["computer science","software engineering","artificial intelligence","machine learning","cybersecurity","cloud computing","data science","programming"],
