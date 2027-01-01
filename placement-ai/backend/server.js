@@ -6,6 +6,7 @@ import mlRoutes from "./routes/mlRoutes.js";
 import connectDB from "./config/db.js";
 import Student from "./models/Student.js";
 import Faculty from "./models/Faculty.js";
+import PlacementOfficer from "./models/PlacementOfficer.js";
 import DriveNotification from "./models/DriveNotification.js";
 dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
@@ -87,6 +88,47 @@ if (migratedFacultyIds.length) {
     );
     await Student.deleteMany({ _id: { $in: migratedFacultyIds }, role: "faculty" });
     console.info("[FacultyMigration] Moved legacy faculty accounts", { count: migratedFacultyIds.length });
+}
+
+// Move legacy placement-officer accounts out of Student while preserving their IDs.
+// This keeps existing JWT subject IDs stable and makes the migration safe to rerun.
+const legacyPlacementOfficers = await Student.find({ role: "placementOfficer" })
+    .select("+password +activationTokenHash +activationTokenExpires +passwordResetTokenHash +passwordResetExpires")
+    .lean();
+const migratedPlacementOfficerIds = [];
+for (const legacy of legacyPlacementOfficers) {
+    try {
+        await PlacementOfficer.updateOne(
+            { _id: legacy._id },
+            {
+                $setOnInsert: {
+                    _id: legacy._id,
+                    name: legacy.name,
+                    email: legacy.email,
+                    password: legacy.password,
+                    isActive: legacy.isActive,
+                    activationTokenHash: legacy.activationTokenHash,
+                    activationTokenExpires: legacy.activationTokenExpires,
+                    passwordResetTokenHash: legacy.passwordResetTokenHash,
+                    passwordResetExpires: legacy.passwordResetExpires,
+                    branch: legacy.branch || "",
+                    branches: legacy.branches || [],
+                    createdAt: legacy.createdAt,
+                    updatedAt: legacy.updatedAt
+                }
+            },
+            { upsert: true }
+        );
+        migratedPlacementOfficerIds.push(legacy._id);
+    } catch (migrationError) {
+        console.error("[PlacementOfficerMigration] Could not migrate placement officer", {
+            id: String(legacy._id), error: migrationError.message
+        });
+    }
+}
+if (migratedPlacementOfficerIds.length) {
+    await Student.deleteMany({ _id: { $in: migratedPlacementOfficerIds }, role: "placementOfficer" });
+    console.info("[PlacementOfficerMigration] Moved legacy placement officers", { count: migratedPlacementOfficerIds.length });
 }
 
 app.listen(PORT, () => {
