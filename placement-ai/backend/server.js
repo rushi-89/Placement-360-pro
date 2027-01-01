@@ -4,6 +4,8 @@ import dotenv from "dotenv";
 import interviewRoutes from "./routes/interviewRoutes.js";
 import mlRoutes from "./routes/mlRoutes.js";
 import connectDB from "./config/db.js";
+import Student from "./models/Student.js";
+import Faculty from "./models/Faculty.js";
 dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
 import trainingRoutes from "./routes/trainingRoutes.js";
@@ -38,6 +40,49 @@ app.use("/api/trainings", trainingRoutes);
 const PORT = process.env.PORT || 5000;
 
 await connectDB();
+
+// One-time, idempotent migration for faculty accounts created by older releases.
+// Keep each original _id so existing mentor-feedback and notification references remain valid.
+const legacyFaculty = await Student.find({ role: "faculty" })
+    .select("+password +activationTokenHash +activationTokenExpires +passwordResetTokenHash +passwordResetExpires")
+    .lean();
+const migratedFacultyIds = [];
+for (const legacy of legacyFaculty) {
+    try {
+        await Faculty.updateOne(
+            { _id: legacy._id },
+            {
+                $setOnInsert: {
+                    _id: legacy._id,
+                    name: legacy.name,
+                    email: legacy.email,
+                    password: legacy.password,
+                    isActive: legacy.isActive,
+                    activationTokenHash: legacy.activationTokenHash,
+                    activationTokenExpires: legacy.activationTokenExpires,
+                    passwordResetTokenHash: legacy.passwordResetTokenHash,
+                    passwordResetExpires: legacy.passwordResetExpires,
+                    branch: legacy.branch || "",
+                    branches: legacy.branches || [],
+                    createdAt: legacy.createdAt,
+                    updatedAt: legacy.updatedAt
+                }
+            },
+            { upsert: true }
+        );
+        migratedFacultyIds.push(legacy._id);
+    } catch (migrationError) {
+        // Leave any record that cannot be copied safely in place for manual recovery.
+        console.error("[FacultyMigration] Could not migrate legacy faculty record", {
+            id: String(legacy._id),
+            error: migrationError.message
+        });
+    }
+}
+if (migratedFacultyIds.length) {
+    await Student.deleteMany({ _id: { $in: migratedFacultyIds }, role: "faculty" });
+    console.info("[FacultyMigration] Moved legacy faculty accounts", { count: migratedFacultyIds.length });
+}
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
