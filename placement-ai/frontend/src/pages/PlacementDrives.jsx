@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import "./PlacementDrives.css";
-import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
+import { DEPARTMENTS, getDepartmentDisplayName, normalizeDepartment } from "../constants/departments";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import PlacementOfficerNav from "../components/PlacementOfficerNav";
 import EmptyState from "../components/ui/EmptyState";
@@ -77,7 +77,7 @@ export default function PlacementDrives() {
                 minimumCGPA: extracted.minimumCGPA != null ? String(extracted.minimumCGPA) : current.minimumCGPA,
                 requiredSkills: extracted.requiredSkills?.length ? extracted.requiredSkills.join(", ") : current.requiredSkills,
                 eligibleBranches: extracted.eligibleBranches?.length
-                    ? extracted.eligibleBranches.filter(branch => DEPARTMENTS.includes(branch))
+                    ? extracted.eligibleBranches.map(normalizeDepartment).filter(branch => DEPARTMENTS.includes(branch))
                     : current.eligibleBranches,
                 graduationYears: extracted.graduationYears?.length
                     ? extracted.graduationYears.join(", ")
