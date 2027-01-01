@@ -1275,7 +1275,10 @@ export const createFaculty = async (req, res) => {
                 branches: faculty.branches,
                 role: faculty.role,
                 isActive: faculty.isActive
-            }
+            },
+            // Return the one-time setup URL only in this authenticated create response.
+            // The raw token is never stored or exposed by the faculty directory endpoint.
+            setPasswordUrl: activationUrl
         });
     } catch (error) {
         console.error("Create faculty error:", error);
