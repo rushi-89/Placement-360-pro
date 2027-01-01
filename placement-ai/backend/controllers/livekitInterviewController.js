@@ -156,7 +156,7 @@ async function fetchProjectContext(projectUrlValue, suppliedDescription, branch)
             const contentType = response.headers.get("content-type") || "";
             if (!contentType.includes("text/html")) throw new Error("This project page does not provide readable public HTML.");
             const html = (await response.text()).slice(0, 600000);
-            const titleMatch = html.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i);
+            const titleMatch = html.match(/<title[^>]*>([^<]*)</i);
             const descMatch = html.match(/<meta[^>]+(?:name|property)=["'](?:description|og:description)["'][^>]+content=["']([^"']+)["'][^>]*>/i)
                 || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+(?:name|property)=["'](?:description|og:description)["'][^>]*>/i);
             title = stripHtml(titleMatch?.[1] || title);
