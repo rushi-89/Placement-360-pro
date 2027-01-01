@@ -182,7 +182,9 @@ const ROLE_ALIASES = {
     "generative ai engineer": "AI / ML Engineer",
     "genai engineer": "AI / ML Engineer",
     "data scientist": "AI / ML Engineer",
-    "simulation engineer": "Robotics Engineer"
+    "simulation engineer": "Simulation Engineer",
+    "siml engineer": "Simulation Engineer",
+    "sim engineer": "Simulation Engineer"
 };
 
 const getLocalRoleSkills = (branch, targetRole) => {
@@ -201,7 +203,8 @@ const getLocalRoleSkills = (branch, targetRole) => {
         if (crossBranchMatch) return roleProfiles[crossBranchMatch];
     }
 
-    const keywordMatch = ROLE_KEYWORD_SKILLS.find(rule => rule.pattern.test(normalizedRole));
+    const keywordRole = String(canonicalRole || targetRole || "").toLowerCase();
+    const keywordMatch = ROLE_KEYWORD_SKILLS.find(rule => rule.pattern.test(normalizedRole) || rule.pattern.test(keywordRole));
     if (keywordMatch) return keywordMatch.skills;
 
     // Unknown custom roles still receive useful starter competencies instead of an empty list.
@@ -318,7 +321,7 @@ function AIInterview() {
         const localMatches = roleSkillSuggestions.filter(item =>
             (!query || item.toLowerCase().includes(query)) &&
             !skills.some(skill => skill.toLowerCase() === item.toLowerCase())
-        ).slice(0, 10).map(item => ({ id: `local-skill-${item}`, label: item, source: "role" }));
+        ).map(item => ({ id: `local-skill-${item}`, label: item, source: "role" }));
 
         if (query.length < 2) {
             setSkillMatches(localMatches);
@@ -365,7 +368,7 @@ function AIInterview() {
                 const result = await apiRequest(`/career/roles/${encodeURIComponent(selectedRoleCode)}/skills`);
                 const remoteSkills = (result.skills || []).map(item => item.label).filter(Boolean);
                 if (active && remoteSkills.length) {
-                    setRoleSkillSuggestions([...new Set([...remoteSkills, ...localSuggestions])].slice(0, 15));
+                    setRoleSkillSuggestions([...new Set([...remoteSkills, ...localSuggestions])]);
                 }
             } catch {
                 // Branch-and-role suggestions remain available when the ESCO service is unavailable.
