@@ -237,25 +237,60 @@ export async function receiveLiveKitAgentCompletion(req, res) {
         const expected = process.env.LIVEKIT_AGENT_WEBHOOK_SECRET;
         const received = req.get("x-placement-webhook-secret");
         if (!expected || !safeEqual(received, expected)) {
+            console.warn("[LiveKit] Completion webhook rejected: invalid webhook authentication.");
             return res.status(401).json({ success: false, message: "Invalid webhook authentication." });
         }
 
-        const { room, room_id: roomId, job_id: jobId, summary, results } = req.body || {};
-        if (!room || typeof room !== "string") {
-            return res.status(400).json({ success: false, message: "LiveKit completion payload must include the room name." });
-        }
+        const payload = req.body || {};
+        const roomValue = payload.room;
+        const roomName = typeof roomValue === "string"
+            ? roomValue
+            : roomValue?.name || payload.room_name || payload.roomName;
+        const metadata = payload.metadata && typeof payload.metadata === "object"
+            ? payload.metadata
+            : payload.job?.metadata && typeof payload.job.metadata === "object"
+                ? payload.job.metadata
+                : {};
+        const interviewId = payload.interviewId || payload.interview_id || metadata.interviewId;
+        const roomId = payload.room_id || payload.roomId || roomValue?.sid || "";
+        const jobId = payload.job_id || payload.jobId || payload.job?.id || "";
+        const resultData = payload.results || payload.data || payload.collected_data || payload.structured_data || {};
+        const rawAnswers = resultData.answers || payload.answers;
+        const answers = Array.isArray(rawAnswers) ? rawAnswers : [];
+        const summaryValue = payload.summary || resultData.summary || payload.call_summary || "";
+        const summary = typeof summaryValue === "string"
+            ? summaryValue
+            : summaryValue && typeof summaryValue === "object"
+                ? JSON.stringify(summaryValue)
+                : "";
 
-        const interview = await Interview.findOne({ livekitRoomName: room }).select("+resumeContext");
-        if (!interview) return res.status(404).json({ success: false, message: "No Placement-360 interview matches this LiveKit room." });
+        console.info("[LiveKit] Completion webhook received", {
+            room: roomName || null,
+            interviewId: interviewId || null,
+            hasSummary: Boolean(summary),
+            answerCount: answers.length,
+            payloadKeys: Object.keys(payload)
+        });
+
+        let interview = roomName
+            ? await Interview.findOne({ livekitRoomName: roomName }).select("+resumeContext")
+            : null;
+        if (!interview && interviewId && mongoose.Types.ObjectId.isValid(String(interviewId))) {
+            interview = await Interview.findById(interviewId).select("+resumeContext");
+        }
+        if (!interview) {
+            console.error("[LiveKit] Completion webhook could not match an interview.", {
+                room: roomName || null,
+                interviewId: interviewId || null
+            });
+            return res.status(404).json({ success: false, message: "No Placement-360 interview matches this LiveKit completion payload." });
+        }
         if (interview.completed) return res.status(200).json({ success: true, completed: true, duplicate: true });
 
-        // Agent Builder free-form mode sends a summary. Structured collection can additionally
-        // send results.answers = [{ question, answer }], which this handler evaluates.
-        const answers = Array.isArray(results?.answers) ? results.answers.slice(0, interview.totalQuestions) : [];
         const scoreHistory = [];
-        for (const item of answers) {
-            const question = String(item?.question || "").trim().slice(0, 2000);
-            const studentAnswer = String(item?.answer || item?.studentAnswer || "").trim().slice(0, 4000);
+        for (const item of answers.slice(0, interview.totalQuestions)) {
+            const question = String(item?.question || item?.prompt || "").trim().slice(0, 2000);
+            const studentAnswer = String(item?.answer || item?.studentAnswer || item?.response || "").trim().slice(0, 4000);
             if (!question || !studentAnswer) continue;
             const evaluation = await evaluateAnswer({
                 question,
@@ -276,12 +311,18 @@ export async function receiveLiveKitAgentCompletion(req, res) {
         interview.averageScore = average("score");
         interview.technicalSkillsScore = average("technicalSkillsScore");
         interview.communicationScore = average("communicationScore");
-        interview.voiceSummary = typeof summary === "string" ? summary.slice(0, 12000) : "";
+        interview.voiceSummary = summary.slice(0, 12000);
         interview.livekitJobId = String(jobId || "").slice(0, 200);
         interview.livekitRoomId = String(roomId || "").slice(0, 200);
         interview.completed = true;
         interview.currentQuestion = null;
         await interview.save();
+
+        console.info("[LiveKit] Interview completion saved", {
+            interviewId: String(interview._id),
+            evaluatedResponses: scoreHistory.length,
+            summaryStored: Boolean(interview.voiceSummary)
+        });
 
         return res.status(200).json({
             success: true,
