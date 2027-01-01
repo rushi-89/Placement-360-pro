@@ -222,7 +222,7 @@ export async function startLiveKitVoiceInterview(req, res) {
     let interview;
     try {
         const config = getConfig();
-        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true, enableIntegrityMonitoring = false, projectDefenceEnabled = false, projectUrl = "", projectDescription = "" } = req.body;
+        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true, enableIntegrityMonitoring = false, interviewMode = "voice", interviewType = "", projectDefenceEnabled = false, projectUrl = "", projectDescription = "" } = req.body;
         const studentId = req.user.id;
 
         if (!mongoose.Types.ObjectId.isValid(studentId || "")) {
@@ -246,7 +246,6 @@ export async function startLiveKitVoiceInterview(req, res) {
         }
         if (isProjectDefence && !String(projectUrl || "").trim() && !String(projectDescription || "").trim()) {
             return res.status(400).json({ success: false, message: "Provide a project link or description for Project Defence." });
-        }
         }
         if (!Number.isInteger(totalQuestions) || totalQuestions < 1 || totalQuestions > 20) {
             return res.status(400).json({ success: false, message: "Total questions must be between 1 and 20." });
