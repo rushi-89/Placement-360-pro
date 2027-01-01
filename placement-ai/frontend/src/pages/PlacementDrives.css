@@ -25,3 +25,14 @@
 .drive-applicant-update .drive-primary{align-self:flex-start;padding:9px 12px}
 .drive-applicants-empty{margin:0;padding:16px;text-align:center;color:#71858c;font-size:12px}
 @media(max-width:760px){.drive-applicant-card{grid-template-columns:1fr}.drive-applicant-update .drive-primary{width:100%}}
+
+/* PDF job-description extraction */
+.drive-jd-upload{display:flex;flex-direction:column;gap:10px}
+.drive-jd-upload-box{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:15px;border:1px dashed #a9b8d0;border-radius:11px;background:#f8faff}
+.drive-jd-upload-copy{display:flex;flex:1 1 220px;flex-direction:column;gap:5px}
+.drive-jd-upload-copy strong{color:#263b5c;font-size:12px}
+.drive-jd-upload-copy small,.drive-jd-file{color:#7788a0;font-size:10px;line-height:1.5}
+.drive-jd-upload-box input[type=file]{max-width:100%;color:#536782;font-size:11px}
+.drive-jd-upload-box input[type=file]::file-selector-button{padding:8px 10px;margin-right:8px;border:1px solid #d6e0ee;border-radius:7px;background:#fff;color:#36547a;font-size:11px;font-weight:700;cursor:pointer}
+.drive-jd-upload-box .drive-primary{white-space:nowrap}
+.drive-jd-upload>label{display:flex;flex-direction:column;gap:7px;color:#4d607b;font-size:12px;font-weight:700}
