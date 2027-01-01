@@ -33,3 +33,84 @@
 .ts-empty{padding:26px;text-align:center;border:1px dashed #cfdfe1;border-radius:14px;color:#71858c}
 .ts-empty b{display:block;margin-top:6px;color:#173442}.ts .ts-empty p{margin:4px 0 0;font-size:13px;color:#71858c}
 @media(max-width:700px){.ts{padding:15px}.ts-form{grid-template-columns:minmax(0,1fr);padding:12px}}
+
+
+/* Clickable session posters open their full image in a new tab. */
+.ts .ts-photo-link {
+    display: block;
+    width: 100%;
+    height: 170px;
+    overflow: hidden;
+    background: #eef5f5;
+    cursor: zoom-in;
+}
+.ts .ts-photo-link img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform .22s ease, opacity .22s ease;
+}
+.ts .ts-photo-link:hover img {
+    transform: scale(1.035);
+    opacity: .94;
+}
+.ts .ts-photo-link:focus-visible {
+    outline: 3px solid #10858d;
+    outline-offset: -3px;
+}
+.ts-completed {
+    margin-top: 30px;
+    padding-top: 26px;
+    border-top: 1px solid #e5eeee;
+}
+.ts-completed-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.ts-completed-head > div > span {
+    color: #087f8c;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+}
+.ts .ts-completed-head h2 {
+    margin: 5px 0 0;
+    color: #173442;
+    font-size: 20px;
+}
+.ts-completed-head p {
+    margin: 5px 0 0;
+    color: #71858c;
+    font-size: 13px;
+}
+.ts-completed-count {
+    flex: 0 0 auto;
+    padding: 7px 11px;
+    border-radius: 99px;
+    background: #e6f4f2;
+    color: #087f83;
+    font-size: 11px;
+    font-weight: 750;
+}
+.ts-card-completed {
+    border-color: #dce9e7;
+    background: #fcfefe;
+}
+.ts .ts-completed-badge {
+    align-self: flex-start;
+    padding: 3px 9px;
+    border-radius: 99px;
+    background: #e6f4ee;
+    color: #247653;
+    font-size: 10px;
+    font-weight: 800;
+}
+.ts-completed-empty { margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    .ts .ts-photo-link img { transition: none; }
+    .ts .ts-photo-link:hover img { transform: none; }
+}
