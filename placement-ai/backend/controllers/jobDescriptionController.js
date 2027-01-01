@@ -35,6 +35,7 @@ FIELD EXTRACTION RULES:
 - location: extract the work location, city, region, or remote/hybrid arrangement only if stated.
 - packageLPA: extract the annual compensation / CTC and convert INR amounts to LPA. If a range is given, use the lower end. Do not convert monthly or per-month amounts as annual unless the document clearly identifies annual pay.
 - minimumCGPA: extract the minimum CGPA only when explicitly stated on a 10-point scale. Do not treat percentage, GPA on another scale, or preferred academic performance as CGPA.
+- minimumTwelfthPercentage: extract the minimum 12th / HSC / Higher Secondary / Class XII percentage only when explicitly stated. Return null if absent; do not confuse it with 10th percentage or degree marks.
 - eligibleBranches: return only explicitly eligible academic branches / disciplines. Do not infer branches from the job role or required skills.
 - graduationYears: return only explicitly stated eligible passing-out / graduation years.
 - requiredSkills: return a short, deduplicated list of individual skills or technologies (for example, ["Python", "SQL", "Machine Learning"]). Do not place full sentences, responsibilities, or qualification paragraphs in this array.
@@ -47,6 +48,7 @@ Return valid JSON only, with this exact structure:
   "location": "string or empty",
   "packageLPA": "number or null; convert annual CTC in INR to LPA when clearly stated",
   "minimumCGPA": "number or null; only when explicitly stated on a 10-point scale",
+  "minimumTwelfthPercentage": "number or null; only when an explicit Class XII / HSC cutoff is stated",
   "eligibleBranches": ["branch names explicitly listed"],
   "graduationYears": [four-digit years explicitly listed],
   "requiredSkills": ["specific technical and professional skills"],
@@ -78,6 +80,7 @@ Do not infer package, CGPA, branches, or graduation years. Keep the jobDescripti
             location: cleanText(extracted.location).slice(0, 160),
             packageLPA: extracted.packageLPA !== null && extracted.packageLPA !== "" && Number.isFinite(packageValue) && packageValue >= 0 ? packageValue : null,
             minimumCGPA: extracted.minimumCGPA !== null && extracted.minimumCGPA !== "" && Number.isFinite(cgpaValue) && cgpaValue >= 0 && cgpaValue <= 10 ? cgpaValue : null,
+            minimumTwelfthPercentage: extracted.minimumTwelfthPercentage !== null && extracted.minimumTwelfthPercentage !== "" && Number.isFinite(Number(extracted.minimumTwelfthPercentage)) && Number(extracted.minimumTwelfthPercentage) >= 0 && Number(extracted.minimumTwelfthPercentage) <= 100 ? Number(extracted.minimumTwelfthPercentage) : null,
             eligibleBranches: cleanList(extracted.eligibleBranches),
             graduationYears: Array.isArray(extracted.graduationYears)
                 ? [...new Set(extracted.graduationYears.map(Number).filter(year => Number.isInteger(year) && year >= 2000 && year <= 2100))]
