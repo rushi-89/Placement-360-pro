@@ -22,8 +22,8 @@ const getConfig = () => {
     };
 };
 
-const makeRoomAdminToken = (config) => jwt.sign(
-    { video: { roomAdmin: true } },
+const makeRoomAdminToken = (config, roomName) => jwt.sign(
+    { video: { roomAdmin: true, room: roomName } },
     config.apiSecret,
     { algorithm: "HS256", issuer: config.apiKey, subject: config.apiKey, expiresIn: "5m" }
 );
@@ -47,7 +47,7 @@ async function livekitPost(config, path, body) {
     const response = await fetch(`${config.host}/twirp/livekit.${path}`, {
         method: "POST",
         headers: {
-            Authorization: `Bearer ${makeRoomAdminToken(config)}`,
+            Authorization: `Bearer ${makeRoomAdminToken(config, body.room)}`,
             "Content-Type": "application/json"
         },
         body: JSON.stringify(body)
