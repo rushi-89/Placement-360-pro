@@ -29,6 +29,9 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
     const awaySinceRef = useRef(0);
     const noFaceSinceRef = useRef(0);
     const cameraEndedRef = useRef(false);
+    const [faceCount, setFaceCount] = useState(0);
+    const [signal, setSignal] = useState("Waiting for first camera frame…");
+    const neutralSinceRef = useRef(0);
     const reportRef = useRef({ enabled: true, status: "starting", faceAbsentEvents: 0, multipleFaceEvents: 0, prolongedTurnEvents: 0, cameraInterruptions: 0, events: [] });
     const [status, setStatus] = useState("Requesting camera permission…");
     const [error, setError] = useState("");
@@ -73,6 +76,9 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                     baseOptions: { modelAssetPath: MODEL_URL, delegate: "CPU" },
                     runningMode: "VIDEO",
                     numFaces: 3,
+                    minFaceDetectionConfidence: 0.65,
+                    minFacePresenceConfidence: 0.65,
+                    minTrackingConfidence: 0.65,
                     outputFaceBlendshapes: false,
                     outputFacialTransformationMatrixes: true
                 });
@@ -88,15 +94,19 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                         const result = detector.detectForVideo(videoRef.current, now);
                         const faces = result.faceLandmarks || [];
                         const wallNow = Date.now();
+                        setFaceCount(faces.length);
                         if (!faces.length) {
                             if (!noFaceSinceRef.current) noFaceSinceRef.current = wallNow;
                             // Require a continuous absence interval to avoid flagging brief detector dropouts.
                             if (wallNow - noFaceSinceRef.current >= 1500) {
+                                setSignal("No face detected");
                                 emit("face_absent", "No face detected continuously for at least 1.5 seconds.");
-                            }
+                            } else setSignal("Checking face presence…");
                             awaySinceRef.current = 0;
                         } else {
                             noFaceSinceRef.current = 0;
+                            if (faces.length === 1) setSignal("Face detected — monitoring head position");
+                            else setSignal("Multiple faces detected");
                         }
                         if (faces.length > 1) {
                             emit("multiple_faces", "More than one face detected in the camera frame.");
@@ -111,13 +121,16 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                             const distanceSum = Math.max(leftDistance + rightDistance, 0.001);
                             // Relative asymmetry is a more useful yaw proxy than distance from the eye midpoint.
                             const yawAsymmetry = Math.abs(leftDistance - rightDistance) / distanceSum;
-                            if (yawAsymmetry > 0.22) {
+                            if (yawAsymmetry > 0.18) {
+                                neutralSinceRef.current = 0;
                                 if (!awaySinceRef.current) awaySinceRef.current = wallNow;
-                                if (wallNow - awaySinceRef.current >= 2500) {
-                                    emit("prolonged_head_turn", "Face landmarks indicate a sustained horizontal head turn.");
-                                }
+                                if (wallNow - awaySinceRef.current >= 2200) {
+                                    setSignal("Prolonged head turn detected");
+                                    emit("prolonged_head_turn", "Face landmark asymmetry indicates a sustained horizontal head turn (over 2.2 seconds).");
+                                } else setSignal("Head turn detected — checking duration");
                             } else {
-                                awaySinceRef.current = 0;
+                                if (!neutralSinceRef.current) neutralSinceRef.current = wallNow;
+                                if (wallNow - neutralSinceRef.current >= 700) awaySinceRef.current = 0;
                             }
                         }
                     }
@@ -146,7 +159,7 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
 
     if (!enabled) return null;
     return <section className="vi-integrity">
-        <div className="vi-integrity-copy"><strong>Optional integrity monitoring</strong><span>{status}</span>{error && <small>{error}</small>}<small>Video is analysed locally. No camera footage is recorded or uploaded. Signals are not proof of misconduct.</small></div>
+        <div className="vi-integrity-copy"><strong>Optional integrity monitoring</strong><span>{status}</span><small>Live check: {signal} · Faces detected: {faceCount}</small>{error && <small>{error}</small>}<small>Video is analysed locally. No camera footage is recorded or uploaded. Signals are not proof of misconduct.</small></div>
         <video ref={videoRef} className="vi-integrity-preview" muted playsInline aria-label="Your webcam preview" />
     </section>;
 }
