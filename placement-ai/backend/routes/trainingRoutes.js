@@ -26,9 +26,12 @@ const handle = handler => async (req, res) => {
 };
 
 router.get("/", protect, viewers, handle(async (req, res) => {
-    const from = /^\d{4}-\d{2}-\d{2}$/.test(req.query.from) ? req.query.from : new Date().toISOString().slice(0, 10);
-    const sessions = await TrainingSession.find({ date: { $gte: from } })
-        .select("-createdBy").sort({ date: 1, time: 1 }).limit(30).lean();
+    const validDate = value => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    const from = validDate(req.query.from) ? req.query.from : null;
+    const before = validDate(req.query.before) ? req.query.before : null;
+    const dateFilter = before ? { $lt: before } : { $gte: from || new Date().toISOString().slice(0, 10) };
+    const sessions = await TrainingSession.find({ date: dateFilter })
+        .select("-createdBy").sort({ date: before ? -1 : 1, time: before ? -1 : 1 }).limit(30).lean();
     return res.json({ success: true, sessions });
 }));
 
