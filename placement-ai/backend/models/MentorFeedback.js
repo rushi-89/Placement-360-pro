@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 const mentorFeedbackSchema = new mongoose.Schema({
     studentId: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true, index: true },
-    facultyId: { type: mongoose.Schema.Types.ObjectId, ref: "Student", required: true, index: true },
+    facultyId: { type: mongoose.Schema.Types.ObjectId, ref: "Faculty", required: true, index: true },
     feedback: { type: String, required: true, trim: true, maxlength: 2000 },
     strengths: { type: [String], default: [] },
     improvementAreas: { type: [String], default: [] },
