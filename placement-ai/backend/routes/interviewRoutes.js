@@ -1,7 +1,8 @@
 
 import express from "express";
 import { requirePlacementResume } from "../middleware/requirePlacementResume.js";
-import { getInterviewHistory, startVoiceInterview, completeVoiceInterview } from "../controllers/interviewController.js";
+import { getInterviewHistory } from "../controllers/interviewController.js";
+import { startLiveKitVoiceInterview, finishLiveKitVoiceInterview } from "../controllers/livekitInterviewController.js";
 import {
     createInterview,
     submitInterviewAnswer,
@@ -21,8 +22,8 @@ const router = express.Router();
 router.use(protect, authorize("student"), requirePlacementResume);
 router.get("/history", getInterviewHistory);
 router.post("/start", createInterview);
-router.post("/voice/start", startVoiceInterview);
-router.post("/voice/complete", completeVoiceInterview);
+router.post("/voice/start", startLiveKitVoiceInterview);
+router.post("/voice/:interviewId/finish", finishLiveKitVoiceInterview);
 router.post("/answer", submitInterviewAnswer);
 router.post("/analyze", analyzeInterview);
 router.post("/roadmap", generateRoadmap);
