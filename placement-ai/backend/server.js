@@ -8,6 +8,8 @@ import Student from "./models/Student.js";
 import Faculty from "./models/Faculty.js";
 import PlacementOfficer from "./models/PlacementOfficer.js";
 import DriveNotification from "./models/DriveNotification.js";
+import PlacementDrive from "./models/PlacementDrive.js";
+import TrainingSession from "./models/TrainingSession.js";
 dotenv.config();
 import studentRoutes from "./routes/studentRoutes.js";
 import trainingRoutes from "./routes/trainingRoutes.js";
@@ -127,6 +129,15 @@ for (const legacy of legacyPlacementOfficers) {
     }
 }
 if (migratedPlacementOfficerIds.length) {
+    // Repair polymorphic creator references before removing the legacy Student documents.
+    await PlacementDrive.updateMany(
+        { createdBy: { $in: migratedPlacementOfficerIds } },
+        { $set: { createdByModel: "PlacementOfficer" } }
+    );
+    await TrainingSession.updateMany(
+        { createdBy: { $in: migratedPlacementOfficerIds } },
+        { $set: { createdByModel: "PlacementOfficer" } }
+    );
     await Student.deleteMany({ _id: { $in: migratedPlacementOfficerIds }, role: "placementOfficer" });
     console.info("[PlacementOfficerMigration] Moved legacy placement officers", { count: migratedPlacementOfficerIds.length });
 }
