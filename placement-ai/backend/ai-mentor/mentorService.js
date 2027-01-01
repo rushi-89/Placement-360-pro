@@ -5,7 +5,7 @@ import { buildMentorPrompt, MENTOR_SYSTEM_INSTRUCTION } from "./mentorPrompt.js"
 
 const MAX_MESSAGE_LENGTH = 4000;
 
-export async function generateMentorReply(studentId, rawMessage) {
+export async function generateMentorReply(studentId, rawMessage, conversationHistory = []) {
     const message = String(rawMessage || "").trim();
     if (!message) {
         const error = new Error("Enter a question for your AI Career Mentor.");
@@ -24,7 +24,7 @@ export async function generateMentorReply(studentId, rawMessage) {
     }
 
     const context = await buildStudentContext(studentId);
-    const prompt = buildMentorPrompt({ message, context });
+    const prompt = buildMentorPrompt({ message, context, conversationHistory });
 
     try {
         const response = await retryRequest(() => ai.models.generateContent({
@@ -42,11 +42,7 @@ export async function generateMentorReply(studentId, rawMessage) {
             error.status = 502;
             throw error;
         }
-        return {
-            reply,
-            model: GEMINI_MODEL,
-            contextCoverage: context.dataCoverage
-        };
+        return { reply, model: GEMINI_MODEL, contextCoverage: context.dataCoverage };
     } catch (error) {
         if (error.status) throw error;
         console.error("[CareerMentor] Gemini request failed:", error.message);
