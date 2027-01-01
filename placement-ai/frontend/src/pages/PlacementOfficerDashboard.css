@@ -67,9 +67,23 @@
 .stats-container { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .placement-dashboard .stat-card { position: relative; overflow: hidden; min-height: 154px; padding: 23px 25px; border: 1px solid #e5ebf4; border-radius: 16px; background: white; box-shadow: 0 5px 18px rgba(24, 44, 78, .04); }
 .placement-dashboard .stat-card:after { content: ""; position: absolute; width: 100px; height: 100px; right: -28px; top: -28px; border-radius: 50%; background: var(--card-tint); opacity: .7; }
-.total-card { --card-tint: #dcecff; } .active-card { --card-tint: #d9f7e9; } .inactive-card { --card-tint: #fff0d9; }
-.placement-dashboard .stat-icon { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 10px; background: var(--card-tint); color: #315d9c; font-size: 18px; font-weight: 700; }
-.active-card .stat-icon { color: #16845e; } .inactive-card .stat-icon { color: #a66a1e; }
+/* A coordinated teal palette for all three student overview cards. */
+.total-card { --card-tint: #dff3f2; }
+.active-card { --card-tint: #d6efed; }
+.inactive-card { --card-tint: #e8f6f4; }
+.placement-dashboard .stat-icon {
+    display: grid;
+    place-items: center;
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    background: var(--card-tint);
+    color: #10858d;
+    font-size: 18px;
+    font-weight: 700;
+}
+.active-card .stat-icon,
+.inactive-card .stat-icon { color: #087f83; }
 .stat-card p { margin: 16px 0 4px; color: #62728b; font-size: 13px; font-weight: 600; }
 .placement-dashboard .stat-card h3 {
     position: relative;
