@@ -37,7 +37,22 @@ const DEPARTMENT_INTERVIEW_OPTIONS = {
         ]
     }
 };
-const ALL_ROLES = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles))].sort();
+const CROSS_DOMAIN_ROLE_OPTIONS = [
+    "AI Engineer", "Machine Learning Engineer", "Generative AI Engineer",
+    "Data Scientist", "Data Analyst", "Software Engineer",
+    "Frontend Developer", "Backend Developer", "Full Stack Developer",
+    "Application Developer", "Cloud Engineer", "DevOps Engineer",
+    "Cybersecurity Analyst", "Cybersecurity Engineer", "QA Automation Engineer",
+    "Database Engineer", "Network Engineer", "Business Analyst",
+    "Embedded Systems Engineer", "Firmware Engineer", "IoT Engineer",
+    "VLSI Design Engineer", "Robotics Engineer", "Automation Engineer",
+    "Simulation Engineer", "Mechanical Design Engineer", "Civil Site Engineer",
+    "Electrical Design Engineer"
+];
+const ALL_ROLES = [...new Set([
+    ...Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles),
+    ...CROSS_DOMAIN_ROLE_OPTIONS
+])].sort();
 const ALL_SKILLS = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.skills))].sort();
 
 const ROLE_SKILL_SUGGESTIONS = {
@@ -104,18 +119,103 @@ const ROLE_SKILL_SUGGESTIONS = {
     }
 };
 
+const ROLE_KEYWORD_SKILLS = [
+    {
+        pattern: /\\b(ai|artificial intelligence|machine learning|ml engineer|genai|generative ai|deep learning|data scientist|computer vision|nlp)\\b/i,
+        skills: ["Python", "Programming Fundamentals", "Data Structures", "Algorithms", "Linear Algebra", "Probability and Statistics", "Machine Learning", "Deep Learning", "Neural Networks", "Data Preprocessing", "Model Evaluation", "SQL", "TensorFlow", "PyTorch", "Natural Language Processing", "Computer Vision", "Generative AI", "Prompt Engineering", "LLM Applications", "MLOps"]
+    },
+    {
+        pattern: /\\b(software|developer|frontend|front.end|backend|back.end|full.stack|web|application)\\b/i,
+        skills: ["Programming", "Data Structures", "Algorithms", "Object-Oriented Programming", "DBMS", "SQL", "Operating Systems", "Computer Networks", "Git and GitHub", "HTML", "CSS", "JavaScript", "React", "Node.js", "REST APIs", "Testing", "Debugging", "Problem Solving", "Software Engineering"]
+    },
+    {
+        pattern: /\\b(data engineer|data analyst|analytics|business intelligence|database)\\b/i,
+        skills: ["SQL", "Python", "Excel", "Statistics", "Data Analysis", "Data Visualization", "Power BI", "Tableau", "DBMS", "Data Modelling", "ETL", "Data Warehousing", "Pandas", "NumPy", "Apache Spark", "Data Quality"]
+    },
+    {
+        pattern: /\\b(cloud|devops|site reliability|sre|platform engineer)\\b/i,
+        skills: ["Cloud Computing", "AWS", "Microsoft Azure", "Google Cloud", "Linux", "Networking", "Python", "Shell Scripting", "Docker", "Kubernetes", "CI/CD", "Git", "Infrastructure as Code", "Monitoring", "Security", "Terraform"]
+    },
+    {
+        pattern: /\\b(cyber|security|penetration|ethical hacking|information security)\\b/i,
+        skills: ["Cybersecurity", "Computer Networks", "Linux", "Operating Systems", "Network Security", "Web Security", "Cryptography", "Ethical Hacking", "Penetration Testing", "Vulnerability Assessment", "Security Monitoring", "Incident Response", "Python", "Cloud Security"]
+    },
+    {
+        pattern: /\\b(embedded|firmware|iot|internet of things)\\b/i,
+        skills: ["Embedded C", "C", "C++", "Microcontrollers", "Microprocessors", "Digital Electronics", "Computer Architecture", "RTOS", "Device Drivers", "Communication Protocols", "UART", "SPI", "I2C", "IoT", "PCB Design", "Python"]
+    },
+    {
+        pattern: /\\b(vlsi|semiconductor|chip design|asic|fpga)\\b/i,
+        skills: ["Digital Electronics", "Analog Electronics", "VLSI", "CMOS Design", "Verilog", "SystemVerilog", "VHDL", "FPGA", "ASIC Design", "Static Timing Analysis", "Semiconductor Devices", "Computer Architecture", "EDA Tools"]
+    },
+    {
+        pattern: /\\b(network|telecom|telecommunication|wireless|5g)\\b/i,
+        skills: ["Computer Networks", "Network Protocols", "TCP/IP", "Routing and Switching", "Wireless Communication", "5G", "Communication Systems", "Signals and Systems", "RF Engineering", "Network Security", "Linux", "Python"]
+    },
+    {
+        pattern: /\\b(robotics|automation|simulation|simulink|control systems|mechatronics)\\b/i,
+        skills: ["Engineering Mathematics", "Programming", "Python", "MATLAB", "Simulink", "Control Systems", "Robotics", "Sensors and Actuators", "Microcontrollers", "Embedded Systems", "CAD", "Simulation and Modelling", "PLC", "Industrial Automation"]
+    },
+    {
+        pattern: /\\b(simulation|simulink|cae|finite element|mechanical|automotive)\\b/i,
+        skills: ["Engineering Mechanics", "Engineering Mathematics", "MATLAB", "Simulink", "CAD", "CAE", "Finite Element Analysis", "ANSYS", "SolidWorks", "Thermodynamics", "Fluid Mechanics", "Machine Design", "Simulation and Modelling"]
+    },
+    {
+        pattern: /\\b(civil|structural|construction|site engineer|transportation)\\b/i,
+        skills: ["Structural Analysis", "RCC Design", "Steel Structures", "Geotechnical Engineering", "Surveying", "AutoCAD", "Revit", "STAAD.Pro", "Construction Management", "Estimation and Costing", "Concrete Technology", "Project Planning"]
+    },
+    {
+        pattern: /\\b(electrical|power systems|ev systems|power electronics)\\b/i,
+        skills: ["Circuit Theory", "Electrical Machines", "Power Systems", "Power Electronics", "Control Systems", "Electrical Measurements", "MATLAB", "Simulink", "Protection Systems", "Renewable Energy", "Electric Vehicles", "PLC"]
+    },
+    {
+        pattern: /\\b(chemical|process engineer|plant engineer)\\b/i,
+        skills: ["Chemical Process Calculations", "Mass Transfer", "Heat Transfer", "Fluid Mechanics", "Chemical Reaction Engineering", "Process Control", "Thermodynamics", "Process Equipment", "Plant Design", "Process Safety", "Quality Control"]
+    }
+];
+
+const ROLE_ALIASES = {
+    "ai engineer": "AI / ML Engineer",
+    "artificial intelligence engineer": "AI / ML Engineer",
+    "machine learning engineer": "AI / ML Engineer",
+    "ml engineer": "AI / ML Engineer",
+    "generative ai engineer": "AI / ML Engineer",
+    "genai engineer": "AI / ML Engineer",
+    "data scientist": "AI / ML Engineer",
+    "simulation engineer": "Robotics Engineer"
+};
+
 const getLocalRoleSkills = (branch, targetRole) => {
     const normalizedRole = String(targetRole || "").trim().toLowerCase();
+    const compactRole = normalizedRole.replace(/[^a-z0-9]+/g, " ").trim();
+    const canonicalRole = ROLE_ALIASES[compactRole] || targetRole;
     const branchRoles = ROLE_SKILL_SUGGESTIONS[branch] || {};
-    const branchMatch = Object.keys(branchRoles).find(name => name.toLowerCase() === normalizedRole);
+
+    const branchMatch = Object.keys(branchRoles).find(
+        name => name.toLowerCase() === String(canonicalRole).trim().toLowerCase()
+    );
     if (branchMatch) return branchRoles[branchMatch];
 
-    // Allow cross-branch practice for a role outside the student's academic department.
     for (const roleProfiles of Object.values(ROLE_SKILL_SUGGESTIONS)) {
-        const crossBranchMatch = Object.keys(roleProfiles).find(name => name.toLowerCase() === normalizedRole);
+        const crossBranchMatch = Object.keys(roleProfiles).find(
+            name => name.toLowerCase() === String(canonicalRole).trim().toLowerCase()
+        );
         if (crossBranchMatch) return roleProfiles[crossBranchMatch];
     }
-    return [];
+
+    const keywordMatch = ROLE_KEYWORD_SKILLS.find(rule => rule.pattern.test(normalizedRole));
+    if (keywordMatch) return keywordMatch.skills;
+
+    // Unknown custom roles still receive useful starter competencies instead of an empty list.
+    return [...new Set([
+        ...(Object.values(branchRoles)[0] || []),
+        "Problem Solving",
+        "Engineering Mathematics",
+        "Technical Communication",
+        "Project Management",
+        "Data Analysis",
+        "Quality and Testing"
+    ])];
 };
 
 function AIInterview() {
@@ -167,9 +267,13 @@ function AIInterview() {
     useEffect(() => {
         const query = roleSearch.trim().toLowerCase();
         const branchRoles = departmentOptions?.roles || ALL_ROLES;
-        const localMatches = branchRoles
+        // Keep the student's own branch first, but search all departments when they type.
+        const searchableRoles = query.length >= 2
+            ? [...new Set([...branchRoles, ...ALL_ROLES])]
+            : branchRoles;
+        const localMatches = searchableRoles
             .filter(item => !query || item.toLowerCase().includes(query))
-            .slice(0, 8)
+            .slice(0, 20)
             .map(item => ({ id: `local-role-${item}`, label: item, code: null, source: "local" }));
 
         if (query.length < 2) {
@@ -193,7 +297,7 @@ function AIInterview() {
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setRoleMatches(localMatches);
-                    setCatalogError("ESCO search is temporarily unavailable. Showing branch-specific role suggestions instead.");
+                    setCatalogError("ESCO catalogue is temporarily unavailable. Showing Placement-360 role suggestions across departments instead.");
                 }
             } finally {
                 if (!controller.signal.aborted) setCatalogLoading(false);
@@ -238,7 +342,7 @@ function AIInterview() {
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setSkillMatches(localMatches);
-                    setCatalogError("ESCO skill search is temporarily unavailable. Showing role-specific skill suggestions instead.");
+                    setCatalogError("ESCO catalogue is temporarily unavailable. Showing built-in role-specific skill suggestions instead.");
                 }
             }
         }, 250);
