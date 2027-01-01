@@ -1,0 +1,290 @@
+import crypto from "node:crypto";
+import jwt from "jsonwebtoken";
+import mongoose from "mongoose";
+import Student from "../models/Student.js";
+import Interview from "../models/Interview.js";
+import { evaluateAnswer } from "../answerEvaluator.js";
+import { buildResumeInterviewContext } from "../utils/resumeInterviewContext.js";
+import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
+import Resume from "../models/Resume.js";
+
+const getConfig = () => {
+    const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_AGENT_NAME } = process.env;
+    if (!LIVEKIT_URL || !LIVEKIT_API_KEY || !LIVEKIT_API_SECRET || !LIVEKIT_AGENT_NAME) {
+        throw new Error("LiveKit is not configured. Set LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET and LIVEKIT_AGENT_NAME.");
+    }
+    return {
+        url: LIVEKIT_URL,
+        host: LIVEKIT_URL.replace(/^wss:/i, "https:").replace(/^ws:/i, "http:").replace(/\/$/, ""),
+        apiKey: LIVEKIT_API_KEY,
+        apiSecret: LIVEKIT_API_SECRET,
+        agentName: LIVEKIT_AGENT_NAME
+    };
+};
+
+const makeRoomAdminToken = (config) => jwt.sign(
+    { video: { roomAdmin: true } },
+    config.apiSecret,
+    { algorithm: "HS256", issuer: config.apiKey, subject: config.apiKey, expiresIn: "5m" }
+);
+
+const makeParticipantToken = (config, roomName, identity, name) => jwt.sign(
+    {
+        video: {
+            roomJoin: true,
+            room: roomName,
+            canPublish: true,
+            canSubscribe: true,
+            canPublishData: true
+        },
+        name
+    },
+    config.apiSecret,
+    { algorithm: "HS256", issuer: config.apiKey, subject: identity, expiresIn: "2h" }
+);
+
+async function livekitPost(config, path, body) {
+    const response = await fetch(`${config.host}/twirp/livekit.${path}`, {
+        method: "POST",
+        headers: {
+            Authorization: `Bearer ${makeRoomAdminToken(config)}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(body)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(payload.msg || payload.message || payload.error || `LiveKit request failed (${response.status}).`);
+    }
+    return payload;
+}
+
+async function resolveResumeContext(student, enabled) {
+    if (!enabled) return { resumeId: null, resumeContext: null };
+    let resume = null;
+    if (student.activeResumeId) {
+        resume = await Resume.findOne({
+            _id: student.activeResumeId,
+            studentId: student._id,
+            status: "analyzed"
+        }).select("_id analysis").lean();
+    }
+    if (!resume) {
+        resume = await Resume.findOne({
+            studentId: student._id,
+            status: "analyzed",
+            isCurrent: true
+        }).select("_id analysis").lean();
+    }
+    const resumeContext = buildResumeInterviewContext(resume?.analysis);
+    return { resumeId: resumeContext ? resume._id : null, resumeContext };
+}
+
+export async function startLiveKitVoiceInterview(req, res) {
+    let interview;
+    try {
+        const config = getConfig();
+        const { role, skills, difficulty = "medium", totalQuestions = 5, useResumeContext = true } = req.body;
+        const studentId = req.user.id;
+
+        if (!mongoose.Types.ObjectId.isValid(studentId || "")) {
+            return res.status(400).json({ success: false, message: "A valid student ID is required." });
+        }
+        const student = await Student.findById(studentId);
+        if (!student) return res.status(404).json({ success: false, message: "Student not found." });
+
+        const departmentProfile = getDepartmentInterviewProfile(student.branch);
+        if (!departmentProfile) {
+            return res.status(400).json({ success: false, message: "Your profile branch is missing or not supported. Update your branch in My Profile." });
+        }
+
+        const selectedRole = String(role || "").trim().slice(0, 100);
+        const selectedSkills = Array.isArray(skills)
+            ? [...new Set(skills.map(value => String(value || "").trim()).filter(Boolean))].map(value => value.slice(0, 80))
+            : [];
+        if (!selectedRole || !selectedSkills.length) {
+            return res.status(400).json({ success: false, message: "Enter a target role and select at least one skill." });
+        }
+        if (!Number.isInteger(totalQuestions) || totalQuestions < 1 || totalQuestions > 20) {
+            return res.status(400).json({ success: false, message: "Total questions must be between 1 and 20." });
+        }
+        if (!["easy", "medium", "hard"].includes(difficulty)) {
+            return res.status(400).json({ success: false, message: "Choose a valid interview difficulty." });
+        }
+
+        const resumeSnapshot = await resolveResumeContext(student, useResumeContext !== false);
+        const interviewId = new mongoose.Types.ObjectId();
+        const roomName = `placement360-${interviewId.toString()}`;
+        interview = await Interview.create({
+            _id: interviewId,
+            studentId,
+            role: selectedRole,
+            department: departmentProfile.department,
+            skills: selectedSkills,
+            currentDifficulty: difficulty,
+            totalQuestions,
+            resumeId: resumeSnapshot.resumeId,
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
+            resumeContext: resumeSnapshot.resumeContext,
+            history: [],
+            completed: false,
+            interviewMode: "voice",
+            livekitRoomName: roomName
+        });
+
+        const metadata = {
+            role: selectedRole,
+            skills: selectedSkills.join(", "),
+            difficulty,
+            totalQuestions,
+            branch: departmentProfile.department,
+            student_name: student.name || "Student",
+            interviewId: interview._id.toString(),
+            resumeBased: Boolean(resumeSnapshot.resumeContext),
+            resumeContext: resumeSnapshot.resumeContext || {}
+        };
+
+        await livekitPost(config, "AgentDispatchService/CreateDispatch", {
+            agent_name: config.agentName,
+            room: roomName,
+            metadata: JSON.stringify(metadata)
+        });
+
+        const participantIdentity = `student-${studentId}`;
+        const token = makeParticipantToken(config, roomName, participantIdentity, student.name || "Placement-360 Student");
+
+        return res.status(201).json({
+            success: true,
+            interviewId: interview._id,
+            roomName,
+            serverUrl: config.url,
+            token,
+            participantIdentity,
+            role: selectedRole,
+            department: departmentProfile.department,
+            skills: selectedSkills,
+            difficulty,
+            totalQuestions,
+            resumeBased: Boolean(resumeSnapshot.resumeContext)
+        });
+    } catch (error) {
+        if (interview) await Interview.findByIdAndDelete(interview._id).catch(() => {});
+        console.error("[LiveKit] Start voice interview failed:", error);
+        return res.status(502).json({ success: false, message: error.message || "Could not start the LiveKit interview." });
+    }
+}
+
+export async function finishLiveKitVoiceInterview(req, res) {
+    try {
+        const config = getConfig();
+        const { interviewId } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(interviewId || "")) {
+            return res.status(400).json({ success: false, message: "Invalid interview ID." });
+        }
+        const interview = await Interview.findById(interviewId);
+        if (!interview) return res.status(404).json({ success: false, message: "Interview not found." });
+        if (interview.studentId.toString() !== req.user.id) {
+            return res.status(403).json({ success: false, message: "You are not authorized to finish this interview." });
+        }
+        if (interview.interviewMode !== "voice" || !interview.livekitRoomName) {
+            return res.status(400).json({ success: false, message: "This is not an active LiveKit voice interview." });
+        }
+        if (!interview.completed) {
+            await livekitPost(config, "RoomService/DeleteRoom", { room: interview.livekitRoomName });
+        }
+        return res.status(202).json({ success: true, message: "Interview ending. Results will appear when LiveKit sends the completion payload.", completed: interview.completed });
+    } catch (error) {
+        console.error("[LiveKit] Finish voice interview failed:", error);
+        return res.status(502).json({ success: false, message: error.message || "Could not end the LiveKit interview." });
+    }
+}
+
+const safeEqual = (a, b) => {
+    const left = Buffer.from(String(a || ""));
+    const right = Buffer.from(String(b || ""));
+    return left.length === right.length && crypto.timingSafeEqual(left, right);
+};
+
+const scoreSummary = (evaluation) => ({
+    topic: String(evaluation?.assessedSkill || "General").slice(0, 100),
+    evaluation: {
+        score: Number(evaluation?.score) || 0,
+        technicalSkillsScore: Number(evaluation?.technicalSkillsScore) || 0,
+        communicationScore: Number(evaluation?.communicationScore ?? evaluation?.communication ?? evaluation?.clarity) || 0,
+        correctness: Number(evaluation?.correctness) || 0,
+        understanding: Number(evaluation?.understanding) || 0,
+        completeness: Number(evaluation?.completeness) || 0,
+        clarity: Number(evaluation?.clarity) || 0,
+        communication: Number(evaluation?.communicationScore ?? evaluation?.communication ?? evaluation?.clarity) || 0,
+        assessedSkill: String(evaluation?.assessedSkill || "General").slice(0, 100),
+        strengths: Array.isArray(evaluation?.strengths) ? evaluation.strengths.slice(0, 5) : [],
+        missingConcepts: Array.isArray(evaluation?.missingConcepts) ? evaluation.missingConcepts.slice(0, 5) : [],
+        feedback: String(evaluation?.feedback || "").slice(0, 500),
+        nextTopic: String(evaluation?.nextTopic || "").slice(0, 100)
+    }
+});
+
+export async function receiveLiveKitAgentCompletion(req, res) {
+    try {
+        const expected = process.env.LIVEKIT_AGENT_WEBHOOK_SECRET;
+        const received = req.get("x-placement-webhook-secret");
+        if (!expected || !safeEqual(received, expected)) {
+            return res.status(401).json({ success: false, message: "Invalid webhook authentication." });
+        }
+
+        const { room, room_id: roomId, job_id: jobId, summary, results } = req.body || {};
+        if (!room || typeof room !== "string") {
+            return res.status(400).json({ success: false, message: "LiveKit completion payload must include the room name." });
+        }
+
+        const interview = await Interview.findOne({ livekitRoomName: room }).select("+resumeContext");
+        if (!interview) return res.status(404).json({ success: false, message: "No Placement-360 interview matches this LiveKit room." });
+        if (interview.completed) return res.status(200).json({ success: true, completed: true, duplicate: true });
+
+        // Agent Builder free-form mode sends a summary. Structured collection can additionally
+        // send results.answers = [{ question, answer }], which this handler evaluates.
+        const answers = Array.isArray(results?.answers) ? results.answers.slice(0, interview.totalQuestions) : [];
+        const scoreHistory = [];
+        for (const item of answers) {
+            const question = String(item?.question || "").trim().slice(0, 2000);
+            const studentAnswer = String(item?.answer || item?.studentAnswer || "").trim().slice(0, 4000);
+            if (!question || !studentAnswer) continue;
+            const evaluation = await evaluateAnswer({
+                question,
+                expectedConcepts: interview.skills,
+                department: interview.department,
+                role: interview.role,
+                resumeContext: interview.resumeContext,
+                studentAnswer
+            });
+            scoreHistory.push(scoreSummary(evaluation));
+        }
+
+        const average = field => scoreHistory.length
+            ? Math.round(scoreHistory.reduce((sum, item) => sum + Number(item.evaluation?.[field] || 0), 0) / scoreHistory.length)
+            : 0;
+
+        interview.history = scoreHistory;
+        interview.averageScore = average("score");
+        interview.technicalSkillsScore = average("technicalSkillsScore");
+        interview.communicationScore = average("communicationScore");
+        interview.voiceSummary = typeof summary === "string" ? summary.slice(0, 12000) : "";
+        interview.livekitJobId = String(jobId || "").slice(0, 200);
+        interview.livekitRoomId = String(roomId || "").slice(0, 200);
+        interview.completed = true;
+        interview.currentQuestion = null;
+        await interview.save();
+
+        return res.status(200).json({
+            success: true,
+            interviewId: interview._id,
+            completed: true,
+            evaluatedResponses: scoreHistory.length,
+            summaryStored: Boolean(interview.voiceSummary),
+            transcriptStored: false
+        });
+    } catch (error) {
+        console.error("[LiveKit] Completion webhook failed:", error);
+        return res.status(500).json({ success: false, message: "Could not process LiveKit interview completion." });
+    }
+}
