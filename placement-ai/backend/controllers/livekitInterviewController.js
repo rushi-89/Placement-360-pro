@@ -203,6 +203,7 @@ export async function finishLiveKitVoiceInterview(req, res) {
                 const supplied = req.body.integrityReport;
                 interview.integrityReport = {
                     status: String(supplied.status || "reported").slice(0, 40),
+                    error: String(supplied.error || "").slice(0, 240),
                     faceAbsentEvents: Math.max(0, Math.min(500, Number(supplied.faceAbsentEvents) || 0)),
                     multipleFaceEvents: Math.max(0, Math.min(500, Number(supplied.multipleFaceEvents) || 0)),
                     prolongedTurnEvents: Math.max(0, Math.min(500, Number(supplied.prolongedTurnEvents) || 0)),
