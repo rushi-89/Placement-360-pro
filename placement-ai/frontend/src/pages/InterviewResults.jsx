@@ -95,6 +95,24 @@ function InterviewResults() {
                     </section>
                 ) : null}
 
+                {interview.integrityMonitoringEnabled && <section className="results-details">
+                    <h2>Interview integrity monitoring</h2>
+                    {interview.integrityReport ? <>
+                        <p>Monitoring status: <strong>{interview.integrityReport.status || "Report received"}</strong></p>
+                        <div className="results-summary">
+                            <div className="result-card"><span>Face absent signals</span><h2>{interview.integrityReport.faceAbsentEvents || 0}</h2></div>
+                            <div className="result-card"><span>Multiple face signals</span><h2>{interview.integrityReport.multipleFaceEvents || 0}</h2></div>
+                            <div className="result-card"><span>Prolonged head-turn signals</span><h2>{interview.integrityReport.prolongedTurnEvents || 0}</h2></div>
+                            <div className="result-card"><span>Camera interruptions</span><h2>{interview.integrityReport.cameraInterruptions || 0}</h2></div>
+                        </div>
+                        <p className="results-privacy-note">These automated signals are not proof of cheating. They may have innocent explanations and must be reviewed by an authorised person. No camera footage is stored.</p>
+                        {Array.isArray(interview.integrityReport.events) && interview.integrityReport.events.length > 0 && <div className="result-question-card">
+                            <h3>Recorded monitoring events</h3>
+                            <ul>{interview.integrityReport.events.map((event, index) => <li key={index}>{event.type.replaceAll("_", " ")} — {event.detail}</li>)}</ul>
+                        </div>}
+                    </> : <p>Camera monitoring was enabled, but no integrity report was received for this interview.</p>}
+                </section>}
+
                 <section className="results-details">
                     <h2>Performance review</h2>
                     <p>Target role: <strong>{interview.role}</strong></p>
