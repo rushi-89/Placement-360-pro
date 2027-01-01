@@ -241,6 +241,7 @@ function AIInterview() {
     const [difficulty, setDifficulty] = useState("");
     const [totalQuestions, setTotalQuestions] = useState("");
     const [interviewMode, setInterviewMode] = useState("");
+    const [enableIntegrityMonitoring, setEnableIntegrityMonitoring] = useState(false);
     const [loading, setLoading] = useState(false);
     const [activeResume, setActiveResume] = useState(null);
     const [resumeCheckLoading, setResumeCheckLoading] = useState(true);
@@ -444,9 +445,9 @@ function AIInterview() {
             if (interviewMode === "voice") {
                 const data = await apiRequest("/interviews/voice/start", {
                     method: "POST",
-                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext })
+                    body: JSON.stringify({ role: role.trim(), skills, difficulty, totalQuestions: Number(totalQuestions), useResumeContext, enableIntegrityMonitoring })
                 });
-                navigate("/voice-interview-session", { state: data });
+                navigate("/voice-interview-session", { state: { ...data, enableIntegrityMonitoring } });
                 return;
             }
             const data = await apiRequest("/interviews/start", {
@@ -554,6 +555,13 @@ function AIInterview() {
                                 </div>
                                 {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
                             </div>
+                            {interviewMode === "voice" && <section className="integrity-opt-in">
+                                <label className="integrity-opt-in-label">
+                                    <input type="checkbox" checked={enableIntegrityMonitoring} onChange={event => setEnableIntegrityMonitoring(event.target.checked)} />
+                                    <span><strong>Enable optional webcam integrity monitoring</strong><small>Uses your camera locally to detect face absence, multiple faces and prolonged head turns. No video is uploaded or recorded.</small></span>
+                                </label>
+                                <p>You can leave this disabled and complete the voice interview without camera access. Declining monitoring does not affect your interview score.</p>
+                            </section>}
                             <div className="interview-info">
                                 <h3>Interview Overview</h3>
                                 <p>Academic department: {getDepartmentDisplayName(department)}</p>
