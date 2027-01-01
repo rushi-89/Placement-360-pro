@@ -212,6 +212,13 @@ const studentSchema = new mongoose.Schema(
             default: null
         },
 
+        twelfthPercentage: {
+            type: Number,
+            min: 0,
+            max: 100,
+            default: null
+        },
+
         // GitHub OAuth credentials are encrypted and never returned by API responses.
         githubIntegration: {
             type: githubIntegrationSchema,
