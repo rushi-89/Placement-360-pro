@@ -39,7 +39,7 @@ router.get("/profile", protect, (req, res) => {
 router.put(
     "/change-password",
     protect,
-    authorize("student", "faculty"),
+    authorize("student", "faculty", "placementOfficer"),
     changePassword
 );
 
