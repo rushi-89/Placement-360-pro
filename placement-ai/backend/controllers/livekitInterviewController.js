@@ -134,12 +134,53 @@ async function fetchProjectContext(projectUrlValue, suppliedDescription, branch)
             const parts = url.pathname.split("/").filter(Boolean);
             if (parts.length < 2) throw new Error("Use a GitHub repository URL, not a profile or organisation link.");
             const owner = parts[0], repo = parts[1].replace(/\\.git$/i, "");
-            const apiUrl = new URL(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`);
-            const response = await fetch(apiUrl, { headers: { ...headers, Accept: "application/vnd.github.raw+json" }, signal: AbortSignal.timeout(9000), redirect: "error" });
-            if (!response.ok) throw new Error(`GitHub README could not be fetched (HTTP ${response.status}).`);
-            fetchedText = (await response.text()).slice(0, 9000);
             title = `${owner}/${repo}`;
             source = "github_readme";
+            const timeout = { signal: AbortSignal.timeout(9000), redirect: "error" };
+            const apiUrl = new URL(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/readme`);
+            let readmeResponse;
+            let apiFailure = "";
+            try {
+                readmeResponse = await fetch(apiUrl, {
+                    ...timeout,
+                    headers: { "User-Agent": "Placement360-ProjectDefence/1.0", Accept: "application/vnd.github.raw" }
+                });
+                if (!readmeResponse.ok) {
+                    apiFailure = `GitHub API HTTP ${readmeResponse.status}`;
+                    readmeResponse = null;
+                }
+            } catch (error) {
+                apiFailure = error.message;
+                readmeResponse = null;
+            }
+            if (readmeResponse) {
+                fetchedText = (await readmeResponse.text()).slice(0, 9000);
+            } else {
+                // Public raw-content fallback avoids GitHub API rate-limit/authentication failures.
+                const branchCandidates = parts.length >= 4 && ["tree", "blob"].includes(parts[2])
+                    ? [parts[3]]
+                    : ["main", "master"];
+                const fileCandidates = ["README.md", "readme.md", "README.MD"];
+                for (const branchName of branchCandidates) {
+                    for (const fileName of fileCandidates) {
+                        const rawUrl = new URL(`https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/${encodeURIComponent(branchName)}/${fileName}`);
+                        try {
+                            const rawResponse = await fetch(rawUrl, {
+                                ...timeout,
+                                headers: { "User-Agent": "Placement360-ProjectDefence/1.0", Accept: "text/plain" }
+                            });
+                            if (rawResponse.ok) {
+                                fetchedText = (await rawResponse.text()).slice(0, 9000);
+                                break;
+                            }
+                        } catch { /* try the next public README location */ }
+                    }
+                    if (fetchedText) break;
+                }
+                if (!fetchedText) {
+                    throw new Error(`GitHub could not provide a public README (${apiFailure || "README unavailable"}). The repository may be private, the link may be invalid, or no README exists. Make the repository public or add a project description.`);
+                }
+            }
         } else if (url.hostname === "gitlab.com") {
             const parts = url.pathname.split("/").filter(Boolean);
             if (parts.length < 2) throw new Error("Use a GitLab project URL.");
