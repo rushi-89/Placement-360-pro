@@ -26,7 +26,7 @@ const driveNotificationSchema = new mongoose.Schema({
     title: { type: String, required: true, trim: true, maxlength: 180 },
     message: { type: String, required: true, trim: true, maxlength: 1200 },
     readAt: { type: Date, default: null },
-    sentBy: { type: mongoose.Schema.Types.ObjectId, ref: "Student", default: null }
+    sentBy: { type: mongoose.Schema.Types.ObjectId, ref: "Faculty", default: null }
 }, { timestamps: true });
 
 // A recipient gets one announcement of each kind per drive. Repeated requests are safe.
