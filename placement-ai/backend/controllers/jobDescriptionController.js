@@ -61,8 +61,8 @@ Do not infer package, CGPA, branches, or graduation years. Keep the jobDescripti
         const packageValue = Number(extracted.packageLPA);
         const cgpaValue = Number(extracted.minimumCGPA);
         const result = {
-            jobRole: cleanText(extracted.jobRole),
-            location: cleanText(extracted.location),
+            jobRole: cleanText(extracted.jobRole).slice(0, 120),
+            location: cleanText(extracted.location).slice(0, 160),
             packageLPA: extracted.packageLPA !== null && extracted.packageLPA !== "" && Number.isFinite(packageValue) && packageValue >= 0 ? packageValue : null,
             minimumCGPA: extracted.minimumCGPA !== null && extracted.minimumCGPA !== "" && Number.isFinite(cgpaValue) && cgpaValue >= 0 && cgpaValue <= 10 ? cgpaValue : null,
             eligibleBranches: cleanList(extracted.eligibleBranches),
@@ -70,7 +70,7 @@ Do not infer package, CGPA, branches, or graduation years. Keep the jobDescripti
                 ? [...new Set(extracted.graduationYears.map(Number).filter(year => Number.isInteger(year) && year >= 2000 && year <= 2100))]
                 : [],
             requiredSkills: cleanList(extracted.requiredSkills),
-            jobDescription: cleanText(extracted.jobDescription)
+            jobDescription: cleanText(extracted.jobDescription).slice(0, 5000)
         };
         if (!result.jobDescription && !result.jobRole && !result.requiredSkills.length) {
             return res.status(422).json({ success: false, message: "No readable job-description information was found. Try a clearer PDF or enter the details manually." });
