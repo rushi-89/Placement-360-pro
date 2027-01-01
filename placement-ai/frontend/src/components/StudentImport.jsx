@@ -1,12 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "../services/api";
 import { DEPARTMENTS, getDepartmentDisplayName } from "../constants/departments";
 import "./StudentImport.css";
 
 const initialStudentForm = {
-    name: "",
+    registrationId: "",
+    firstName: "",
+    middleName: "",
+    lastName: "",
     email: "",
+    phoneNumber: "",
     branch: "",
+    cgpa: "",
+    yearGap: "",
     graduationYear: "",
     skills: ""
 };
@@ -26,6 +32,23 @@ const StudentImport = ({ onImportSuccess }) => {
     const [manualLoading, setManualLoading] = useState(false);
     const [manualSuccess, setManualSuccess] = useState("");
     const [manualError, setManualError] = useState("");
+
+    useEffect(() => {
+        if (!showManualForm) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape" && !manualLoading) setShowManualForm(false);
+        };
+
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [showManualForm, manualLoading]);
 
     const handleUpload = async (event) => {
         event.preventDefault();
@@ -126,9 +149,23 @@ const StudentImport = ({ onImportSuccess }) => {
             setManualError("");
             setManualSuccess("");
 
+            const payload = {
+                registrationId: manualForm.registrationId.trim().toUpperCase(),
+                firstName: manualForm.firstName.trim(),
+                middleName: manualForm.middleName.trim(),
+                lastName: manualForm.lastName.trim(),
+                email: manualForm.email.trim().toLowerCase(),
+                phoneNumber: manualForm.phoneNumber.trim(),
+                branch: manualForm.branch,
+                cgpa: Number(manualForm.cgpa),
+                yearGap: Number(manualForm.yearGap),
+                graduationYear: Number(manualForm.graduationYear),
+                skills: manualForm.skills.split(",").map(skill => skill.trim()).filter(Boolean)
+            };
+
             const data = await apiRequest("/placement/students", {
                 method: "POST",
-                body: JSON.stringify(manualForm)
+                body: JSON.stringify(payload)
             });
 
             setManualSuccess(data.message || "Student added and invitation email sent.");
@@ -352,93 +389,217 @@ const StudentImport = ({ onImportSuccess }) => {
             </div>
 
             {showManualForm && (
-                <form className="student-manual-form" onSubmit={handleManualSubmit}>
-                    <div className="student-manual-form-heading">
-                        <div>
-                            <h3>New student details</h3>
-                            <p>Complete the student's profile information below.</p>
+                <div
+                    className="student-manual-backdrop"
+                    onMouseDown={(event) => {
+                        if (event.target === event.currentTarget && !manualLoading) setShowManualForm(false);
+                    }}
+                >
+                    <section
+                        className="student-manual-form"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="student-manual-title"
+                        aria-describedby="student-manual-description"
+                    >
+                        <div className="student-manual-modal-top">
+                            <div className="student-manual-modal-mark" aria-hidden="true">＋</div>
+                            <div className="student-manual-form-heading">
+                                <span className="student-add-eyebrow">SINGLE STUDENT ENTRY</span>
+                                <h3 id="student-manual-title">Add a new student</h3>
+                                <p id="student-manual-description">Enter the same academic and contact details used in the CSV template.</p>
+                            </div>
+                            <button
+                                type="button"
+                                className="student-manual-close"
+                                aria-label="Close add student form"
+                                onClick={() => !manualLoading && setShowManualForm(false)}
+                                disabled={manualLoading}
+                            >
+                                ×
+                            </button>
                         </div>
-                        <span className="student-required-note">* Required fields</span>
-                    </div>
 
-                    <div className="student-manual-grid">
-                        <label className="student-form-field">
-                            <span>Full name <b>*</b></span>
-                            <input
-                                name="name"
-                                value={manualForm.name}
-                                onChange={handleManualChange}
-                                placeholder="e.g. Aarav Sharma"
-                                autoComplete="name"
-                                maxLength={100}
-                                required
-                            />
-                        </label>
+                        <div className="student-manual-form-body">
+                            <div className="student-manual-form-meta">
+                                <span><b>*</b> Required fields</span>
+                                <small>Student will receive an account-activation email.</small>
+                            </div>
 
-                        <label className="student-form-field">
-                            <span>Email address <b>*</b></span>
-                            <input
-                                type="email"
-                                name="email"
-                                value={manualForm.email}
-                                onChange={handleManualChange}
-                                placeholder="student@example.com"
-                                autoComplete="email"
-                                required
-                            />
-                        </label>
+                            <form onSubmit={handleManualSubmit}>
+                                <div className="student-manual-grid">
+                                    <label className="student-form-field">
+                                        <span>Registration ID <b>*</b></span>
+                                        <input
+                                            name="registrationId"
+                                            value={manualForm.registrationId}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. 2027CSE001"
+                                            maxLength={50}
+                                            autoComplete="off"
+                                            required
+                                        />
+                                    </label>
 
-                        <label className="student-form-field">
-                            <span>Department / Branch <b>*</b></span>
-                            <select name="branch" value={manualForm.branch} onChange={handleManualChange} required>
-                                <option value="">Select branch</option>
-                                {DEPARTMENTS.map(department => (
-                                    <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
-                                ))}
-                            </select>
-                        </label>
+                                    <label className="student-form-field">
+                                        <span>First name <b>*</b></span>
+                                        <input
+                                            name="firstName"
+                                            value={manualForm.firstName}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. Aarav"
+                                            maxLength={50}
+                                            autoComplete="given-name"
+                                            required
+                                        />
+                                    </label>
 
-                        <label className="student-form-field">
-                            <span>Graduation year <b>*</b></span>
-                            <select name="graduationYear" value={manualForm.graduationYear} onChange={handleManualChange} required>
-                                <option value="">Select year</option>
-                                {graduationYears.map(year => <option value={year} key={year}>{year}</option>)}
-                            </select>
-                        </label>
+                                    <label className="student-form-field">
+                                        <span>Middle name <small>Optional</small></span>
+                                        <input
+                                            name="middleName"
+                                            value={manualForm.middleName}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. Kumar"
+                                            maxLength={50}
+                                            autoComplete="additional-name"
+                                        />
+                                    </label>
 
-                        <label className="student-form-field student-form-field-full">
-                            <span>Skills <small>Optional</small></span>
-                            <input
-                                name="skills"
-                                value={manualForm.skills}
-                                onChange={handleManualChange}
-                                placeholder="e.g. React, JavaScript, Python"
-                            />
-                            <small>Separate multiple skills with commas.</small>
-                        </label>
-                    </div>
+                                    <label className="student-form-field">
+                                        <span>Last name <b>*</b></span>
+                                        <input
+                                            name="lastName"
+                                            value={manualForm.lastName}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. Sharma"
+                                            maxLength={50}
+                                            autoComplete="family-name"
+                                            required
+                                        />
+                                    </label>
 
-                    {manualError && <p className="student-form-error" role="alert">{manualError}</p>}
-                    {manualSuccess && <p className="student-form-success" role="status">{manualSuccess}</p>}
+                                    <label className="student-form-field">
+                                        <span>Branch <b>*</b></span>
+                                        <select name="branch" value={manualForm.branch} onChange={handleManualChange} required>
+                                            <option value="">Select branch</option>
+                                            {DEPARTMENTS.map(department => (
+                                                <option value={department} key={department}>{getDepartmentDisplayName(department)}</option>
+                                            ))}
+                                        </select>
+                                    </label>
 
-                    <div className="student-manual-actions">
-                        <button
-                            type="button"
-                            className="student-cancel-button"
-                            onClick={() => {
-                                setShowManualForm(false);
-                                setManualForm(initialStudentForm);
-                                setManualError("");
-                                setManualSuccess("");
-                            }}
-                        >
-                            Cancel
-                        </button>
-                        <button type="submit" className="student-primary-button" disabled={manualLoading}>
-                            {manualLoading ? "Adding student..." : "Add student & send invite"}
-                        </button>
-                    </div>
-                </form>
+                                    <label className="student-form-field">
+                                        <span>College email <b>*</b></span>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value={manualForm.email}
+                                            onChange={handleManualChange}
+                                            placeholder="student@college.edu"
+                                            autoComplete="email"
+                                            maxLength={254}
+                                            required
+                                        />
+                                    </label>
+
+                                    <label className="student-form-field">
+                                        <span>Phone number <b>*</b></span>
+                                        <input
+                                            type="tel"
+                                            name="phoneNumber"
+                                            value={manualForm.phoneNumber}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. +91 9876543210"
+                                            autoComplete="tel"
+                                            inputMode="tel"
+                                            maxLength={20}
+                                            pattern="\\+?[0-9\\s()\\-]{10,20}"
+                                            title="Enter a 10–15 digit phone number. Country code is optional."
+                                            required
+                                        />
+                                    </label>
+
+                                    <label className="student-form-field">
+                                        <span>CGPA <b>*</b></span>
+                                        <input
+                                            type="number"
+                                            name="cgpa"
+                                            value={manualForm.cgpa}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. 8.25"
+                                            min="0"
+                                            max="10"
+                                            step="0.01"
+                                            inputMode="decimal"
+                                            required
+                                        />
+                                        <small>Enter CGPA on a 10-point scale.</small>
+                                    </label>
+
+                                    <label className="student-form-field">
+                                        <span>Year gap <b>*</b></span>
+                                        <input
+                                            type="number"
+                                            name="yearGap"
+                                            value={manualForm.yearGap}
+                                            onChange={handleManualChange}
+                                            placeholder="0"
+                                            min="0"
+                                            max="20"
+                                            step="1"
+                                            inputMode="numeric"
+                                            required
+                                        />
+                                        <small>Enter 0 when there is no academic gap.</small>
+                                    </label>
+
+                                    <label className="student-form-field">
+                                        <span>Graduation year <b>*</b></span>
+                                        <select name="graduationYear" value={manualForm.graduationYear} onChange={handleManualChange} required>
+                                            <option value="">Select graduation year</option>
+                                            {graduationYears.map(year => <option value={year} key={year}>{year}</option>)}
+                                        </select>
+                                    </label>
+
+                                    <label className="student-form-field student-form-field-full">
+                                        <span>Skills <small>Optional</small></span>
+                                        <input
+                                            name="skills"
+                                            value={manualForm.skills}
+                                            onChange={handleManualChange}
+                                            placeholder="e.g. React, JavaScript, Python"
+                                        />
+                                        <small>Separate multiple skills with commas (up to 30).</small>
+                                    </label>
+                                </div>
+
+                                {manualError && <p className="student-form-error" role="alert">{manualError}</p>}
+                                {manualSuccess && <p className="student-form-success" role="status">{manualSuccess}</p>}
+
+                                <div className="student-manual-actions">
+                                    <button
+                                        type="button"
+                                        className="student-cancel-button"
+                                        onClick={() => {
+                                            setShowManualForm(false);
+                                            setManualForm(initialStudentForm);
+                                            setManualError("");
+                                            setManualSuccess("");
+                                        }}
+                                        disabled={manualLoading}
+                                    >
+                                        Cancel
+                                    </button>
+                                    <button type="submit" className="student-primary-button" disabled={manualLoading}>
+                                        {manualLoading ? "Adding student..." : "Add student & send invite"}
+                                        {!manualLoading && <span aria-hidden="true">→</span>}
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </section>
+                </div>
             )}
         </div>
     );
