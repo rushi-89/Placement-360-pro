@@ -116,6 +116,7 @@ function InterviewResults() {
                 <section className="results-details">
                     <h2>Performance review</h2>
                     <p>Target role: <strong>{interview.role}</strong></p>
+                    {interview.projectDefenceEnabled && <p>Interview type: <strong>AI Project Defence</strong>{interview.projectTitle ? <> · Project: <strong>{interview.projectTitle}</strong></> : null}</p>}
                     <p>Skills selected: <strong>{(interview.skills || []).join(", ") || "Not available"}</strong></p>
                     <p>Questions assessed: <strong>{history.length} / {interview.totalQuestions || history.length}</strong></p>
                     <p>Interview status: <strong>{interview.completed ? "Completed" : "Incomplete"}</strong></p>
