@@ -44,7 +44,7 @@ function VoiceInterviewSession() {
     const location = useLocation();
     const navigate = useNavigate();
     const session = location.state || {};
-    const { interviewId, roomName, serverUrl, token, role, department, totalQuestions, skills = [], difficulty, enableIntegrityMonitoring = false } = session;
+    const { interviewId, roomName, serverUrl, token, role, department, totalQuestions, skills = [], difficulty, enableIntegrityMonitoring = false, projectDefenceEnabled = false, projectTitle = "" } = session;
     const roomRef = useRef(null);
     const audioElementsRef = useRef(new Set());
     const transcriptRef = useRef([]);
@@ -244,7 +244,7 @@ function VoiceInterviewSession() {
     return (
         <><StudentSidebar /><main className="voice-interview-page">
             <header className="vi-header">
-                <div><span>PLACEMENT 360 · LIVEKIT AI INTERVIEW</span><h1>{role}</h1><p>{department}{difficulty ? ` · ${difficulty} level` : ""} · up to {totalQuestions} questions</p></div>
+                <div><span>PLACEMENT 360 · LIVEKIT AI INTERVIEW</span><h1>{projectDefenceEnabled ? "Project Defence: " : ""}{role}</h1><p>{department}{difficulty ? ` · ${difficulty} level` : ""} · up to {totalQuestions} questions{projectDefenceEnabled && projectTitle ? ` · ${projectTitle}` : ""}</p></div>
                 <time className={joined ? "vi-timer live" : "vi-timer"} aria-label="Interview duration"><i />{formatTime(seconds)}</time>
             </header>
             {saving && <InterviewResultsSkeleton />}
