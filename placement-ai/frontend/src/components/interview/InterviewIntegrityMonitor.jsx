@@ -27,6 +27,8 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
     const frameRef = useRef(0);
     const lastEventRef = useRef({});
     const awaySinceRef = useRef(0);
+    const noFaceSinceRef = useRef(0);
+    const cameraEndedRef = useRef(false);
     const reportRef = useRef({ enabled: true, status: "starting", faceAbsentEvents: 0, multipleFaceEvents: 0, prolongedTurnEvents: 0, cameraInterruptions: 0, events: [] });
     const [status, setStatus] = useState("Requesting camera permission…");
     const [error, setError] = useState("");
@@ -52,6 +54,17 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                 const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
                 if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
                 streamRef.current = stream;
+                stream.getVideoTracks().forEach(track => {
+                    track.addEventListener("ended", () => {
+                        if (!active || cameraEndedRef.current) return;
+                        cameraEndedRef.current = true;
+                        reportRef.current.cameraInterruptions += 1;
+                        reportRef.current.status = "interrupted";
+                        emit("camera_interruption", "Camera video track ended during the interview.");
+                        setStatus("Camera interrupted");
+                        onReport?.({ ...reportRef.current, events: [...reportRef.current.events] });
+                    }, { once: true });
+                });
                 videoRef.current.srcObject = stream;
                 await videoRef.current.play();
                 const vision = await loadVision();
@@ -61,7 +74,7 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                     runningMode: "VIDEO",
                     numFaces: 3,
                     outputFaceBlendshapes: false,
-                    outputFacialTransformationMatrixes: false
+                    outputFacialTransformationMatrixes: true
                 });
                 if (!active) { detector.close(); return; }
                 detectorRef.current = detector;
@@ -74,24 +87,38 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
                         frameRef.current = now;
                         const result = detector.detectForVideo(videoRef.current, now);
                         const faces = result.faceLandmarks || [];
+                        const wallNow = Date.now();
                         if (!faces.length) {
-                            emit("face_absent", "No face detected in sampled frame.");
+                            if (!noFaceSinceRef.current) noFaceSinceRef.current = wallNow;
+                            // Require a continuous absence interval to avoid flagging brief detector dropouts.
+                            if (wallNow - noFaceSinceRef.current >= 1500) {
+                                emit("face_absent", "No face detected continuously for at least 1.5 seconds.");
+                            }
                             awaySinceRef.current = 0;
-                        } else if (faces.length > 1) {
-                            emit("multiple_faces", "More than one face detected.");
+                        } else {
+                            noFaceSinceRef.current = 0;
+                        }
+                        if (faces.length > 1) {
+                            emit("multiple_faces", "More than one face detected in the camera frame.");
                         }
                         if (faces.length === 1) {
                             const points = faces[0];
                             const nose = points[1];
-                            const left = points[33];
-                            const right = points[263];
-                            const centre = (left.x + right.x) / 2;
-                            const width = Math.max(Math.abs(right.x - left.x), 0.001);
-                            const horizontalOffset = Math.abs(nose.x - centre) / width;
-                            if (horizontalOffset > 0.38) {
-                                if (!awaySinceRef.current) awaySinceRef.current = Date.now();
-                                if (Date.now() - awaySinceRef.current > 3500) emit("prolonged_head_turn", "Head orientation remained turned for several seconds.");
-                            } else awaySinceRef.current = 0;
+                            const leftEyeOuter = points[33];
+                            const rightEyeOuter = points[263];
+                            const leftDistance = Math.hypot(nose.x - leftEyeOuter.x, nose.y - leftEyeOuter.y);
+                            const rightDistance = Math.hypot(nose.x - rightEyeOuter.x, nose.y - rightEyeOuter.y);
+                            const distanceSum = Math.max(leftDistance + rightDistance, 0.001);
+                            // Relative asymmetry is a more useful yaw proxy than distance from the eye midpoint.
+                            const yawAsymmetry = Math.abs(leftDistance - rightDistance) / distanceSum;
+                            if (yawAsymmetry > 0.22) {
+                                if (!awaySinceRef.current) awaySinceRef.current = wallNow;
+                                if (wallNow - awaySinceRef.current >= 2500) {
+                                    emit("prolonged_head_turn", "Face landmarks indicate a sustained horizontal head turn.");
+                                }
+                            } else {
+                                awaySinceRef.current = 0;
+                            }
                         }
                     }
                     raf = requestAnimationFrame(analyse);
