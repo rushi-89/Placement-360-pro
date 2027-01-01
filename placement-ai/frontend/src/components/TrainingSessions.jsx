@@ -20,6 +20,7 @@ const isLink = value => /^https?:\/\/\S+$/i.test(value);
 // Shown on every dashboard. Only the placement office can add or change sessions.
 export default function TrainingSessions({ canManage = false }) {
     const [sessions, setSessions] = useState([]);
+    const [completedSessions, setCompletedSessions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
     const [form, setForm] = useState(null);
@@ -28,8 +29,15 @@ export default function TrainingSessions({ canManage = false }) {
 
     useEffect(() => {
         let active = true;
-        apiRequest(`/trainings?from=${todayKey()}`)
-            .then(data => { if (active) setSessions(data.sessions || []); })
+        Promise.all([
+            apiRequest(`/trainings?from=${todayKey()}`),
+            apiRequest(`/trainings?before=${todayKey()}`)
+        ])
+            .then(([upcoming, completed]) => {
+                if (!active) return;
+                setSessions(upcoming.sessions || []);
+                setCompletedSessions(completed.sessions || []);
+            })
             .catch(err => { if (active) setError(err.message || "Unable to load training sessions."); })
             .finally(() => { if (active) setLoading(false); });
         return () => { active = false; };
@@ -60,7 +68,13 @@ export default function TrainingSessions({ canManage = false }) {
                 method: editingId ? "PUT" : "POST",
                 body: JSON.stringify(form)
             });
-            setSessions(current => [...current.filter(item => item._id !== data.session._id), data.session].sort(bySchedule));
+            const saved = data.session;
+            setSessions(current => (saved.date >= todayKey()
+                ? [...current.filter(item => item._id !== saved._id), saved].sort(bySchedule)
+                : current.filter(item => item._id !== saved._id)));
+            setCompletedSessions(current => (saved.date < todayKey()
+                ? [...current.filter(item => item._id !== saved._id), saved].sort((a, b) => bySchedule(b, a))
+                : current.filter(item => item._id !== saved._id)));
             close();
         } catch (err) {
             setError(err.message || "Unable to save the session.");
@@ -73,11 +87,13 @@ export default function TrainingSessions({ canManage = false }) {
         if (!window.confirm(`Delete "${session.title}"? Students and faculty will no longer see it.`)) return;
         setError("");
         setSessions(current => current.filter(item => item._id !== session._id));
+        setCompletedSessions(current => current.filter(item => item._id !== session._id));
         if (editingId === session._id) close();
         try {
             await apiRequest(`/trainings/${session._id}`, { method: "DELETE" });
         } catch (err) {
-            setSessions(current => [...current, session].sort(bySchedule));
+            if (session.date >= todayKey()) setSessions(current => [...current, session].sort(bySchedule));
+            else setCompletedSessions(current => [...current, session].sort((a, b) => bySchedule(b, a)));
             setError(err.message || "Unable to delete the session.");
         }
     };
@@ -120,7 +136,11 @@ export default function TrainingSessions({ canManage = false }) {
             ) : (
                 <div className="ts-list">
                     {sessions.map(session => <article className="ts-card" key={session._id}>
-                        {session.photo ? <img src={session.photo} alt="" /> : <div className="ts-placeholder"><CalendarDays size={32} /></div>}
+                        {session.photo ? (
+                            <a className="ts-photo-link" href={session.photo} target="_blank" rel="noopener noreferrer" aria-label={`Open full image for ${session.title}`}>
+                                <img src={session.photo} alt={`Open session poster: ${session.title}`} />
+                            </a>
+                        ) : <div className="ts-placeholder"><CalendarDays size={32} /></div>}
                         <div className="ts-body">
                             <span className={`ts-tag ${session.type}`}>{session.type === "webinar" ? "Webinar" : "Training"}</span>
                             <h3>{session.title}</h3>
@@ -138,6 +158,51 @@ export default function TrainingSessions({ canManage = false }) {
                     </article>)}
                 </div>
             )}
+
+            <section className="ts-completed" aria-labelledby="ts-completed-title">
+                <div className="ts-completed-head">
+                    <div>
+                        <span>PAST ACTIVITIES</span>
+                        <h2 id="ts-completed-title">Completed sessions</h2>
+                        <p>Previously conducted training sessions and webinars.</p>
+                    </div>
+                    <span className="ts-completed-count">{completedSessions.length} completed</span>
+                </div>
+                {loading ? null : completedSessions.length === 0 ? (
+                    <div className="ts-empty ts-completed-empty">
+                        <CalendarDays size={26} />
+                        <b>No completed sessions yet</b>
+                        <p>Sessions will appear here automatically after their scheduled date.</p>
+                    </div>
+                ) : (
+                    <div className="ts-list">
+                        {completedSessions.map(session => (
+                            <article className="ts-card ts-card-completed" key={session._id}>
+                                {session.photo ? (
+                                    <a className="ts-photo-link" href={session.photo} target="_blank" rel="noopener noreferrer" aria-label={`Open full image for ${session.title}`}>
+                                        <img src={session.photo} alt={`Open session poster: ${session.title}`} />
+                                    </a>
+                                ) : <div className="ts-placeholder"><CalendarDays size={32} /></div>}
+                                <div className="ts-body">
+                                    <span className={`ts-tag ${session.type}`}>{session.type === "webinar" ? "Webinar" : "Training"}</span>
+                                    <span className="ts-completed-badge">Completed</span>
+                                    <h3>{session.title}</h3>
+                                    <p className="ts-meta"><CalendarDays size={14} /> {formatWhen(session.date, session.time)}</p>
+                                    {session.location && !isLink(session.location) && <p className="ts-meta"><MapPin size={14} /> {session.location}</p>}
+                                    <p className="ts-message">{session.message}</p>
+                                    <div className="ts-actions">
+                                        {isLink(session.location) && <a className="ts-primary" href={session.location} target="_blank" rel="noopener noreferrer">Session link <ExternalLink size={14} /></a>}
+                                        {canManage && <>
+                                            <button type="button" className="ts-secondary" onClick={() => edit(session)}><Pencil size={14} /> Edit</button>
+                                            <button type="button" className="ts-secondary danger" onClick={() => remove(session)}><Trash2 size={14} /> Delete</button>
+                                        </>}
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                )}
+            </section>
         </section>
     );
 }
