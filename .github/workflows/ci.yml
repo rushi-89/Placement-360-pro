@@ -49,6 +49,9 @@ jobs:
           node --check models/Student.js
           node --check models/Faculty.js
           node --check models/PlacementOfficer.js
+          node --check models/PlacementDrive.js
+          node --check models/TrainingSession.js
+          node --check routes/trainingRoutes.js
           node --check models/MentorFeedback.js
           node --check models/DriveNotification.js
           node --check controllers/authController.js
