@@ -352,9 +352,12 @@ function AIInterview() {
                                 <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
                                 <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); setSelectedRoleCode(""); setSkills([]); setSkillSearch(""); }} />
                                 {catalogLoading && <InterviewSearchSkeleton />}
-                                {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label={`Job roles suggested for ${getDepartmentDisplayName(department)}`}>
-                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); setSelectedRoleCode(option.code || ""); setSkills([]); setSkillSearch(""); }}>{option.label}</button>)}
-                                </div>}
+                                {roleMatches.length > 0 && !catalogLoading && <>
+                                    <small className="interview-suggestion-context">Suggested job roles for {getDepartmentDisplayName(department)}</small>
+                                    <div className="interview-suggestions" aria-label={`Job roles suggested for ${getDepartmentDisplayName(department)}`}>
+                                        {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); setSelectedRoleCode(option.code || ""); setSkills([]); setSkillSearch(""); }}>{option.label}</button>)}
+                                    </div>
+                                </>}
                                 <small>Choose a suggested role or type your own. Suggestions are not selected until you click one.</small>
                             </div>
                             <div className="form-group interview-search-group">
@@ -365,6 +368,7 @@ function AIInterview() {
                                 </div>
                                 <small>{role ? `Suggested skills for ${role}. Select only the skills you want to assess.` : "Choose a target job role first to see relevant skill suggestions."} Skills are never preselected.</small>
                                 {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
+                                {role.trim() && roleSkillSuggestions.length > 0 && <small className="interview-suggestion-context">Recommended skills for {role}</small>}
                                 <div className="interview-suggestions skill-suggestions" aria-label={`Skills suggested for ${role || "selected job role"}`}>
                                     {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
                                     {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
