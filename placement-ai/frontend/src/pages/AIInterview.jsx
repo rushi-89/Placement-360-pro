@@ -40,6 +40,78 @@ const DEPARTMENT_INTERVIEW_OPTIONS = {
 const ALL_ROLES = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.roles))].sort();
 const ALL_SKILLS = [...new Set(Object.values(DEPARTMENT_INTERVIEW_OPTIONS).flatMap(item => item.skills))].sort();
 
+const ROLE_SKILL_SUGGESTIONS = {
+    CSE: {
+        "Software Engineer": ["Programming", "Data Structures", "Algorithms", "DBMS", "Operating Systems", "Computer Networks", "Software Engineering", "Git", "REST APIs", "Software Testing"],
+        "AI / ML Engineer": ["Python", "Data Structures", "Algorithms", "AI / Machine Learning", "Linear Algebra", "Statistics", "Data Science", "Deep Learning", "Neural Networks", "SQL"],
+        "Data Engineer": ["Python", "SQL", "DBMS", "Data Structures", "Data Warehousing", "ETL Pipelines", "Big Data", "Cloud Computing", "Apache Spark", "Data Modelling"],
+        "Cybersecurity Engineer": ["Computer Networks", "Operating Systems", "Cybersecurity", "Network Security", "Cryptography", "Web Security", "Linux", "Python", "Ethical Hacking", "Cloud Security"]
+    },
+    IT: {
+        "Software Engineer": ["Programming", "Data Structures", "Algorithms", "DBMS", "Operating Systems", "Computer Networks", "Software Engineering", "Git", "REST APIs", "Software Testing"],
+        "Cloud Engineer": ["Cloud Computing", "Computer Networks", "Linux", "Operating Systems", "Python", "DevOps", "Docker", "Kubernetes", "Cloud Security", "CI/CD"],
+        "Cybersecurity Analyst": ["Cybersecurity", "Computer Networks", "Operating Systems", "Network Security", "Linux", "Ethical Hacking", "Cryptography", "Security Monitoring", "Incident Response", "Web Security"],
+        "Full Stack Developer": ["HTML", "CSS", "JavaScript", "React", "Node.js", "REST APIs", "DBMS", "MongoDB", "Git", "Web Technologies"]
+    },
+    ENTC: {
+        "Embedded Systems Engineer": ["Embedded C", "Microcontrollers", "Microprocessors", "Digital Electronics", "Analog Electronics", "RTOS", "IoT", "PCB Design", "Communication Systems", "Signals and Systems"],
+        "Electronics Engineer": ["Analog Electronics", "Digital Electronics", "Circuit Theory", "Microprocessors", "Microcontrollers", "Signals and Systems", "Communication Systems", "PCB Design", "VLSI", "Electronic Measurements"],
+        "VLSI Design Engineer": ["VLSI", "Digital Electronics", "Analog Electronics", "CMOS Design", "Verilog", "VHDL", "FPGA", "Semiconductor Devices", "Static Timing Analysis", "Electronic Design Automation"],
+        "Telecom Engineer": ["Communication Systems", "Signals and Systems", "Digital Electronics", "Computer Networks", "Wireless Communication", "5G", "RF Engineering", "Antenna Theory", "Optical Communication", "Network Protocols"]
+    },
+    Mechanical: {
+        "Mechanical Design Engineer": ["Engineering Mechanics", "Strength of Materials", "Machine Design", "CAD / CAM", "Metrology", "Manufacturing Processes", "Thermodynamics", "Fluid Mechanics", "Finite Element Analysis", "Product Design"],
+        "Production Engineer": ["Manufacturing Processes", "Production Planning and Control", "Quality Control", "Lean Manufacturing", "CNC Machining", "Work Study and Method Study", "Inventory Management", "Plant Layout and Material Handling", "Statistical Process Control", "Process Optimization"],
+        "Automotive Engineer": ["Automotive Engineering", "Vehicle Dynamics", "Thermodynamics", "Fluid Mechanics", "Machine Design", "Electric Vehicles", "Automotive Electronics", "CAD / CAM", "Manufacturing Processes", "Automotive Safety"],
+        "Robotics Engineer": ["Robotics", "Engineering Mechanics", "Control Systems", "Microcontrollers", "Embedded C", "Sensors and Transducers", "Programming", "Machine Design", "Automation", "PLC / SCADA"]
+    },
+    Electrical: {
+        "Electrical Design Engineer": ["Circuit Theory", "Electrical Machines", "Power Systems", "Power Electronics", "Electrical Measurements", "Protection Systems", "Control Systems", "Renewable Energy", "Electrical CAD", "PLC / SCADA"],
+        "Power Systems Engineer": ["Power Systems", "Electrical Machines", "Power Electronics", "Protection Systems", "Smart Grid", "Renewable Energy", "Electrical Measurements", "High Voltage Engineering", "Power System Analysis", "Electric Vehicles"],
+        "Control Systems Engineer": ["Control Systems", "Circuit Theory", "Electrical Measurements", "Power Electronics", "PLC / SCADA", "Sensors and Transducers", "Signal Processing", "Industrial Automation", "MATLAB", "Embedded Systems"],
+        "EV Systems Engineer": ["Electric Vehicles", "Power Electronics", "Electrical Machines", "Battery Management Systems", "Control Systems", "Power Systems", "Embedded Systems", "Renewable Energy", "Energy Storage", "Vehicle Dynamics"]
+    },
+    Civil: {
+        "Civil Site Engineer": ["Construction Management", "Surveying", "Concrete Technology", "Structural Analysis", "RCC Design", "Geotechnical Engineering", "Estimation and Costing", "Site Safety", "AutoCAD", "Project Planning"],
+        "Structural Engineer": ["Structural Analysis", "RCC Design", "Steel Structures", "Strength of Materials", "Geotechnical Engineering", "Concrete Technology", "Earthquake Engineering", "Finite Element Analysis", "AutoCAD", "Structural Design"],
+        "Transportation Engineer": ["Transportation Engineering", "Surveying", "Structural Analysis", "Geotechnical Engineering", "Highway Engineering", "Traffic Engineering", "Pavement Design", "Urban Planning", "GIS", "Infrastructure Planning"],
+        "Construction Engineer": ["Construction Management", "Project Planning", "Surveying", "Concrete Technology", "Structural Analysis", "Estimation and Costing", "Geotechnical Engineering", "Quality Control", "Contract Management", "Site Safety"]
+    },
+    Chemical: {
+        "Process Engineer": ["Chemical Process Calculations", "Mass Transfer", "Heat Transfer", "Fluid Mechanics", "Chemical Reaction Engineering", "Process Control", "Thermodynamics", "Process Equipment", "Plant Design", "Process Safety"],
+        "Chemical Plant Engineer": ["Process Equipment", "Plant Design", "Process Safety", "Mass Transfer", "Heat Transfer", "Fluid Mechanics", "Chemical Reaction Engineering", "Process Control", "Thermodynamics", "Plant Operations"],
+        "Quality Engineer": ["Quality Control", "Statistical Process Control", "Process Safety", "Chemical Process Calculations", "Process Control", "Analytical Chemistry", "Quality Assurance", "Industrial Standards", "Root Cause Analysis", "Process Optimization"],
+        "Production Engineer": ["Chemical Process Calculations", "Process Equipment", "Plant Operations", "Mass Transfer", "Heat Transfer", "Process Control", "Quality Control", "Process Safety", "Production Planning", "Process Optimization"]
+    },
+    Instrumentation: {
+        "Instrumentation Engineer": ["Sensors and Transducers", "Measurement Systems", "Control Systems", "Industrial Instrumentation", "PLC", "SCADA", "Process Control", "Signal Conditioning", "Calibration", "Industrial Automation"],
+        "Automation Engineer": ["Industrial Automation", "PLC", "SCADA", "Control Systems", "Sensors and Transducers", "Process Control", "Robotics", "Embedded Systems", "Instrumentation", "Industrial Networking"],
+        "Control Systems Engineer": ["Control Systems", "Process Control", "Sensors and Transducers", "Signal Conditioning", "PLC", "SCADA", "Measurement Systems", "Industrial Automation", "MATLAB", "Calibration"],
+        "Process Control Engineer": ["Process Control", "Control Systems", "Industrial Instrumentation", "PLC", "SCADA", "Sensors and Transducers", "Measurement Systems", "Signal Conditioning", "Industrial Automation", "Process Safety"]
+    },
+    Textile: {
+        "Textile Process Engineer": ["Textile Fibres", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Chemical Processing", "Textile Testing", "Knitting", "Weaving", "Garment Technology", "Technical Textiles", "Textile Machinery"],
+        "Textile Quality Engineer": ["Textile Testing", "Quality Control", "Textile Fibres", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Chemical Processing", "Statistical Process Control", "Quality Assurance", "Technical Textiles", "Textile Standards"],
+        "Production Engineer": ["Production Planning and Control", "Yarn Manufacturing", "Fabric Manufacturing", "Textile Machinery", "Quality Control", "Textile Testing", "Inventory Management", "Process Optimization", "Work Study and Method Study", "Supply Chain Management"],
+        "Technical Textiles Engineer": ["Technical Textiles", "Textile Fibres", "Textile Testing", "Fabric Manufacturing", "Materials Science", "Textile Chemical Processing", "Product Development", "Quality Control", "Textile Machinery", "Sustainable Materials"]
+    },
+    Production: {
+        "Production Engineer": ["Production Planning and Control", "Manufacturing Processes", "Lean Manufacturing", "Six Sigma", "Quality Control", "Industrial Engineering", "Work Study and Method Study", "Time and Motion Study", "Inventory Management", "Supply Chain Management"],
+        "Manufacturing Engineer": ["Manufacturing Processes", "CNC Machining", "Lean Manufacturing", "Quality Control", "CAD / CAM", "Plant Layout and Material Handling", "Production Planning and Control", "Statistical Process Control", "Maintenance Planning", "Process Optimization"],
+        "Industrial Engineer": ["Industrial Engineering", "Work Study and Method Study", "Time and Motion Study", "Lean Manufacturing", "Six Sigma", "Production Planning and Control", "Supply Chain Management", "Inventory Management", "Statistical Process Control", "Plant Layout and Material Handling"],
+        "Process Improvement Engineer": ["Process Optimization", "Lean Manufacturing", "Six Sigma", "Quality Control", "Statistical Process Control", "Work Study and Method Study", "Time and Motion Study", "Industrial Engineering", "Manufacturing Processes", "Root Cause Analysis"],
+        "Quality Engineer": ["Quality Control", "Quality Assurance", "Six Sigma", "Statistical Process Control", "Manufacturing Processes", "Root Cause Analysis", "Lean Manufacturing", "Industrial Standards", "Process Optimization", "Metrology"]
+    }
+};
+
+const getLocalRoleSkills = (branch, targetRole) => {
+    const branchRoles = ROLE_SKILL_SUGGESTIONS[branch] || {};
+    const matchedRole = Object.keys(branchRoles).find(
+        name => name.toLowerCase() === String(targetRole || "").trim().toLowerCase()
+    );
+    return matchedRole ? branchRoles[matchedRole] : [];
+};
+
 function AIInterview() {
     const navigate = useNavigate();
     const student = useMemo(() => {
@@ -53,8 +125,10 @@ function AIInterview() {
     const [skills, setSkills] = useState([]);
     const [roleSearch, setRoleSearch] = useState("");
     const [skillSearch, setSkillSearch] = useState("");
-    const [roleMatches, setRoleMatches] = useState(() => ALL_ROLES.slice(0, 8));
-    const [skillMatches, setSkillMatches] = useState(() => departmentOptions?.skills.slice(0, 10) || ALL_SKILLS.slice(0, 10));
+    const [roleMatches, setRoleMatches] = useState(() => (departmentOptions?.roles || ALL_ROLES).map(item => ({ id: `local-role-${item}`, label: item, code: null, source: "local" })));
+    const [selectedRoleCode, setSelectedRoleCode] = useState("");
+    const [roleSkillSuggestions, setRoleSkillSuggestions] = useState([]);
+    const [skillMatches, setSkillMatches] = useState([]);
     const [catalogLoading, setCatalogLoading] = useState(false);
     const [catalogError, setCatalogError] = useState("");
     const [difficulty, setDifficulty] = useState("");
@@ -86,39 +160,63 @@ function AIInterview() {
 
     useEffect(() => {
         const query = roleSearch.trim().toLowerCase();
-        const localMatches = ALL_ROLES.filter(item => !query || item.toLowerCase().includes(query))
-            .slice(0, 8).map(item => ({ id: `local-role-${item}`, label: item, code: null, source: "local" }));
-        if (query.length < 2) { setRoleMatches(localMatches); setCatalogError(""); return; }
+        const branchRoles = departmentOptions?.roles || ALL_ROLES;
+        const localMatches = branchRoles
+            .filter(item => !query || item.toLowerCase().includes(query))
+            .slice(0, 8)
+            .map(item => ({ id: `local-role-${item}`, label: item, code: null, source: "local" }));
+
+        if (query.length < 2) {
+            setRoleMatches(localMatches);
+            setCatalogError("");
+            return;
+        }
+
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
-                setCatalogLoading(true); setCatalogError("");
+                setCatalogLoading(true);
+                setCatalogError("");
                 const result = await apiRequest(`/career/roles?q=${encodeURIComponent(roleSearch.trim())}`, { signal: controller.signal });
                 const remote = (result.results || []).filter(item => item?.label);
-                const merged = [...remote, ...localMatches.filter(local =>
-                    !remote.some(item => item.label.toLowerCase() === local.label.toLowerCase())
-                )];
-                setRoleMatches(merged.slice(0, 10));
+                const merged = [
+                    ...localMatches,
+                    ...remote.filter(item => !localMatches.some(local => local.label.toLowerCase() === item.label.toLowerCase()))
+                ];
+                setRoleMatches(merged.slice(0, 12));
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setRoleMatches(localMatches);
-                    setCatalogError("ESCO search is temporarily unavailable. Showing built-in role suggestions instead.");
+                    setCatalogError("ESCO search is temporarily unavailable. Showing branch-specific role suggestions instead.");
                 }
-            } finally { if (!controller.signal.aborted) setCatalogLoading(false); }
+            } finally {
+                if (!controller.signal.aborted) setCatalogLoading(false);
+            }
         }, 250);
-        return () => { clearTimeout(timer); controller.abort(); };
-    }, [roleSearch]);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [roleSearch, department]);
 
     useEffect(() => {
         const query = skillSearch.trim().toLowerCase();
-        const localSource = departmentOptions
-            ? [...departmentOptions.skills, ...ALL_SKILLS.filter(item => !departmentOptions.skills.includes(item))]
-            : ALL_SKILLS;
-        const localMatches = localSource.filter(item =>
+        if (!role.trim()) {
+            setSkillMatches([]);
+            return;
+        }
+
+        const localMatches = roleSkillSuggestions.filter(item =>
             (!query || item.toLowerCase().includes(query)) &&
             !skills.some(skill => skill.toLowerCase() === item.toLowerCase())
-        ).slice(0, 10).map(item => ({ id: `local-skill-${item}`, label: item, source: "local" }));
-        if (query.length < 2) { setSkillMatches(localMatches); return; }
+        ).slice(0, 10).map(item => ({ id: `local-skill-${item}`, label: item, source: "role" }));
+
+        if (query.length < 2) {
+            setSkillMatches(localMatches);
+            return;
+        }
+
         const controller = new AbortController();
         const timer = setTimeout(async () => {
             try {
@@ -126,19 +224,49 @@ function AIInterview() {
                 const remote = (result.results || []).filter(item =>
                     item?.label && !skills.some(skill => skill.toLowerCase() === item.label.toLowerCase())
                 );
-                const merged = [...remote, ...localMatches.filter(local =>
-                    !remote.some(item => item.label.toLowerCase() === local.label.toLowerCase())
-                )];
+                const merged = [
+                    ...localMatches,
+                    ...remote.filter(item => !localMatches.some(local => local.label.toLowerCase() === item.label.toLowerCase()))
+                ];
                 setSkillMatches(merged.slice(0, 12));
             } catch (error) {
                 if (error.name !== "AbortError") {
                     setSkillMatches(localMatches);
-                    setCatalogError("ESCO search is temporarily unavailable. Showing built-in skill suggestions instead.");
+                    setCatalogError("ESCO skill search is temporarily unavailable. Showing role-specific skill suggestions instead.");
                 }
             }
         }, 250);
-        return () => { clearTimeout(timer); controller.abort(); };
-    }, [skillSearch, skills]);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [skillSearch, skills, roleSkillSuggestions, role]);
+
+    useEffect(() => {
+        let active = true;
+        const localSuggestions = getLocalRoleSkills(department, role);
+
+        setRoleSkillSuggestions(localSuggestions);
+        setSkillSearch("");
+
+        if (!role.trim() || !selectedRoleCode) return () => { active = false; };
+
+        const loadRoleSkills = async () => {
+            try {
+                const result = await apiRequest(`/career/roles/${encodeURIComponent(selectedRoleCode)}/skills`);
+                const remoteSkills = (result.skills || []).map(item => item.label).filter(Boolean);
+                if (active && remoteSkills.length) {
+                    setRoleSkillSuggestions([...new Set([...remoteSkills, ...localSuggestions])].slice(0, 15));
+                }
+            } catch {
+                // Branch-and-role suggestions remain available when the ESCO service is unavailable.
+            }
+        };
+
+        loadRoleSkills();
+        return () => { active = false; };
+    }, [department, role, selectedRoleCode]);
 
     const addSkill = value => {
         const skill = String(value || "").trim();
@@ -222,22 +350,22 @@ function AIInterview() {
                         {department ? <>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
-                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); }} />
+                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(event.target.value); setSelectedRoleCode(""); setSkills([]); setSkillSearch(""); }} />
                                 {catalogLoading && <InterviewSearchSkeleton />}
-                                {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label="Matching job roles">
-                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label);  }}>{option.label}</button>)}
+                                {roleMatches.length > 0 && !catalogLoading && <div className="interview-suggestions" aria-label={`Job roles suggested for ${getDepartmentDisplayName(department)}`}>
+                                    {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => { setRole(option.label); setRoleSearch(option.label); setSelectedRoleCode(option.code || ""); setSkills([]); setSkillSearch(""); }}>{option.label}</button>)}
                                 </div>}
                                 <small>Choose a suggested role or type your own. Suggestions are not selected until you click one.</small>
                             </div>
                             <div className="form-group interview-search-group">
                                 <label htmlFor="interview-skill-search">Skills to Assess <span className="interview-required-mark">*</span></label>
                                 <div className="interview-skill-entry">
-                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
-                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!skillSearch.trim() || skills.length >= 15}>Add skill</button>
+                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} disabled={!role.trim()} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
+                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!role.trim() || !skillSearch.trim() || skills.length >= 15}>Add skill</button>
                                 </div>
-                                <small>Search or choose skills for this interview. Skills are never preselected; click a suggestion or add a custom skill to include it.</small>
+                                <small>{role ? `Suggested skills for ${role}. Select only the skills you want to assess.` : "Choose a target job role first to see relevant skill suggestions."} Skills are never preselected.</small>
                                 {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
-                                <div className="interview-suggestions skill-suggestions" aria-label="Matching skills">
+                                <div className="interview-suggestions skill-suggestions" aria-label={`Skills suggested for ${role || "selected job role"}`}>
                                     {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
                                     {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
                                 </div>
