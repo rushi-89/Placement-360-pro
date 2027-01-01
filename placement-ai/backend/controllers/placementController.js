@@ -1375,6 +1375,13 @@ export const getFacultyDashboard = async (req, res) => {
                 .sort({ createdAt: -1 })
             : [];
 
+        // Placement metrics are scoped to students in this faculty member's assigned departments.
+        const placementApplications = studentIds.length
+            ? await PlacementApplication.find({ studentId: { $in: studentIds }, status: "selected" })
+                .select("studentId driveId status")
+                .populate("driveId", "companyName packageLPA positions")
+            : [];
+
         const completed = interviews.filter(item => item.completed);
         const averageScore = completed.length
             ? completed.reduce((sum, item) => sum + (item.averageScore || 0), 0) / completed.length
@@ -1407,18 +1414,55 @@ export const getFacultyDashboard = async (req, res) => {
             needsSupport: scoredStudents.filter(student => student.averageScore < 50).length,
             notAssessed: students.length - scoredStudents.length
         };
+        const placedStudentIds = new Set(placementApplications.map(item => String(item.studentId)));
+        const finalYearStudents = studentRows.filter(student => student.academicYearInfo.yearOfStudy === 4);
+        const placedFinalYearStudents = finalYearStudents.filter(student => placedStudentIds.has(String(student._id)));
+        const packageValues = placementApplications
+            .map(item => Number(item.driveId?.packageLPA))
+            .filter(value => Number.isFinite(value) && value > 0);
+        const companyCounts = new Map();
+        placementApplications.forEach(item => {
+            const company = item.driveId?.companyName || "Company not specified";
+            companyCounts.set(company, (companyCounts.get(company) || 0) + 1);
+        });
+        const companyAnalytics = [...companyCounts.entries()]
+            .map(([company, selectedApplications]) => ({ company, selectedApplications }))
+            .sort((a, b) => b.selectedApplications - a.selectedApplications);
+
         const branchAnalytics = branches.map(branch => {
             const branchStudents = studentRows.filter(student => student.branch === branch);
             const assessed = branchStudents.filter(student => student.completedInterviews > 0);
-            return { branch, students: branchStudents.length, assessed: assessed.length,
-                averageScore: assessed.length ? Math.round(assessed.reduce((sum, student) => sum + student.averageScore, 0) / assessed.length * 10) / 10 : 0 };
+            const branchPlaced = branchStudents.filter(student => placedStudentIds.has(String(student._id)));
+            const branchFinalYear = branchStudents.filter(student => student.academicYearInfo.yearOfStudy === 4);
+            return {
+                branch,
+                students: branchStudents.length,
+                assessed: assessed.length,
+                averageScore: assessed.length ? Math.round(assessed.reduce((sum, student) => sum + student.averageScore, 0) / assessed.length * 10) / 10 : 0,
+                placedStudents: branchPlaced.length,
+                finalYearStudents: branchFinalYear.length,
+                placementRate: branchFinalYear.length ? Math.round(branchFinalYear.filter(student => placedStudentIds.has(String(student._id))).length / branchFinalYear.length * 1000) / 10 : 0
+            };
         });
         return res.status(200).json({
             success: true,
             faculty: { name: facultyUser.name, branch: branches[0] || "", branches },
             stats: { totalStudents: students.length, activeStudents: students.filter(student => student.isActive).length,
                 interviews: interviews.length, completedInterviews: completed.length, averageScore: Math.round(averageScore * 10) / 10 },
-            analytics: { readiness, branchAnalytics, assessedStudents: scoredStudents.length },
+            analytics: {
+                readiness,
+                branchAnalytics,
+                assessedStudents: scoredStudents.length,
+                placements: {
+                    placedStudents: placedStudentIds.size,
+                    finalYearStudents: finalYearStudents.length,
+                    placementRate: finalYearStudents.length ? Math.round(placedFinalYearStudents.length / finalYearStudents.length * 1000) / 10 : 0,
+                    selectedApplications: placementApplications.length,
+                    averagePackageLPA: packageValues.length ? Math.round(packageValues.reduce((sum, value) => sum + value, 0) / packageValues.length * 100) / 100 : 0,
+                    highestPackageLPA: packageValues.length ? Math.max(...packageValues) : 0,
+                    companyAnalytics
+                }
+            },
             students: studentRows
         });
     } catch (error) {
