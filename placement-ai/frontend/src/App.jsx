@@ -32,6 +32,7 @@ import Skills from "./pages/Skills";
 import StudyPlanner from "./pages/StudyPlanner";
 import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import StudentResumeGate from "./components/StudentResumeGate";
+import CareerMentor from "./pages/CareerMentor";
 
 function App() {
     const { pathname } = useLocation();
@@ -54,6 +55,7 @@ function App() {
                 <Route element={<ProtectedRoute allowedRoles={["student"]} />}>
                     <Route path="/resume-analyzer" element={<ResumeAnalyzerPage />} />
                     <Route path="/study-planner" element={<StudyPlanner />} />
+                    <Route path="/career-mentor" element={<CareerMentor />} />
                     <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
                     <Route path="/student-applications" element={<MyApplications />} />
                 </Route>
