@@ -573,7 +573,7 @@ function AIInterview() {
                                 </div>
                                 {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
                             </div>
-                            {projectDefenceEnabled && <section className="project-defence-opt-in"><h3>Project details</h3><>
+                            {projectDefenceEnabled && <section className="project-defence-opt-in"><h3>Project details</h3>
                                     <div className="form-group">
                                         <label>Public project link</label>
                                         <input type="url" value={projectUrl} onChange={event => setProjectUrl(event.target.value)} placeholder="GitHub, GitLab, Hackster, GrabCAD, MATLAB, Autodesk…" />
