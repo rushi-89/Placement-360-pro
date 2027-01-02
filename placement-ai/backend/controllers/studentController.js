@@ -39,6 +39,7 @@ export const createStudent = async (req, res) => {
             branch: normalizeDepartment(branch),
             graduationYear
         });
+        scheduleStudentKnowledgeReindex(student._id, "student_created");
 
         return res.status(201).json({
             success: true,
