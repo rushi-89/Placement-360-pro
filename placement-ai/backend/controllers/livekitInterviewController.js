@@ -7,6 +7,7 @@ import { evaluateAnswer } from "../answerEvaluator.js";
 import { buildResumeInterviewContext } from "../utils/resumeInterviewContext.js";
 import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
 import Resume from "../models/Resume.js";
+import { pairInterviewTranscript } from "../utils/interviewScoring.js";
 
 const getConfig = () => {
     const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_AGENT_NAME } = process.env;
@@ -365,25 +366,17 @@ export async function finishLiveKitVoiceInterview(req, res) {
                 };
             }
             const transcript = Array.isArray(req.body?.transcript) ? req.body.transcript.slice(0, 200) : [];
-            const pairs = [];
-            let pendingQuestion = "";
-
-            for (const entry of transcript) {
-                const text = String(entry?.text || "").trim();
-                if (!text) continue;
-                if (entry.speaker === "interviewer") {
-                    pendingQuestion = pendingQuestion ? `${pendingQuestion} ${text}` : text;
-                } else if (entry.speaker === "student" && pendingQuestion) {
-                    pairs.push({ question: pendingQuestion.slice(0, 2000), answer: text.slice(0, 4000) });
-                    pendingQuestion = "";
-                }
-            }
+            // Pair only real interviewer questions with the following student answer.
+            // Acknowledgements and conversational transitions must never become scored questions.
+            const pairs = pairInterviewTranscript(transcript);
 
             const scoreHistory = [];
             for (const pair of pairs.slice(0, interview.totalQuestions)) {
                 const evaluation = await evaluateAnswer({
                     question: pair.question,
-                    expectedConcepts: interview.projectDefenceEnabled ? [interview.projectTitle, interview.projectContext].filter(Boolean) : interview.skills,
+                    expectedConcepts: interview.projectDefenceEnabled
+                        ? [interview.projectTitle, interview.projectContext].filter(Boolean)
+                        : interview.skills,
                     department: interview.department,
                     role: interview.role,
                     resumeContext: interview.resumeContext,
