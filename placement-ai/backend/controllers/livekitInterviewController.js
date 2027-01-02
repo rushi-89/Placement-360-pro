@@ -8,6 +8,7 @@ import { buildResumeInterviewContext } from "../utils/resumeInterviewContext.js"
 import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
 import Resume from "../models/Resume.js";
 import { pairInterviewTranscript } from "../utils/interviewScoring.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 
 const getConfig = () => {
     const { LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_AGENT_NAME } = process.env;
@@ -398,6 +399,7 @@ export async function finishLiveKitVoiceInterview(req, res) {
                 interview.completed = true;
                 interview.currentQuestion = null;
                 await interview.save();
+                scheduleStudentKnowledgeReindex(interview.studentId, "voice_interview_completed");
                 console.info("[LiveKit] Results evaluated from client transcription", {
                     interviewId: String(interview._id),
                     evaluatedResponses: scoreHistory.length
@@ -529,6 +531,7 @@ export async function receiveLiveKitAgentCompletion(req, res) {
         interview.completed = true;
         interview.currentQuestion = null;
         await interview.save();
+        scheduleStudentKnowledgeReindex(interview.studentId, "voice_interview_completed");
 
         console.info("[LiveKit] Interview completion saved", {
             interviewId: String(interview._id),
