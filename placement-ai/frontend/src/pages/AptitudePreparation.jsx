@@ -52,18 +52,15 @@ export default function AptitudePreparation() {
         setError("");
         setNotice("");
         // Open synchronously so the browser does not block the new tab after the API request.
-        const testWindow = window.open("about:blank", "_blank");
+        const testWindow = window.open(test.url, "_blank", "noopener,noreferrer");
         try {
             const data = await apiRequest("/external-aptitude/launch", {
                 method: "POST",
                 body: JSON.stringify({ testId: test.id })
             });
-            if (testWindow) {
-                testWindow.location.href = data.attempt.testUrl;
-            } else {
-                window.location.assign(data.attempt.testUrl);
-            }
-            setNotice("Your test launch has been recorded. Return here after completing the test to submit your score.");
+            setNotice(testWindow
+                ? "Your test launch has been recorded. Return here after completing the test to submit your score."
+                : "Your test launch has been recorded, but your browser blocked the new tab. Use the IndiaBIX link on the test card to open it.");
             await loadAttempts();
         } catch (err) {
             if (testWindow) testWindow.close();
