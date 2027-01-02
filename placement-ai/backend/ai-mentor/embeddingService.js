@@ -16,7 +16,7 @@ const unique = values => [...new Set(values.map(value => clean(value, 300)).filt
 function makeChunk(studentId, sourceType, sourceId, content, metadata = {}) {
     const normalized = clean(content, MAX_CHUNK_CHARS);
     if (normalized.length < 30) return null;
-    const contentHash = crypto.createHash("sha256").update(`${sourceType}: ${normalized}`).digest("hex");
+    const contentHash = crypto.createHash("sha256").update(`${sourceType}:${String(sourceId || "")}:${normalized}`).digest("hex");
     return { studentId, sourceType, sourceId: String(sourceId || ""), content: normalized, contentHash, metadata };
 }
 
@@ -131,21 +131,50 @@ export async function indexStudentKnowledge(studentId) {
         error.status = 503;
         throw error;
     }
+
     const chunks = await buildStudentKnowledgeChunks(studentId);
-    let indexed = 0;
+    const preparedChunks = [];
+
+    // Generate every embedding before changing the stored index. If Gemini fails
+    // midway, the last complete set of student knowledge remains available.
     for (const chunk of chunks) {
         const embedding = await embedText(chunk.content, "RETRIEVAL_DOCUMENT");
-        await CareerKnowledgeChunk.updateOne(
-            { studentId, contentHash: chunk.contentHash },
-            { $set: {
-                ...chunk, embedding, embeddingModel: EMBEDDING_MODEL,
-                embeddingDimensions: EMBEDDING_DIMENSIONS, embeddedAt: new Date()
-            } },
-            { upsert: true, runValidators: true }
-        );
-        indexed += 1;
+        preparedChunks.push({
+            ...chunk,
+            embedding,
+            embeddingModel: EMBEDDING_MODEL,
+            embeddingDimensions: EMBEDDING_DIMENSIONS,
+            embeddedAt: new Date()
+        });
     }
-    return { indexed, model: EMBEDDING_MODEL, dimensions: EMBEDDING_DIMENSIONS };
+
+    if (preparedChunks.length) {
+        await CareerKnowledgeChunk.bulkWrite(
+            preparedChunks.map(chunk => ({
+                updateOne: {
+                    filter: { studentId, contentHash: chunk.contentHash },
+                    update: { $set: chunk },
+                    upsert: true
+                }
+            })),
+            { ordered: true }
+        );
+    }
+
+    // Remove chunks for deleted/changed sources only after all current chunks
+    // have been embedded and written successfully.
+    const activeHashes = preparedChunks.map(chunk => chunk.contentHash);
+    const staleQuery = activeHashes.length
+        ? { studentId, contentHash: { $nin: activeHashes } }
+        : { studentId };
+    const cleanup = await CareerKnowledgeChunk.deleteMany(staleQuery);
+
+    return {
+        indexed: preparedChunks.length,
+        removed: cleanup.deletedCount || 0,
+        model: EMBEDDING_MODEL,
+        dimensions: EMBEDDING_DIMENSIONS
+    };
 }
 
 export async function embedCareerQuery(query) {
