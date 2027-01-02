@@ -116,7 +116,7 @@
 }
 
 
-/* Ultra-compact 45px completed-session rows. */
+/* Compact 50px completed-session rows. */
 .ts-completed .ts-list {
     display: flex;
     flex-direction: column;
@@ -126,11 +126,11 @@
 .ts .ts-card-completed {
     position: relative;
     display: grid;
-    grid-template-columns: 45px minmax(0, 1fr);
+    grid-template-columns: 50px minmax(0, 1fr);
     align-items: stretch;
     width: min(100%, 460px);
-    height: 45px;
-    min-height: 45px;
+    height: 50px;
+    min-height: 50px;
     border: 1px solid #dcebe9;
     border-radius: 9px;
     overflow: hidden;
@@ -144,10 +144,10 @@
 }
 .ts .ts-card-completed .ts-photo-link,
 .ts .ts-card-completed > .ts-placeholder {
-    width: 45px;
-    height: 45px;
-    min-height: 45px;
-    max-height: 45px;
+    width: 50px;
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
 }
 .ts .ts-card-completed .ts-photo-link img {
     width: 100%;
@@ -160,7 +160,7 @@
     align-items: center;
     column-gap: 9px;
     min-width: 0;
-    height: 45px;
+    height: 50px;
     padding: 0 9px;
 }
 .ts .ts-card-completed .ts-tag,
@@ -227,7 +227,7 @@
 }
 @media (max-width: 560px) {
     .ts .ts-card-completed {
-        grid-template-columns: 45px minmax(0, 1fr);
+        grid-template-columns: 50px minmax(0, 1fr);
         width: 100%;
     }
     .ts .ts-card-completed .ts-body {
