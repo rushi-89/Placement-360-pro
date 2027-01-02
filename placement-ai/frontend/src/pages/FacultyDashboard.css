@@ -136,3 +136,95 @@
 .faculty-student-skill-tag-resume{border-color:#d7e2ff;background:#f1f4ff;color:#394b83}
 .faculty-student-skill-empty{margin:0;color:#929eb0;font-size:10px;line-height:1.5}
 @media(max-width:600px){.faculty-student-skill-grid{grid-template-columns:1fr}.faculty-student-skill-heading{flex-direction:column}}
+
+
+/* Student performance details must overlay the entire app, including the fixed sidebar. */
+.faculty-modal-backdrop {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 10000 !important;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 24px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: rgba(16, 33, 59, 0.62);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    animation: faculty-detail-backdrop-in .16s ease-out;
+}
+
+.faculty-detail-modal {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+    align-self: center;
+    box-sizing: border-box;
+    width: min(960px, calc(100vw - 48px));
+    max-width: 100%;
+    max-height: calc(100dvh - 48px);
+    min-width: 0;
+    margin: auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    border-radius: 17px;
+    box-shadow: 0 28px 85px rgba(16, 33, 59, 0.32);
+    animation: faculty-detail-modal-in .2s ease-out;
+}
+
+.faculty-detail-head {
+    position: sticky;
+    z-index: 2;
+    top: -24px;
+    margin: -24px -24px 0;
+    padding: 24px 24px 16px;
+    background: rgba(255, 255, 255, .97);
+    backdrop-filter: blur(8px);
+}
+
+.faculty-detail-close {
+    flex: 0 0 auto;
+}
+
+@keyframes faculty-detail-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes faculty-detail-modal-in {
+    from { opacity: 0; transform: translateY(8px) scale(.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 700px) {
+    .faculty-modal-backdrop {
+        padding: 12px;
+    }
+
+    .faculty-detail-modal {
+        width: min(100%, calc(100vw - 24px));
+        max-height: calc(100dvh - 24px);
+        padding: 17px;
+        border-radius: 14px;
+    }
+
+    .faculty-detail-head {
+        top: -17px;
+        margin: -17px -17px 0;
+        padding: 17px 17px 13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faculty-modal-backdrop,
+    .faculty-detail-modal {
+        animation: none;
+    }
+}
