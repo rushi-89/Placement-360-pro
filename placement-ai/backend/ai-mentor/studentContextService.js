@@ -181,7 +181,8 @@ export async function buildStudentContext(studentId) {
         generatedAt: new Date().toISOString(),
         student: {
             name: text(student.name, 120),
-            branch: text(student.branch, 100),\n            targetRole: text(student.targetRole, 120),
+            branch: text(student.branch, 100),
+            targetRole: text(student.targetRole, 120),
             additionalBranches: list(student.branches, 10),
             graduationYear: student.graduationYear || null,
             cgpa: round(student.cgpa),
@@ -228,7 +229,11 @@ export async function buildStudentContext(studentId) {
             role: text(drive.jobRole, 120),
             location: text(drive.location, 120),
             packageLPA: round(drive.packageLPA),
-            requiredSkills: list(drive.requiredSkills, 30),\n            eligibleBranches: list(drive.eligibleBranches, 30),\n            graduationYears: Array.isArray(drive.graduationYears) ? drive.graduationYears.map(Number) : [],\n            minimumCGPA: round(drive.minimumCGPA),\n            minimumTwelfthPercentage: round(drive.minimumTwelfthPercentage),
+            requiredSkills: list(drive.requiredSkills, 30),
+            eligibleBranches: list(drive.eligibleBranches, 30),
+            graduationYears: Array.isArray(drive.graduationYears) ? drive.graduationYears.map(Number) : [],
+            minimumCGPA: round(drive.minimumCGPA),
+            minimumTwelfthPercentage: round(drive.minimumTwelfthPercentage),
             applicationDeadline: drive.applicationDeadline,
             eligibility: driveEligibility(drive, student, skillSet)
         })),
