@@ -17,7 +17,7 @@ function InterviewControls({
             </button>
 
             <button
-                className="end-interview-btn"
+                className="is-end-btn"
                 onClick={onEnd}
                 disabled={loading}
             >

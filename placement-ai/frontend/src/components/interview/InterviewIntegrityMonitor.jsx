@@ -169,7 +169,7 @@ export default function InterviewIntegrityMonitor({ enabled, onReport }) {
 
     if (!enabled) return null;
     return <section className="vi-integrity">
-        <div className="vi-integrity-copy"><strong>Optional integrity monitoring</strong><span>{status}</span><small>Live check: {signal} · Faces detected: {faceCount}</small>{error && <small>{error}</small>}<small>Video is analysed locally. No camera footage is recorded or uploaded. Signals are not proof of misconduct.</small></div>
+        <div className="vi-integrity-copy"><strong>Webcam monitoring</strong><span>{status}</span><small>Live check: {signal} · Faces detected: {faceCount}</small>{error && <small>{error}</small>}<small>Analysed on your device. No video is recorded or uploaded.</small></div>
         <video ref={videoRef} className="vi-integrity-preview" muted playsInline aria-label="Your webcam preview" />
     </section>;
 }

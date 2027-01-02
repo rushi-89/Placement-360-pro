@@ -484,127 +484,154 @@ function AIInterview() {
         }
     };
 
+    const departmentName = department ? getDepartmentDisplayName(department) : "Branch not set";
+    const projectReady = Boolean(projectUrl.trim() || projectDescription.trim());
+    const checklist = [
+        ...(projectDefenceEnabled
+            ? [{ label: "Project", value: projectReady ? "Added" : "", done: projectReady }]
+            : [
+                { label: "Role", value: role, done: Boolean(role.trim()) },
+                { label: "Skills", value: skills.length ? `${skills.length} selected` : "", done: skills.length > 0 }
+            ]),
+        { label: "Difficulty", value: difficulty, done: Boolean(difficulty) },
+        { label: "Questions", value: totalQuestions, done: Boolean(totalQuestions) },
+        { label: "Mode", value: interviewMode, done: Boolean(interviewMode) && (!projectDefenceEnabled || interviewMode === "voice") }
+    ];
+    const ready = checklist.every(item => item.done);
+    const typedRole = roleSearch.trim();
+    const typedSkill = skillSearch.trim();
+    const isListed = (list, value) => list.some(item => String(item.label || item).trim().toLowerCase() === value.toLowerCase());
+
+    const choice = (active, onClick, title, hint, disabled = false) => (
+        <button type="button" className={active ? "iv-choice active" : "iv-choice"} aria-pressed={active} onClick={onClick} disabled={disabled}>
+            <strong>{title}</strong><span>{hint}</span>
+        </button>
+    );
+
     return (
         <>
             <StudentSidebar />
             <div className="ai-interview-page">
-                <header className="interview-header"><h2>Placement <span>360</span></h2></header>
-                <main className="interview-setup">
-                    <div className="interview-intro">
-                        <span>PERSONALISED AI PREPARATION</span>
-                        <h1>AI Mock Interview</h1>
-                        <p>Choose any role and skills you want to practise. Your academic department is used as context, while your interview can cover other domains too.</p>
-                    </div>
-                    {loading && <div className="interview-form"><InterviewQuestionSkeleton /></div>}
-                    <div className="interview-form" hidden={loading}>
-                        <div className="department-interview-banner">
-                            <span>YOUR DETECTED DEPARTMENT</span>
-                            <strong>{department ? getDepartmentDisplayName(department) : "Branch not set"}</strong>
-                            <p>This is read from your saved student profile and is included in the AI interview context. You can still practise skills from any engineering or technology domain.</p>
+                <main className="iv-shell">
+                    <header className="iv-top">
+                        <div>
+                            <h1>AI Mock Interview</h1>
+                            <p>Set up your session in three quick steps.</p>
                         </div>
-                        <section className="resume-interview-context">
-                            {resumeCheckLoading ? <p>Checking your active analysed resume…</p> : activeResume ? <>
-                                <label><input type="checkbox" checked={useResumeContext} onChange={event => setUseResumeContext(event.target.checked)} /> Use my active resume to personalise this interview</label>
-                                <p>{activeResume.originalName || "Active resume"} · {activeResume.analysis?.projects?.length || 0} projects · {activeResume.analysis?.workExperience?.length || 0} experience entries. The interviewer can ask about these details and alternate with role-skill questions.</p>
-                            </> : <p>No active analysed resume found. You can still practise the selected role and skills; upload a resume to enable resume-based questions.</p>}
+                        <span className="iv-badge">{departmentName}</span>
+                    </header>
+
+                    {!department ? (
+                        <section className="iv-card iv-empty-branch">
+                            <h2>Add your branch to continue</h2>
+                            <p>Your profile does not have a supported branch yet.</p>
+                            <button type="button" className="iv-primary" onClick={() => navigate("/student-profile")}>Update My Branch</button>
                         </section>
-                        {catalogError && <p className="career-catalog-error" role="status">{catalogError}</p>}
-                        {department ? <>
-                            <section className="project-defence-opt-in interview-type-picker"><h3>Choose interview type</h3><div className="interview-mode-options">
-                                <button type="button" className={interviewType === "normal_interview" ? "active" : ""} onClick={() => setInterviewType("normal_interview")}><strong>Normal Interview</strong><span>Questions based on your selected role and skills</span></button>
-                                <button type="button" className={interviewType === "project_defence" ? "active" : ""} onClick={() => { setInterviewType("project_defence"); setInterviewMode("voice"); setUseResumeContext(false); }}><strong>AI Project Defence</strong><span>Questions based on your project link and description</span></button>
-                            </div></section>
-                            {!projectDefenceEnabled && <>
-                            <div className="form-group interview-search-group">
-                                <label htmlFor="interview-role-search">Target Job Role <span className="interview-required-mark">*</span></label>
-                                <input id="interview-role-search" type="text" value={roleSearch} placeholder="Search or type a role, e.g. Production Engineer" onChange={event => { setRoleSearch(event.target.value); setRole(""); setSelectedRoleCode(""); setRoleSkillSuggestions([]); setSkills([]); setSkillSearch(""); }} />
-                                {catalogLoading && <InterviewSearchSkeleton />}
-                                {roleMatches.length > 0 && !catalogLoading && <>
-                                    <small className="interview-suggestion-context">Suggested job roles for {getDepartmentDisplayName(department)} and matching catalogue results</small>
-                                    <div className="interview-suggestions" aria-label={`Job roles suggested for ${getDepartmentDisplayName(department)}`}>
-                                        {roleMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => selectRole(option)}>{option.label}</button>)}
+                    ) : <>
+                        {loading && <InterviewQuestionSkeleton />}
+                        <div className="iv-grid" hidden={loading}>
+                            <div className="iv-steps">
+                                <section className="iv-card">
+                                    <h2><i>1</i>Interview type</h2>
+                                    <div className="iv-choices">
+                                        {choice(!projectDefenceEnabled, () => setInterviewType("normal_interview"), "Role interview", "Questions on your role and skills")}
+                                        {choice(projectDefenceEnabled, () => { setInterviewType("project_defence"); setInterviewMode("voice"); setUseResumeContext(false); }, "Project defence", "Questions on your own project")}
                                     </div>
-                                </>}
-                                {roleSearch.trim().length >= 2 && !catalogLoading && !roleMatches.some(option => option.label?.trim().toLowerCase() === roleSearch.trim().toLowerCase()) && (
-                                    <div className="interview-custom-role-option">
-                                        <div>
-                                            <strong>Can't find your job role?</strong>
-                                            <span>Use “{roleSearch.trim()}” as a custom interview role.</span>
+                                </section>
+
+                                {projectDefenceEnabled ? (
+                                    <section className="iv-card">
+                                        <h2><i>2</i>Your project</h2>
+                                        <div className="iv-field">
+                                            <label htmlFor="iv-project-url">Public project link</label>
+                                            <input id="iv-project-url" type="url" value={projectUrl} onChange={event => setProjectUrl(event.target.value)} placeholder="https://github.com/you/project" />
                                         </div>
-                                        <button type="button" onClick={selectCustomRole}>Use custom role</button>
-                                    </div>
+                                        <div className="iv-field">
+                                            <label htmlFor="iv-project-description">Short description</label>
+                                            <textarea id="iv-project-description" rows={4} value={projectDescription} onChange={event => setProjectDescription(event.target.value)} placeholder="Problem, what you built, tools used, your contribution" />
+                                            <small>Add either one. Private projects need a description.</small>
+                                        </div>
+                                    </section>
+                                ) : (
+                                    <section className="iv-card">
+                                        <h2><i>2</i>Role and skills</h2>
+                                        {catalogError && <p className="iv-warning" role="status">{catalogError}</p>}
+                                        <div className="iv-field">
+                                            <label htmlFor="interview-role-search">Target job role</label>
+                                            <input id="interview-role-search" type="text" autoComplete="off" value={roleSearch} placeholder="Search or type a role" onChange={event => { setRoleSearch(event.target.value); setRole(""); setSelectedRoleCode(""); setRoleSkillSuggestions([]); setSkills([]); setSkillSearch(""); }} />
+                                            {!role && catalogLoading && <InterviewSearchSkeleton />}
+                                            {!role && !catalogLoading && (roleMatches.length > 0 || typedRole.length >= 2) && (
+                                                <div className="iv-chips" aria-label="Suggested job roles">
+                                                    {roleMatches.map(option => <button type="button" className="iv-chip" key={option.id || option.code || option.label} onClick={() => selectRole(option)}>{option.label}</button>)}
+                                                    {typedRole.length >= 2 && !isListed(roleMatches, typedRole) && <button type="button" className="iv-chip custom" onClick={selectCustomRole}>Use “{typedRole}”</button>}
+                                                </div>
+                                            )}
+                                        </div>
+                                        <div className="iv-field">
+                                            <label htmlFor="interview-skill-search">Skills to assess</label>
+                                            <div className="iv-add">
+                                                <input id="interview-skill-search" type="text" autoComplete="off" value={skillSearch} placeholder={role.trim() ? "Search or add a skill" : "Choose a role first"} onChange={event => setSkillSearch(event.target.value)} disabled={!role.trim()} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
+                                                <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!role.trim() || !typedSkill}>Add</button>
+                                            </div>
+                                            {skills.length > 0 && (
+                                                <div className="iv-chips">
+                                                    {skills.map(skill => <button type="button" className="iv-chip selected" key={skill} aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>{skill}<b aria-hidden="true">×</b></button>)}
+                                                </div>
+                                            )}
+                                            {role.trim() && (skillMatches.length > 0 || typedSkill) && (
+                                                <div className="iv-chips scroll" aria-label={`Skills suggested for ${role}`}>
+                                                    {skillMatches.map(option => <button type="button" className="iv-chip" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
+                                                    {typedSkill && !isListed(skillMatches, typedSkill) && !isListed(skills, typedSkill) && <button type="button" className="iv-chip custom" onClick={() => addSkill(skillSearch)}>+ Add “{typedSkill}”</button>}
+                                                </div>
+                                            )}
+                                        </div>
+                                    </section>
                                 )}
-                                <small>Choose a suggested role for your branch, or select Use custom role for a title not listed.</small>
-                            </div>
-                            <div className="form-group interview-search-group">
-                                <label htmlFor="interview-skill-search">Skills to Assess <span className="interview-required-mark">*</span></label>
-                                <div className="interview-skill-entry">
-                                    <input id="interview-skill-search" type="text" value={skillSearch} placeholder="Search a skill, e.g. production planning, Python, CAD..." onChange={event => setSkillSearch(event.target.value)} disabled={!role.trim()} onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); addSkill(skillMatches[0]?.label || skillSearch); } }} />
-                                    <button type="button" onClick={() => addSkill(skillMatches[0]?.label || skillSearch)} disabled={!role.trim() || !skillSearch.trim()}>Add skill</button>
-                                </div>
-                                <small>{role ? `Suggested skills for ${role}. Select only the skills you want to assess.` : "Choose a target job role first to see relevant skill suggestions."} Skills are never preselected.</small>
-                                {skillMatches.length > 0 && skillSearch.trim().length >= 2 && catalogLoading && <InterviewSearchSkeleton compact />}
-                                {role.trim() && roleSkillSuggestions.length > 0 && <small className="interview-suggestion-context">Recommended skills for {role}</small>}
-                                <div className="interview-suggestions skill-suggestions" aria-label={`Skills suggested for ${role || "selected job role"}`}>
-                                    {skillMatches.map(option => <button type="button" key={option.id || option.code || option.label} onClick={() => addSkill(option.label)}>+ {option.label}</button>)}
-                                    {skillSearch.trim() && !skillMatches.some(item => item.label.toLowerCase() === skillSearch.trim().toLowerCase()) && !skills.some(item => item.toLowerCase() === skillSearch.trim().toLowerCase()) && <button type="button" onClick={() => addSkill(skillSearch)}>+ Add “{skillSearch.trim()}”</button>}
-                                </div>
-                                <div className="selected-interview-skills">
-                                    {skills.map(skill => <span key={skill}>{skill}<button type="button" aria-label={`Remove ${skill}`} onClick={() => removeSkill(skill)}>×</button></span>)}
-                                </div>
-                                {skills.length === 0 && <p className="interview-selection-hint">No skills selected yet. Choose as many relevant skills as you need.</p>}
-                                <small>{skills.length} skills selected</small>
-                            </div>
-                            </>}
-                            <div className="form-row">
-                                <div className="form-group"><label>Difficulty Level <span className="interview-required-mark">*</span></label><select value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="" disabled>Select difficulty</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></div>
-                                <div className="form-group"><label>Number of Questions <span className="interview-required-mark">*</span></label><select value={totalQuestions} onChange={event => setTotalQuestions(event.target.value ? Number(event.target.value) : "")}><option value="" disabled>Select question count</option>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} Questions</option>)}</select></div>
-                            </div>
-                            <div className="interview-mode-picker">
-                                <h3>Interview experience <span className="interview-required-mark">*</span></h3>
-                                <p className="interview-selection-hint">Choose how you want to practise. No interview mode is selected by default.</p>
-                                <div className="interview-mode-options">
-                                    <button type="button" className={interviewMode === "text" ? "active" : ""} onClick={() => setInterviewMode("text")}>
-                                        <strong>Text interview</strong><span>Type answers as usual</span>
-                                    </button>
-                                    <button type="button" className={interviewMode === "voice" ? "active" : ""} onClick={() => setInterviewMode("voice")}>
-                                        <strong>Voice interview · AI agent</strong><span>Live conversation with AI interviewer</span>
-                                    </button>
-                                </div>
-                                {interviewMode === "voice" && <p className="voice-mode-note">Connects to your deployed LiveKit AI interviewer. Your live transcript is used for scoring only; Placement-360 retains scores and feedback, not the conversation.</p>}
-                            </div>
-                            {projectDefenceEnabled && <section className="project-defence-opt-in"><h3>Project details</h3>
-                                    <div className="form-group">
-                                        <label>Public project link</label>
-                                        <input type="url" value={projectUrl} onChange={event => setProjectUrl(event.target.value)} placeholder="GitHub, GitLab, Hackster, GrabCAD, MATLAB, Autodesk…" />
-                                        <small>For private projects or platforms that cannot be read automatically, add a short description below or upload/share accessible documentation in a future update.</small>
+
+                                <section className="iv-card">
+                                    <h2><i>3</i>Session settings</h2>
+                                    <div className="iv-row">
+                                        <div className="iv-field">
+                                            <label htmlFor="iv-difficulty">Difficulty</label>
+                                            <select id="iv-difficulty" value={difficulty} onChange={event => setDifficulty(event.target.value)}><option value="" disabled>Select</option><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select>
+                                        </div>
+                                        <div className="iv-field">
+                                            <label htmlFor="iv-count">Questions</label>
+                                            <select id="iv-count" value={totalQuestions} onChange={event => setTotalQuestions(event.target.value ? Number(event.target.value) : "")}><option value="" disabled>Select</option>{[3, 5, 10, 15, 20].map(count => <option key={count} value={count}>{count} questions</option>)}</select>
+                                        </div>
                                     </div>
-                                    <div className="form-group">
-                                        <label>Project description (optional fallback)</label>
-                                        <textarea rows={4} value={projectDescription} onChange={event => setProjectDescription(event.target.value)} placeholder="What problem does it solve? What did you build? Tools, components, methods, your contribution and results…" />
+                                    <div className="iv-field">
+                                        <label>Answer mode</label>
+                                        <div className="iv-choices">
+                                            {choice(interviewMode === "text", () => setInterviewMode("text"), "Text", "Type your answers", projectDefenceEnabled)}
+                                            {choice(interviewMode === "voice", () => setInterviewMode("voice"), "Voice", "Talk with the AI interviewer")}
+                                        </div>
                                     </div>
-                                    <p>The system will fetch a brief from supported public project pages. It will not sign in to accounts or access private repositories.</p>
-                            </section>}
-                            {interviewMode === "voice" && <section className="integrity-opt-in">
-                                <label className="integrity-opt-in-label">
-                                    <input type="checkbox" checked={enableIntegrityMonitoring} onChange={event => setEnableIntegrityMonitoring(event.target.checked)} />
-                                    <span><strong>Enable optional webcam integrity monitoring</strong><small>Uses your camera locally to detect face absence, multiple faces and prolonged head turns. No video is uploaded or recorded.</small></span>
-                                </label>
-                                <p>You can leave this disabled and complete the voice interview without camera access. Declining monitoring does not affect your interview score.</p>
-                            </section>}
-                            <div className="interview-info">
-                                <h3>Interview Overview</h3>
-                                <p>Academic department: {getDepartmentDisplayName(department)}</p>
-                                <p>Target role: {role || "Not selected"}</p>
-                                <p>Skills selected: {skills.length}</p>
-                                <p>Difficulty: {difficulty}</p>
-                                <p>Total questions: {totalQuestions}</p>
+                                </section>
                             </div>
-                            <p className="interview-setup-required-note">{projectDefenceEnabled ? "To start Project Defence, add your project link or description, choose difficulty and question count, and use voice interview." : "To start, choose a target role, add at least one skill, select a difficulty and question count, and choose text or voice."}</p>
-                            <p className="interview-privacy-note">Your answers are processed for assessment. Conversation transcripts are not retained; only scores and concise feedback are saved.</p>
-                            <button className="start-interview-main" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || (!projectDefenceEnabled && (!role.trim() || skills.length === 0)) || (projectDefenceEnabled && interviewMode !== "voice") || (projectDefenceEnabled && !projectUrl.trim() && !projectDescription.trim()) || !difficulty || !totalQuestions || !interviewMode}>{projectDefenceEnabled ? "Start AI Project Defence →" : "Start Personalised AI Interview →"}</button>
-                        </> : <button className="start-interview-main" onClick={() => navigate("/student-profile")}>Update My Branch →</button>}
-                    </div>
+
+                            <aside className="iv-card iv-summary">
+                                <h2>Your session</h2>
+                                <ul className="iv-checklist">
+                                    {checklist.map(item => <li key={item.label} className={item.done ? "done" : ""}><span>{item.label}</span><strong>{item.value || "Pending"}</strong></li>)}
+                                </ul>
+                                {!projectDefenceEnabled && (
+                                    <label className="iv-toggle">
+                                        <input type="checkbox" checked={useResumeContext} disabled={!activeResume} onChange={event => setUseResumeContext(event.target.checked)} />
+                                        <span><strong>Use my resume</strong><small>{resumeCheckLoading ? "Checking…" : activeResume ? (activeResume.originalName || "Active resume") : "Upload a resume to enable"}</small></span>
+                                    </label>
+                                )}
+                                {interviewMode === "voice" && (
+                                    <label className="iv-toggle">
+                                        <input type="checkbox" checked={enableIntegrityMonitoring} onChange={event => setEnableIntegrityMonitoring(event.target.checked)} />
+                                        <span><strong>Webcam monitoring (optional)</strong><small>Checked on your device. No video is recorded or uploaded, and your score is unaffected if you skip it.</small></span>
+                                    </label>
+                                )}
+                                <button type="button" className="iv-primary" onClick={handleStartInterview} disabled={loading || resumeCheckLoading || !ready || (projectDefenceEnabled && !projectReady)}>{projectDefenceEnabled ? "Start project defence" : "Start interview"}</button>
+                                <p className="iv-note">Only scores and short feedback are saved, not your conversation.</p>
+                            </aside>
+                        </div>
+                    </>}
                 </main>
             </div>
         </>

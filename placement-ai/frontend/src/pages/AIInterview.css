@@ -1,387 +1,71 @@
+/* AI interview setup: steps on the left, sticky summary on the right. */
+.ai-interview-page { margin-left: 252px; min-height: 100vh; }
+.iv-shell { max-width: 1120px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 48px; }
+.iv-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.ai-interview-page .iv-top h1 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
+.ai-interview-page .iv-top p { margin: 0; font-size: 14px; }
+.iv-badge { padding: 7px 14px; border: 1px solid #cde7e9; border-radius: 999px; background: #eaf5f6; color: #086575; font-size: 12px; font-weight: 700; }
 
-.ai-interview-page {
-    min-height: 100vh;
-    background: #080b16;
-    color: #f5f5ff;
-    font-family: Arial, sans-serif;
+.iv-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 20px; }
+.iv-grid[hidden] { display: none; }
+.iv-steps { display: grid; gap: 16px; min-width: 0; }
+.iv-card { padding: 22px 24px; border: 1px solid #dfe8e9; border-radius: 14px; background: #fff; }
+.ai-interview-page .iv-card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 18px; font-size: 16px; }
+.iv-card h2 i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #0f7e8f; color: #fff; font-size: 12px; font-style: normal; }
+
+.iv-choices, .iv-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.iv-choice { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #cbdcde; border-radius: 10px; background: #fff; color: #102536; text-align: left; }
+.iv-choice strong { font-size: 14px; }
+.iv-choice span { color: #667983; font-size: 12px; line-height: 1.4; }
+.iv-choice:hover:not(:disabled) { border-color: #0f7e8f; }
+.iv-choice.active { border-color: #0f7e8f; background: #f0f8f8; box-shadow: inset 0 0 0 1px #0f7e8f; }
+
+.iv-field + .iv-field, .iv-row + .iv-field { margin-top: 18px; }
+.iv-row .iv-field + .iv-field { margin-top: 0; }
+.iv-field > label { display: block; margin-bottom: 8px; color: #29404d; font-size: 13px; font-weight: 700; }
+.iv-field > small { display: block; margin-top: 8px; color: #667983; font-size: 12px; }
+.ai-interview-page .iv-field input, .ai-interview-page .iv-field select, .ai-interview-page .iv-field textarea { width: 100%; min-height: 44px; padding: 10px 14px; font-size: 14px; }
+.ai-interview-page .iv-field textarea { line-height: 1.5; resize: vertical; }
+.ai-interview-page .iv-field input:disabled { background: #f4f8f8 !important; }
+
+.iv-add { display: flex; gap: 8px; }
+.iv-add input { flex: 1; min-width: 0; }
+.iv-add button { padding: 0 20px; border: 0; border-radius: 9px; background: #0f7e8f; color: #fff; font-size: 13px; font-weight: 700; }
+.iv-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.iv-chips.scroll { max-height: 124px; overflow-y: auto; padding: 2px; }
+.iv-chip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid #dfe8e9; border-radius: 999px; background: #f4f8f8; color: #29404d; font-size: 12px; }
+.iv-chip:hover { border-color: #0f7e8f; color: #086575; }
+.iv-chip.selected { border-color: #0f7e8f; background: #0f7e8f; color: #fff; }
+.iv-chip.custom { border-style: dashed; border-color: #0f7e8f; background: #fff; color: #086575; }
+.ai-interview-page .iv-warning { margin: 0 0 16px; padding: 10px 12px; border-radius: 9px; background: #fff6e6; color: #8a4b12; font-size: 12px; }
+
+.iv-summary { position: sticky; top: 20px; display: grid; gap: 14px; }
+.ai-interview-page .iv-summary h2 { margin: 0; }
+.iv-checklist { margin: 0; padding: 0; list-style: none; }
+.iv-checklist li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #edf2f3; font-size: 13px; color: #667983; }
+.iv-checklist li span::before { content: "○"; display: inline-block; width: 20px; color: #a8babf; }
+.iv-checklist li.done span::before { content: "✓"; color: #21836b; font-weight: 800; }
+.iv-checklist strong { color: #a0adb2; font-weight: 500; text-align: right; overflow-wrap: anywhere; }
+.iv-checklist li.done strong { color: #102536; font-weight: 700; text-transform: capitalize; }
+.iv-toggle { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #dfe8e9; border-radius: 10px; cursor: pointer; }
+.iv-toggle input { flex: none; width: 16px; height: 16px; margin: 1px 0 0; accent-color: #0f7e8f; }
+.iv-toggle span { display: grid; gap: 3px; min-width: 0; }
+.iv-toggle strong { font-size: 13px; }
+.iv-toggle small { color: #667983; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.iv-primary { width: 100%; min-height: 48px; border: 0; border-radius: 10px; background: #0f7e8f; color: #fff; font-size: 14px; font-weight: 750; }
+.iv-primary:hover:not(:disabled) { background: #086575; }
+.ai-interview-page .iv-note { margin: 0; font-size: 11.5px; line-height: 1.45; text-align: center; }
+.iv-empty-branch { max-width: 420px; margin: 40px auto; text-align: center; }
+.ai-interview-page .iv-empty-branch h2 { justify-content: center; }
+
+@media (max-width: 1100px) {
+    .iv-grid { grid-template-columns: minmax(0, 1fr); }
+    .iv-summary { position: static; }
 }
-
-.interview-header {
-    height: 75px;
-    padding: 0 7%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #20243a;
-    background: #0d1120;
-}
-
-.interview-header button {
-    background: transparent;
-    border: none;
-    color: #b9b9d0;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.interview-header button:hover {
-    color: #a78bfa;
-}
-
-.interview-header h2 {
-    font-size: 22px;
-}
-
-.interview-header h2 span {
-    color: #9b7aff;
-}
-
-.interview-setup {
-    max-width: 850px;
-    margin: 55px auto;
-    padding: 0 20px 50px;
-}
-
-.interview-intro {
-    text-align: center;
-    margin-bottom: 35px;
-}
-
-.interview-intro > span {
-    color: #a78bfa;
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: 2px;
-}
-
-.interview-intro h1 {
-    font-size: 38px;
-    margin: 15px 0;
-}
-
-.interview-intro p {
-    color: #999db5;
-    font-size: 15px;
-    line-height: 1.7;
-}
-
-.interview-form {
-    background: #11172a;
-    border: 1px solid #252c45;
-    border-radius: 18px;
-    padding: 35px;
-}
-
-.form-group {
-    margin-bottom: 27px;
-    width: 100%;
-}
-
-.form-group label {
-    display: block;
-    margin-bottom: 12px;
-    font-size: 14px;
-    font-weight: bold;
-    color: #e5e7f5;
-}
-
-.form-group > p {
-    color: #888fa9;
-    font-size: 13px;
-    margin-bottom: 15px;
-}
-
-.form-group select {
-    width: 100%;
-    padding: 14px;
-    background: #0b1020;
-    color: white;
-    border: 1px solid #303953;
-    border-radius: 9px;
-    outline: none;
-    font-size: 14px;
-}
-
-.form-group select:focus {
-    border-color: #9875ff;
-}
-
-.skills-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 11px;
-}
-
-.skill-option {
-    padding: 10px 17px;
-    background: #0b1020;
-    border: 1px solid #303953;
-    border-radius: 8px;
-    color: #b8bdd2;
-    cursor: pointer;
-    font-size: 13px;
-    transition: 0.2s;
-}
-
-.skill-option:hover {
-    border-color: #9875ff;
-}
-
-.skill-option.selected {
-    background: #33245f;
-    color: #c8b5ff;
-    border-color: #9875ff;
-}
-
-.form-row {
-    display: flex;
-    gap: 25px;
-}
-
-.form-row .form-group {
-    flex: 1;
-}
-
-.interview-info {
-    background: #0b1020;
-    border: 1px solid #303953;
-    border-radius: 12px;
-    padding: 20px;
-    margin-top: 5px;
-    margin-bottom: 25px;
-}
-
-.interview-info h3 {
-    font-size: 16px;
-    margin-bottom: 15px;
-    color: #c5b4ff;
-}
-
-.interview-info p {
-    color: #a9aec5;
-    font-size: 13px;
-    margin: 9px 0;
-}
-
-.start-interview-main {
-    width: 100%;
-    padding: 16px;
-    background: linear-gradient(100deg, #7552d9, #a16bff);
-    color: white;
-    border: none;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.start-interview-main:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px #7552d944;
-}
-
-@media (max-width: 600px) {
-    .interview-header {
-        padding: 0 18px;
-    }
-
-    .interview-header h2 {
-        font-size: 18px;
-    }
-
-    .interview-setup {
-        margin-top: 35px;
-    }
-
-    .interview-intro h1 {
-        font-size: 29px;
-    }
-
-    .interview-form {
-        padding: 22px 17px;
-    }
-
-    .form-row {
-        flex-direction: column;
-        gap: 0;
-    }
-}
-
-/* AI interview setup uses the same light student portal canvas. */
-.ai-interview-page{box-sizing:border-box;margin-left:252px;min-height:100vh;background:#f4f7f7;color:#173442}
-.ai-interview-page .interview-header{background:#fff;border-bottom:1px solid #e0e9ea;color:#173442}
-.ai-interview-page .interview-setup{color:#173442}
-.ai-interview-page .interview-intro>span{color:#087f8c}
-.ai-interview-page .interview-form{background:#fff;border:1px solid #e0e9ea;color:#173442;box-shadow:0 2px 8px rgba(24,52,66,.035)}
-.ai-interview-page .interview-form p{color:#71858c}
-.ai-interview-page input,.ai-interview-page select{background:#fff;color:#173442;border-color:#d7e3e5}
-.ai-interview-page .skill-option{background:#f2f7f7;color:#526a72;border-color:#dce7e8}
-.ai-interview-page .skill-option.selected{background:#e6f4f3;color:#087f8c;border-color:#a9d4d5}
-.ai-interview-page .interview-info{background:#f2f7f7;color:#526a72}
-.ai-interview-page .start-interview-main{background:#087f8c;color:#fff}
-@media(max-width:760px){.ai-interview-page{margin-left:0}}
-
-.department-interview-banner{display:flex;flex-direction:column;gap:7px;padding:17px 19px;margin:0 0 26px;border:1px solid #cfe4e4;border-radius:12px;background:#f0f8f7}
-.department-interview-banner span{font-size:10px;font-weight:800;letter-spacing:1.2px;color:#087f8c}
-.department-interview-banner strong{font-size:19px;color:#173f49}
-.department-interview-banner p{margin:0;color:#657c83;font-size:12px;line-height:1.55}
-.ai-interview-page .start-interview-main:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-
-/* Searchable cross-department role and skill picker */
-.ai-interview-page .interview-search-group input{width:100%;box-sizing:border-box;padding:13px 15px;border:1px solid #d5e2e4;border-radius:9px;background:#fff;color:#173442;font:inherit;outline:none}
-.ai-interview-page .interview-search-group input:focus{border-color:#087f8c;box-shadow:0 0 0 3px rgba(8,127,140,.11)}
-.ai-interview-page .interview-search-group>small{display:block;margin-top:8px;color:#71858c;font-size:12px;line-height:1.5}
-.interview-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.interview-suggestions button{border:1px solid #d8e5e6;border-radius:8px;background:#f6f9f9;color:#385b63;padding:8px 11px;font-size:12px;cursor:pointer;transition:background .15s,border-color .15s}
-.interview-suggestions button:hover{border-color:#78b9bc;background:#eaf6f5;color:#087f8c}
-.interview-skill-entry{display:flex;gap:9px;align-items:stretch}
-.interview-skill-entry input{min-width:0;flex:1}
-.interview-skill-entry>button{flex:0 0 auto;padding:0 17px;border:0;border-radius:9px;background:#087f8c;color:#fff;font-weight:700;cursor:pointer}
-.interview-skill-entry>button:disabled{opacity:.45;cursor:not-allowed}
-.selected-interview-skills{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
-.selected-interview-skills>span{display:inline-flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid #b9dada;border-radius:999px;background:#eaf6f5;color:#17636b;font-size:12px}
-.selected-interview-skills>span button{border:0;background:transparent;color:#17636b;font-size:17px;line-height:1;cursor:pointer;padding:0 1px}
-@media(max-width:520px){.interview-skill-entry{flex-direction:column}.interview-skill-entry>button{padding:12px}}
-
-.career-catalog-error{margin:0 0 16px;padding:11px 13px;border:1px solid #f1d0aa;border-radius:9px;background:#fff8ef;color:#8a4b12;font-size:12px}
-
-.interview-mode-picker{margin:0 0 24px;padding:17px;border:1px solid #dce8e8;border-radius:12px;background:#fbfdfd}
-.interview-mode-picker h3{margin:0 0 12px;font-size:15px;color:#173f49}
-.interview-mode-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.interview-mode-options button{display:flex;flex-direction:column;gap:5px;text-align:left;padding:14px;border:1px solid #d7e3e5;border-radius:10px;background:#fff;color:#365b63;cursor:pointer}
-.interview-mode-options button.active{border-color:#087f8c;background:#edf8f7;box-shadow:0 0 0 2px rgba(8,127,140,.08)}
-.interview-mode-options strong{font-size:13px}.interview-mode-options span{font-size:12px;color:#71858c}
-.voice-mode-note{margin:12px 0 0;font-size:12px;line-height:1.55;color:#71858c}
-@media(max-width:520px){.interview-mode-options{grid-template-columns:1fr}}
-
-.ai-interview-page .interview-form[hidden]{display:none}
-
-.interview-privacy-note{margin:14px 0 0;padding:12px 15px;border:1px solid #dbe6e8;border-radius:10px;background:#f8fbfb;color:#526a72;font-size:13px;line-height:1.55}
-
-.resume-interview-context{display:grid;gap:7px;margin:0 0 22px;padding:14px 16px;border:1px solid #d5e7e7;border-radius:11px;background:#f6fbfa}
-.resume-interview-context label{display:flex;align-items:center;gap:9px;color:#24545b;font-size:13px;font-weight:750;cursor:pointer}
-.resume-interview-context input[type=checkbox]{width:16px;height:16px;accent-color:#087f8c}
-.resume-interview-context p{margin:0;color:#71858c;font-size:12px;line-height:1.55}
-
-
-/* Explicit-choice states for the interview setup form. */
-.interview-required-mark {
-    margin-left: 3px;
-    color: #d34b56;
-    font-weight: 800;
-}
-
-.interview-selection-hint {
-    margin: 10px 0 0;
-    color: #74888e;
-    font-size: 12px;
-    line-height: 1.55;
-}
-
-.interview-setup-required-note {
-    margin: 0 0 14px;
-    padding: 12px 14px;
-    border: 1px solid #dce9e9;
-    border-radius: 9px;
-    background: #f7fbfb;
-    color: #60777e;
-    font-size: 12px;
-    line-height: 1.55;
-}
-
-.ai-interview-page .interview-search-group label {
-    color: #294d57;
-}
-
-.ai-interview-page .form-row select:invalid {
-    color: #849499;
-}
-
-
-.interview-suggestion-context {
-    display: block;
-    margin: 12px 0 8px;
-    color: #55767c;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .15px;
-}
-
-
-.interview-custom-role-option {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    margin-top: 10px;
-    padding: 12px 14px;
-    border: 1px dashed #9bc9c8;
-    border-radius: 10px;
-    background: #f3faf9;
-}
-
-.interview-custom-role-option > div {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    min-width: 0;
-}
-
-.interview-custom-role-option strong {
-    color: #24545b;
-    font-size: 12px;
-    font-weight: 800;
-}
-
-.interview-custom-role-option span {
-    color: #6d858b;
-    font-size: 11px;
-    overflow-wrap: anywhere;
-}
-
-.interview-custom-role-option button {
-    flex: 0 0 auto;
-    min-height: 36px;
-    padding: 0 13px;
-    border: 1px solid #087f8c;
-    border-radius: 8px;
-    background: #087f8c;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 750;
-    cursor: pointer;
-    transition: background .15s ease, transform .15s ease;
-}
-
-.interview-custom-role-option button:hover {
-    transform: translateY(-1px);
-    background: #066d78;
-}
-
+@media (max-width: 760px) { .ai-interview-page { margin-left: 0; } }
 @media (max-width: 520px) {
-    .interview-custom-role-option {
-        align-items: stretch;
-        flex-direction: column;
-    }
+    .iv-shell { padding: 20px 12px 32px; }
+    .iv-card { padding: 18px 16px; }
+    .iv-choices, .iv-row { grid-template-columns: 1fr; }
+    .iv-row .iv-field + .iv-field { margin-top: 0; }
 }
-
-
-.integrity-opt-in{margin:0 0 22px;padding:16px;border:1px solid #cfe4e4;border-radius:12px;background:#f5fbfa}
-.integrity-opt-in-label{display:flex;align-items:flex-start;gap:11px;cursor:pointer;color:#214c55}
-.integrity-opt-in-label input{width:17px;height:17px;margin:2px 0 0;accent-color:#087f8c;flex:none}
-.integrity-opt-in-label span{display:grid;gap:5px}
-.integrity-opt-in-label strong{font-size:13px}
-.integrity-opt-in-label small,.integrity-opt-in>p{font-size:12px;line-height:1.55;color:#6c8389}
-.integrity-opt-in>p{margin:10px 0 0 28px}
-
-
-.project-defence-opt-in{margin:0 0 20px;padding:17px;border:1px solid #c7d2fe;border-radius:12px;background:#f7f8ff}
-.project-defence-toggle{display:flex;align-items:flex-start;gap:11px;cursor:pointer;color:#263b63}
-.project-defence-toggle input{width:17px;height:17px;margin:2px 0 0;accent-color:#4f46e5;flex:none}
-.project-defence-toggle span{display:grid;gap:5px}
-.project-defence-toggle strong{font-size:14px}
-.project-defence-toggle small,.project-defence-opt-in>p,.project-defence-opt-in .form-group small{font-size:12px;line-height:1.55;color:#66758b}
-.project-defence-opt-in .form-group{margin-top:14px}
-.project-defence-opt-in input[type="url"],.project-defence-opt-in textarea{width:100%;box-sizing:border-box}
-.project-defence-opt-in>p{margin:12px 0 0}

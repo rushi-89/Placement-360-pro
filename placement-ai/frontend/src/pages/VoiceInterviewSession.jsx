@@ -244,7 +244,7 @@ function VoiceInterviewSession() {
     return (
         <><StudentSidebar /><main className="voice-interview-page">
             <header className="vi-header">
-                <div><span>PLACEMENT 360 · LIVEKIT AI INTERVIEW</span><h1>{projectDefenceEnabled ? "Project Defence: " : ""}{role}</h1><p>{department}{difficulty ? ` · ${difficulty} level` : ""} · up to {totalQuestions} questions{projectDefenceEnabled && projectTitle ? ` · ${projectTitle}` : ""}</p></div>
+                <div><span>LIVE AI INTERVIEW</span><h1>{projectDefenceEnabled ? "Project Defence: " : ""}{role}</h1><p>{department}{difficulty ? ` · ${difficulty} level` : ""} · up to {totalQuestions} questions{projectDefenceEnabled && projectTitle ? ` · ${projectTitle}` : ""}</p></div>
                 <time className={joined ? "vi-timer live" : "vi-timer"} aria-label="Interview duration"><i />{formatTime(seconds)}</time>
             </header>
             {saving && <InterviewResultsSkeleton />}
@@ -256,7 +256,7 @@ function VoiceInterviewSession() {
                         <p>{MOODS[mood].hint}</p>
                     </div>
                     {audioBlocked && <button type="button" className="vi-notice" onClick={enableAudio}><Volume2 size={16} /> Tap to hear the interviewer</button>}
-                    {agentLate && joined && !agentPresent && <p className="vi-notice" role="alert">The interviewer has not joined. Check that the deployed LiveKit agent name matches LIVEKIT_AGENT_NAME on Render.</p>}
+                    {agentLate && joined && !agentPresent && <p className="vi-notice" role="alert">The interviewer has not joined yet. Leave and start a new interview.</p>}
                     {error && <p className="vi-notice error" role="alert">{error}</p>}
                     {enableIntegrityMonitoring && <InterviewIntegrityMonitor enabled={enableIntegrityMonitoring} onReport={updateIntegrityReport} />}
                     <div className="vi-controls">
@@ -269,11 +269,10 @@ function VoiceInterviewSession() {
                     <h2>Live transcript</h2>
                     <div className="vi-log" ref={logRef} aria-live="polite">
                         {transcript.length ? transcript.map((item, index) => <div key={index} className={`vi-bubble ${item.speaker}`}><b>{item.speaker === "student" ? "You" : "Interviewer"}</b><p>{item.text}</p></div>)
-                            : <div className="vi-empty"><Mic size={22} /><p>Your conversation appears here if the agent publishes transcription.</p></div>}
+                            : <div className="vi-empty"><Mic size={22} /><p>Your conversation will appear here.</p></div>}
                     </div>
                     {skills.length > 0 && <div className="vi-skills">{skills.map(skill => <span key={skill}>{skill}</span>)}</div>}
-                    <p className="vi-privacy">Audio is streamed through LiveKit. Placement-360 stores the completion summary and evaluated score summaries, not the raw conversation transcript.</p>
-                    <p className="vi-privacy">If the transcript panel stays empty, the agent may not be publishing transcription; the call can still work.</p>
+                    <p className="vi-privacy">Only scores and a short summary are saved, not your conversation.</p>
                 </aside>
             </div>
         </main></>

@@ -105,7 +105,7 @@ function InterviewSession() {
     return (
         <><StudentSidebar /><div className="interview-session">
 
-            <header className="interview-header">
+            <header className="is-header">
                 <div>
                     <h1>AI Mock Interview</h1>
                     <p>{department ? `${department} · ` : ""}{role}</p>
