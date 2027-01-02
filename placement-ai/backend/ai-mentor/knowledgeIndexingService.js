@@ -1,4 +1,7 @@
-import { indexStudentKnowledge } from "./embeddingService.js";
+async function defaultKnowledgeIndexer(studentId) {
+    const { indexStudentKnowledge } = await import("./embeddingService.js");
+    return indexStudentKnowledge(studentId);
+}
 
 export function createStudentKnowledgeReindexScheduler(indexer, defer = setImmediate) {
     const jobs = new Map();
@@ -47,4 +50,4 @@ export function createStudentKnowledgeReindexScheduler(indexer, defer = setImmed
 }
 
 export const scheduleStudentKnowledgeReindex =
-    createStudentKnowledgeReindexScheduler(indexStudentKnowledge);
+    createStudentKnowledgeReindexScheduler(defaultKnowledgeIndexer);
