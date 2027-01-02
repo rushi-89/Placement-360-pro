@@ -148,6 +148,13 @@ const studentSchema = new mongoose.Schema(
             select: false
         },
 
+        targetRole: {
+            type: String,
+            trim: true,
+            maxlength: 120,
+            default: ""
+        },
+
         skills: {
             type: [String],
             default: []
