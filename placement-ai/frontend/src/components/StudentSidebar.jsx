@@ -8,6 +8,7 @@ const links = [
     { to: "/student-profile", label: "My Profile", icon: "◎" },
     { to: "/resume-analyzer", label: "Resume Analyzer", icon: "▤" },
     { to: "/study-planner", label: "Study Planner", icon: "▦" },
+    { to: "/aptitude-preparation", label: "Aptitude Preparation", icon: "◉" },
     { to: "/career-mentor", label: "AI Career Mentor", icon: "✧" },
     { to: "/career-intelligence", label: "Career Intelligence", icon: "◎" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
@@ -77,7 +78,7 @@ export default function StudentSidebar({ audience }) {
         ? links.filter(link => link.to !== "/student-placement-drives" && link.to !== "/student-applications")
         : resolvedAudience === "finalYear"
             ? links
-            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/study-planner" || link.to === "/student/notifications");
+            : links.filter(link => link.to === "/dashboard" || link.to === "/student-profile" || link.to === "/study-planner" || link.to === "/aptitude-preparation" || link.to === "/student/notifications");
 
     const logout = () => {
         localStorage.removeItem("token");
