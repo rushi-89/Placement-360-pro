@@ -22,7 +22,7 @@ function makeChunk(studentId, sourceType, sourceId, content, metadata = {}) {
 
 export async function buildStudentKnowledgeChunks(studentId) {
     const student = await Student.findOne({ _id: studentId, role: "student" })
-        .select("name branch graduationYear targetRole skills manualSkills resumeSkills githubSkills githubIntegration")
+        .select("name branch graduationYear targetRole skills manualSkills resumeSkills githubSkills githubIntegration activeResumeId")
         .lean();
     if (!student) {
         const error = new Error("Student profile not found.");
