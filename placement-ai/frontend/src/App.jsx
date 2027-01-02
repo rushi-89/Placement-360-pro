@@ -34,6 +34,7 @@ import ResumeAnalyzerPage from "./pages/ResumeAnalyzerPage";
 import StudentResumeGate from "./components/StudentResumeGate";
 import CareerMentor from "./pages/CareerMentor";
 import CareerIntelligence from "./pages/CareerIntelligence";
+import CareerPlanner from "./pages/CareerPlanner";
 import AptitudePreparation from "./pages/AptitudePreparation";
 
 function App() {
@@ -60,6 +61,7 @@ function App() {
                     <Route path="/aptitude-preparation" element={<AptitudePreparation />} />
                     <Route path="/career-mentor" element={<CareerMentor />} />
                     <Route path="/career-intelligence" element={<CareerIntelligence />} />
+                    <Route path="/career-planner" element={<CareerPlanner />} />
                     <Route path="/student-placement-drives" element={<FinalYearStudentRoute><StudentPlacementDrives /></FinalYearStudentRoute>} />
                     <Route path="/student-applications" element={<MyApplications />} />
                 </Route>
