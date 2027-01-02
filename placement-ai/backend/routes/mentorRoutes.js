@@ -10,7 +10,9 @@ import {
 const router = express.Router();
 
 router.use(protect, authorize("student"));
-router.get("/context", getMyMentorContext);\nrouter.get("/intelligence", getMyCareerIntelligence);\nrouter.patch("/target-role", updateMyTargetRole);
+router.get("/context", getMyMentorContext);
+router.get("/intelligence", getMyCareerIntelligence);
+router.patch("/target-role", updateMyTargetRole);
 router.get("/conversations", listMentorConversations);
 router.get("/conversations/:conversationId", getMentorConversation);
 router.post("/chat", chatWithMentor);
