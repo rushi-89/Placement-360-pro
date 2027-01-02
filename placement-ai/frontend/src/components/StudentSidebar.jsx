@@ -11,6 +11,7 @@ const links = [
     { to: "/aptitude-preparation", label: "Aptitude Preparation", icon: "◉" },
     { to: "/career-mentor", label: "AI Career Mentor", icon: "✧" },
     { to: "/career-intelligence", label: "Career Intelligence", icon: "◎" },
+    { to: "/career-planner", label: "Career Planner", icon: "▦" },
     { to: "/ai-interview", label: "AI Mock Interview", icon: "✧" },
     { to: "/student-placement-drives", label: "Placement Drives", icon: "▤" },
     { to: "/student-applications", label: "My Applications", icon: "✓" },
