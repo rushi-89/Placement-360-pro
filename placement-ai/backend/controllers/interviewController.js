@@ -11,6 +11,7 @@ import Interview from "../models/Interview.js";
 import Resume from "../models/Resume.js";
 import { buildResumeInterviewContext } from "../utils/resumeInterviewContext.js";
 import { getDepartmentInterviewProfile } from "../departmentInterviewProfiles.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 
 const scoreSummary = (entry) => ({
     topic: String(entry?.evaluation?.assessedSkill || entry?.question?.topic || "General").slice(0, 100),
@@ -247,6 +248,9 @@ export async function submitInterviewAnswer(req, res) {
         savedInterview.communicationScore = averageMetric(scoreHistory, "communicationScore");
 
         await savedInterview.save();
+        if (savedInterview.completed) {
+            scheduleStudentKnowledgeReindex(savedInterview.studentId, "interview_completed");
+        }
 
         return res.status(200).json({
             success: true,
