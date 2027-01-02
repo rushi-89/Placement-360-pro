@@ -1,4 +1,5 @@
 import express from "express";
+import { getMyCareerIntelligence, updateMyTargetRole } from "../ai-mentor/careerIntelligenceController.js";
 import { protect, authorize } from "../middleware/authMiddleware.js";
 import {
     getMyMentorContext,
