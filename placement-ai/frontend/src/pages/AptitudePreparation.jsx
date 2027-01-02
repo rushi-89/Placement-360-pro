@@ -61,7 +61,7 @@ export default function AptitudePreparation() {
             });
             setNotice(testWindow
                 ? "Your test launch has been recorded. Return here after completing the test to submit your score."
-                : "Your test launch has been recorded, but your browser blocked the new tab. Use the IndiaBIX link on the test card to open it.");
+                : "Your test launch has been recorded, but your browser blocked the new tab. Allow pop-ups or use the direct link below.");
             await loadAttempts();
         } catch (err) {
             if (testWindow) testWindow.close();
@@ -140,6 +140,7 @@ export default function AptitudePreparation() {
                                     <button type="button" onClick={() => startTest(test)} disabled={busyTest === test.id}>
                                         {busyTest === test.id ? "Starting..." : "Start test"} <ExternalLink size={15}/>
                                     </button>
+                                    <a className="aptitude-direct-link" href={test.url} target="_blank" rel="noopener noreferrer">Open directly on IndiaBIX</a>
                                 </article>;
                             })}
                         </div>
