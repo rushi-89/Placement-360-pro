@@ -112,7 +112,8 @@ export async function chatWithMentor(req, res) {
             conversationId: conversation._id,
             reply: result.reply,
             model: result.model,
-            contextCoverage: result.contextCoverage
+            contextCoverage: result.contextCoverage,
+            retrievedKnowledgeCount: result.retrievedKnowledgeCount ?? 0
         });
     } catch (error) {
         console.error("[CareerMentor] Chat request failed:", error.message);
