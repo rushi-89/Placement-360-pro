@@ -9,7 +9,6 @@ test("technical correctness dominates the overall score", () => {
         completeness: 85,
         communication: 30
     });
-
     assert.equal(result.score, 86);
     assert.equal(result.technicalSkillsScore, 92);
     assert.equal(result.communicationScore, 30);
@@ -22,7 +21,6 @@ test("a weak communication score cannot overwhelm a technically correct answer",
         completeness: 100,
         communication: 0
     });
-
     assert.equal(result.score, 90);
     assert.equal(result.technicalSkillsScore, 100);
 });
@@ -34,7 +32,6 @@ test("scores are clamped to the supported 0-100 range", () => {
         completeness: 50,
         communication: 200
     });
-
     assert.equal(result.correctness, 100);
     assert.equal(result.understanding, 0);
     assert.equal(result.communication, 100);
@@ -48,7 +45,6 @@ test("voice transcript pairing ignores acknowledgements and pairs actual questio
         { speaker: "interviewer", text: "Can you explain the difference between GET and POST?" },
         { speaker: "student", text: "GET retrieves data and POST submits data." }
     ]);
-
     assert.equal(pairs.length, 2);
     assert.match(pairs[0].question, /REST API/);
     assert.match(pairs[1].question, /GET and POST/);
@@ -60,6 +56,15 @@ test("unanswered questions and standalone interviewer acknowledgements are not s
         { speaker: "interviewer", text: "Welcome to your interview." },
         { speaker: "interviewer", text: "Explain dependency injection." }
     ]);
-
     assert.deepEqual(pairs, []);
+});
+
+test("multiple transcript segments of a single question are combined before answer", () => {
+    const pairs = pairInterviewTranscript([
+        { speaker: "interviewer", text: "How would you design a cache?" },
+        { speaker: "interviewer", text: "Explain how you would handle expiration." },
+        { speaker: "student", text: "I would use a TTL and eviction policy." }
+    ]);
+    assert.equal(pairs.length, 1);
+    assert.match(pairs[0].question, /expiration/);
 });
