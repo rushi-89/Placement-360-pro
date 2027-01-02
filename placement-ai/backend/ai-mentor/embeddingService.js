@@ -133,11 +133,26 @@ export async function indexStudentKnowledge(studentId) {
     }
 
     const chunks = await buildStudentKnowledgeChunks(studentId);
+    const activeHashes = chunks.map(chunk => chunk.contentHash);
+    const existingChunks = activeHashes.length
+        ? await CareerKnowledgeChunk.find({ studentId, contentHash: { $in: activeHashes } })
+            .select("contentHash embeddingModel embeddingDimensions")
+            .lean()
+        : [];
+    const existingByHash = new Map(existingChunks.map(chunk => [chunk.contentHash, chunk]));
     const preparedChunks = [];
 
-    // Generate every embedding before changing the stored index. If Gemini fails
-    // midway, the last complete set of student knowledge remains available.
+    // Reuse valid embeddings for unchanged content to avoid unnecessary Gemini
+    // calls. Generate every missing/changed embedding before reconciling storage.
     for (const chunk of chunks) {
+        const existing = existingByHash.get(chunk.contentHash);
+        if (
+            existing?.embeddingModel === EMBEDDING_MODEL &&
+            existing?.embeddingDimensions === EMBEDDING_DIMENSIONS
+        ) {
+            continue;
+        }
+
         const embedding = await embedText(chunk.content, "RETRIEVAL_DOCUMENT");
         preparedChunks.push({
             ...chunk,
@@ -161,16 +176,16 @@ export async function indexStudentKnowledge(studentId) {
         );
     }
 
-    // Remove chunks for deleted/changed sources only after all current chunks
-    // have been embedded and written successfully.
-    const activeHashes = preparedChunks.map(chunk => chunk.contentHash);
+    // Remove chunks for deleted/changed sources only after all missing embeddings
+    // have been generated and saved successfully.
     const staleQuery = activeHashes.length
         ? { studentId, contentHash: { $nin: activeHashes } }
         : { studentId };
     const cleanup = await CareerKnowledgeChunk.deleteMany(staleQuery);
 
     return {
-        indexed: preparedChunks.length,
+        indexed: chunks.length,
+        embedded: preparedChunks.length,
         removed: cleanup.deletedCount || 0,
         model: EMBEDDING_MODEL,
         dimensions: EMBEDDING_DIMENSIONS
