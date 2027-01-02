@@ -113,7 +113,7 @@ export async function buildStudentContext(studentId) {
     }
 
     const student = await Student.findOne({ _id: studentId, role: "student" })
-        .select("name email branch branches graduationYear cgpa twelfthPercentage skills manualSkills resumeSkills githubSkills activeResumeId githubIntegration")
+        .select("name email branch branches graduationYear cgpa twelfthPercentage targetRole skills manualSkills resumeSkills githubSkills activeResumeId githubIntegration")
         .lean();
     if (!student) {
         const error = new Error("Student profile not found.");
@@ -181,7 +181,7 @@ export async function buildStudentContext(studentId) {
         generatedAt: new Date().toISOString(),
         student: {
             name: text(student.name, 120),
-            branch: text(student.branch, 100),
+            branch: text(student.branch, 100),\n            targetRole: text(student.targetRole, 120),
             additionalBranches: list(student.branches, 10),
             graduationYear: student.graduationYear || null,
             cgpa: round(student.cgpa),
@@ -228,7 +228,7 @@ export async function buildStudentContext(studentId) {
             role: text(drive.jobRole, 120),
             location: text(drive.location, 120),
             packageLPA: round(drive.packageLPA),
-            requiredSkills: list(drive.requiredSkills, 30),
+            requiredSkills: list(drive.requiredSkills, 30),\n            eligibleBranches: list(drive.eligibleBranches, 30),\n            graduationYears: Array.isArray(drive.graduationYears) ? drive.graduationYears.map(Number) : [],\n            minimumCGPA: round(drive.minimumCGPA),\n            minimumTwelfthPercentage: round(drive.minimumTwelfthPercentage),
             applicationDeadline: drive.applicationDeadline,
             eligibility: driveEligibility(drive, student, skillSet)
         })),
