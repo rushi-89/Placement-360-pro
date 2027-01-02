@@ -5,6 +5,7 @@ import Interview from "../models/Interview.js";
 import { normalizeDepartment } from "../utils/departmentUtils.js";
 import MentorFeedback from "../models/MentorFeedback.js";
 import { classifyStudentAcademicYear } from "../utils/academicYear.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 export const createStudent = async (req, res) => {
     try {
         const {
@@ -337,6 +338,7 @@ export const updateStudentProfile = async (req, res) => {
         }
 
         await student.save();
+        scheduleStudentKnowledgeReindex(student._id, "profile_updated");
 
         return res.status(200).json({
             success: true,
