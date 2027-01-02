@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
-import { Check, ChevronLeft, ChevronRight, Pencil, Trash2, Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Check, ChevronLeft, ChevronRight, Pencil, Trash2, Plus, X } from "lucide-react";
 import { apiRequest } from "../services/api";
 import StudentSidebar from "../components/StudentSidebar";
-import EmptyState from "../components/ui/EmptyState";
 import FocusTimer from "../components/planner/FocusTimer";
 import { ContentSkeleton } from "../components/SkeletonLoader";
 import "./StudyPlanner.css";
@@ -30,6 +29,14 @@ export default function StudyPlanner() {
     const [selected, setSelected] = useState(today);
     const [form, setForm] = useState(() => emptyForm(today));
     const [editingId, setEditingId] = useState("");
+    const [formOpen, setFormOpen] = useState(false);
+    const dialogRef = useRef(null);
+
+    useEffect(() => {
+        const dialog = dialogRef.current;
+        if (formOpen && dialog && !dialog.open) dialog.showModal();
+        if (!formOpen && dialog?.open) dialog.close();
+    }, [formOpen]);
 
     useEffect(() => {
         let active = true;
@@ -40,12 +47,10 @@ export default function StudyPlanner() {
         return () => { active = false; };
     }, []);
 
-    const selectDay = key => {
-        setSelected(key);
-        if (!editingId) setForm(current => ({ ...current, date: key }));
-    };
+    const selectDay = key => setSelected(key);
 
-    const resetForm = () => { setEditingId(""); setForm(emptyForm(selected)); };
+    const closeForm = () => { setFormOpen(false); setEditingId(""); };
+    const openNew = () => { setError(""); setEditingId(""); setForm(emptyForm(selected)); setFormOpen(true); };
 
     // Each change shows immediately and is undone only if the server rejects it.
     const patchTask = async (task, changes) => {
@@ -62,7 +67,7 @@ export default function StudyPlanner() {
     const removeTask = async task => {
         setError("");
         setTasks(current => current.filter(item => item._id !== task._id));
-        if (editingId === task._id) resetForm();
+        if (editingId === task._id) closeForm();
         try {
             await apiRequest(`${API}/${task._id}`, { method: "DELETE" });
         } catch (err) {
@@ -78,8 +83,7 @@ export default function StudyPlanner() {
         setError("");
         const editing = tasks.find(item => item._id === editingId);
         setSelected(values.date);
-        setForm(emptyForm(values.date));
-        setEditingId("");
+        closeForm();
         if (editing) {
             await patchTask(editing, values);
             return;
@@ -92,6 +96,7 @@ export default function StudyPlanner() {
         } catch (err) {
             setTasks(current => current.filter(item => item._id !== tempId));
             setForm(values);
+            setFormOpen(true);
             setError(err.message || "Unable to add the task.");
         }
     };
@@ -99,7 +104,7 @@ export default function StudyPlanner() {
     const startEdit = task => {
         setEditingId(task._id);
         setForm({ title: task.title, subject: task.subject || "", date: task.date, time: task.time || "", minutes: task.minutes, priority: task.priority });
-        document.getElementById("planner-title")?.focus();
+        setFormOpen(true);
     };
 
     const field = name => ({ value: form[name], onChange: event => setForm(current => ({ ...current, [name]: event.target.value })) });
@@ -134,17 +139,19 @@ export default function StudyPlanner() {
     return (
         <><StudentSidebar /><main className="planner-page"><div className="pl-wrap">
             <header className="pl-header">
-                <span>STUDY PLANNER</span>
-                <h1>Plan your week</h1>
-                <p>{format(today, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+                <div>
+                    <h1>Study Planner</h1>
+                    <p>{format(today, { weekday: "long", day: "numeric", month: "long" })}</p>
+                </div>
+                <button type="button" className="pl-primary" onClick={openNew} disabled={loading}><Plus size={16} /> Add task</button>
             </header>
-            {error && <p className="pl-error" role="alert">{error}</p>}
+            {error && !formOpen && <p className="pl-error" role="alert">{error}</p>}
             {loading ? <ContentSkeleton /> : <>
                 <dl className="pl-stats">
-                    <div><dt>Today</dt><dd>{todayTasks.filter(task => task.done).length}/{todayTasks.length}</dd><small>tasks done</small></div>
-                    <div><dt>This week</dt><dd>{progress}%</dd><div className="pl-meter"><i style={{ width: `${progress}%` }} /></div></div>
-                    <div><dt>Study time</dt><dd>{hours(total(weekDone))}</dd><small>of {hours(total(weekTasks))} planned</small></div>
-                    <div className={overdue.length ? "warn" : ""}><dt>Overdue</dt><dd>{overdue.length}</dd><small>to catch up</small></div>
+                    <div><dt>Today</dt><dd>{todayTasks.filter(task => task.done).length}/{todayTasks.length}</dd></div>
+                    <div><dt>Week progress</dt><dd>{progress}%</dd></div>
+                    <div><dt>Study time</dt><dd>{hours(total(weekDone))} <small>/ {hours(total(weekTasks))}</small></dd></div>
+                    <div className={overdue.length ? "warn" : ""}><dt>Overdue</dt><dd>{overdue.length}</dd></div>
                 </dl>
 
                 <nav className="pl-week" aria-label="Choose a day">
@@ -168,7 +175,7 @@ export default function StudyPlanner() {
                                 {selected !== today && <button type="button" className="pl-move" onClick={() => selectDay(today)}>Go to today</button>}
                             </div>
                             {dayTasks.length ? <ul>{dayTasks.map(task => renderTask(task))}</ul>
-                                : <EmptyState icon="✎" title="Nothing planned" description="Add a study task to fill this day." />}
+                                : <div className="pl-empty"><p>Nothing planned for this day.</p><button type="button" className="pl-secondary" onClick={openNew}><Plus size={15} /> Add a task</button></div>}
                         </section>
                         {overdue.length > 0 && <section className="pl-card">
                             <h2>Overdue</h2>
@@ -177,22 +184,9 @@ export default function StudyPlanner() {
                     </div>
 
                     <div className="pl-column">
-                        <section className="pl-card">
-                            <h2>{editingId ? "Edit task" : "Add a study task"}</h2>
-                            <form className="pl-form" onSubmit={submit}>
-                                <label>Task<input id="planner-title" required maxLength={120} placeholder="e.g. Practise SQL joins" {...field("title")} /></label>
-                                <label>Subject<input maxLength={60} placeholder="e.g. DBMS" {...field("subject")} /></label>
-                                <label>Date<input type="date" required {...field("date")} /></label>
-                                <label>Start time<input type="time" {...field("time")} /></label>
-                                <label>Minutes<input type="number" required min="5" max="600" step="5" {...field("minutes")} /></label>
-                                <label>Priority<select {...field("priority")}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
-                                <button type="submit" className="pl-primary"><Plus size={16} /> {editingId ? "Save task" : "Add task"}</button>
-                                {editingId && <button type="button" className="pl-secondary" onClick={resetForm}>Cancel</button>}
-                            </form>
-                        </section>
                         <FocusTimer />
                         {subjects.length > 0 && <section className="pl-card">
-                            <h2>Time by subject this week</h2>
+                            <h2>Subjects this week</h2>
                             {subjects.slice(0, 6).map(([name, minutes]) => <div className="pl-subject" key={name}>
                                 <span>{name}</span><div className="pl-meter"><i style={{ width: `${minutes / subjects[0][1] * 100}%` }} /></div><b>{hours(minutes)}</b>
                             </div>)}
@@ -200,6 +194,25 @@ export default function StudyPlanner() {
                     </div>
                 </div>
             </>}
+            <dialog ref={dialogRef} className="pl-dialog" aria-labelledby="planner-form-title" onClose={closeForm}>
+                <div className="pl-dialog-head">
+                    <h2 id="planner-form-title">{editingId ? "Edit task" : "New study task"}</h2>
+                    <button type="button" className="pl-icon" aria-label="Close" onClick={closeForm}><X size={16} /></button>
+                </div>
+                {error && <p className="pl-error" role="alert">{error}</p>}
+                <form className="pl-form" onSubmit={submit}>
+                    <label className="wide">Task<input required maxLength={120} placeholder="e.g. Practise SQL joins" {...field("title")} /></label>
+                    <label className="wide">Subject<input maxLength={60} placeholder="e.g. DBMS" {...field("subject")} /></label>
+                    <label>Date<input type="date" required {...field("date")} /></label>
+                    <label>Start time<input type="time" {...field("time")} /></label>
+                    <label>Minutes<input type="number" required min="5" max="600" step="5" {...field("minutes")} /></label>
+                    <label>Priority<select {...field("priority")}><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+                    <div className="pl-actions">
+                        <button type="button" className="pl-secondary" onClick={closeForm}>Cancel</button>
+                        <button type="submit" className="pl-primary">{editingId ? "Save task" : "Add task"}</button>
+                    </div>
+                </form>
+            </dialog>
         </div></main></>
     );
 }
