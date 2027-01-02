@@ -1,5 +1,6 @@
 import Student from "../models/Student.js";
 import { getCareerIntelligence, ROLE_CATALOG } from "./careerIntelligenceService.js";
+import { scheduleStudentKnowledgeReindex } from "./knowledgeIndexingService.js";
 
 export async function getMyCareerIntelligence(req, res) {
     try {
@@ -29,6 +30,7 @@ export async function updateMyTargetRole(req, res) {
             { $set: { targetRole: role.title } },
             { new: true, runValidators: true }
         );
+        scheduleStudentKnowledgeReindex(req.user.id, "target_role_updated");
         return res.status(200).json({ success: true, targetRole: role.title });
     } catch (error) {
         console.error("[CareerIntelligence] Failed to update target role:", error.message);
