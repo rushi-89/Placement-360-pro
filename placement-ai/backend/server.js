@@ -21,6 +21,7 @@ import codolioIntegrationRoutes from "./routes/codolioIntegrationRoutes.js";
 import newsRoutes from "./routes/newsRoutes.js";
 import careerRoutes from "./routes/careerRoutes.js";
 import mentorRoutes from "./routes/mentorRoutes.js";
+import externalAptitudeRoutes from "./routes/externalAptitudeRoutes.js";
 
 const app = express();
 
@@ -34,6 +35,7 @@ app.use("/api/integrations/codolio", codolioIntegrationRoutes);
 app.use("/api/news", newsRoutes);
 app.use("/api/career", careerRoutes);
 app.use("/api/mentor", mentorRoutes);
+app.use("/api/external-aptitude", externalAptitudeRoutes);
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
