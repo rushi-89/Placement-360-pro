@@ -8,6 +8,7 @@ import { analyzeResume, getResumeSkillList } from "../resumeAnalyzer.js";
 import { destroyCloudinaryResume, downloadCloudinaryResume, uploadResumeBuffer } from "../services/cloudinaryResumeStorage.js";
 import { setStudentSkillSources } from "../utils/resumeSkillSync.js";
 import { canDeleteArchivedResume } from "../utils/resumeArchivePolicy.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 
 const yearLabels = { 1: "First year", 2: "Second year", 3: "Third year", 4: "Final year" };
 const isRequiredYear = year => [3, 4].includes(Number(year));
@@ -116,6 +117,7 @@ async function commitActiveResume({ student, resume, skills, analysis }) {
             student.activeResumeId = resume._id;
             await student.save({ session });
         });
+        scheduleStudentKnowledgeReindex(student._id, "resume_activated");
     } finally {
         await session.endSession();
     }
@@ -582,6 +584,7 @@ export async function deleteMyActiveResume(req, res) {
         if (!resumeId) {
             return res.status(404).json({ success: false, message: "There is no active resume to delete." });
         }
+        scheduleStudentKnowledgeReindex(studentId, "active_resume_deleted");
 
         try {
             await finalizePendingResumeDeletion(resumeId, studentId);
