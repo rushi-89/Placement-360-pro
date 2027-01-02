@@ -1,5 +1,6 @@
 import CareerRoadmap from "../models/CareerRoadmap.js";
 import { getCareerIntelligence } from "./careerIntelligenceService.js";
+import { scheduleStudentKnowledgeReindex } from "./knowledgeIndexingService.js";
 
 const taskTemplates = {
     "JavaScript": ["Revise variables, functions, arrays and objects", "Practise asynchronous JavaScript and promises"],
@@ -93,6 +94,7 @@ export async function generateCareerPlan(studentId) {
         },
         { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
     ).lean();
+    scheduleStudentKnowledgeReindex(studentId, "career_plan_generated");
     return serializeRoadmap(roadmap);
 }
 
@@ -118,6 +120,7 @@ export async function updateCareerPlanTask(studentId, taskId, status) {
     task.completedAt = status === "completed" ? new Date() : null;
     roadmap.lastActivityAt = new Date();
     await roadmap.save();
+    scheduleStudentKnowledgeReindex(studentId, "career_plan_updated");
     return serializeRoadmap(roadmap.toObject());
 }
 
