@@ -16,6 +16,7 @@ import {
     decodeGithubBlobContent
 } from "../services/githubRepositoryAnalyzer.js";
 import { setGithubSkillSources } from "../utils/resumeSkillSync.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 
 const MAX_ANALYSES_PER_SYNC = 10;
 const uniqueSkills = values => {
@@ -470,6 +471,7 @@ export const syncGithubRepositories = async (req, res) => {
         const config = getGithubAppConfig();
         const result = await syncSelectedRepositories(student, config);
         await student.save();
+        scheduleStudentKnowledgeReindex(student._id, "github_repositories_synced");
         const message = result.pendingRepositoryCount > 0
             ? "Repository access refreshed. Deep analysis completed for " + result.analyzedThisBatch +
                 " projects in this batch; " + result.pendingRepositoryCount +
@@ -495,6 +497,7 @@ export const disconnectGithubAccount = async (req, res) => {
         student.githubIntegration = undefined;
         setGithubSkillSources(student, []);
         await student.save();
+        scheduleStudentKnowledgeReindex(student._id, "github_disconnected");
         return res.status(200).json({
             success: true,
             message: "GitHub disconnected. Repository evidence and GitHub-derived skills were removed; manual and resume skills were preserved.",
