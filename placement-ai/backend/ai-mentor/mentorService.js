@@ -1,6 +1,7 @@
 import { ai, GEMINI_MODEL } from "../config/gemini.js";
 import { retryRequest } from "../config/retry.js";
 import { buildStudentContext } from "./studentContextService.js";
+import { retrieveStudentCareerKnowledge } from "./semanticRetrievalService.js";
 import { buildMentorPrompt, MENTOR_SYSTEM_INSTRUCTION } from "./mentorPrompt.js";
 
 const MAX_MESSAGE_LENGTH = 4000;
@@ -24,7 +25,16 @@ export async function generateMentorReply(studentId, rawMessage, conversationHis
     }
 
     const context = await buildStudentContext(studentId);
-    const prompt = buildMentorPrompt({ message, context, conversationHistory });
+    let retrievedKnowledge = [];
+    try {
+        retrievedKnowledge = await retrieveStudentCareerKnowledge(studentId, message);
+    } catch (error) {
+        // Keep the existing structured-context mentor available if Atlas Vector Search
+        // is temporarily unavailable or the index has not finished building.
+        console.warn("[CareerMentor] Semantic retrieval unavailable; using structured context:", error.message);
+    }
+
+    const prompt = buildMentorPrompt({ message, context, conversationHistory, retrievedKnowledge });
 
     try {
         const response = await retryRequest(() => ai.models.generateContent({
@@ -42,7 +52,12 @@ export async function generateMentorReply(studentId, rawMessage, conversationHis
             error.status = 502;
             throw error;
         }
-        return { reply, model: GEMINI_MODEL, contextCoverage: context.dataCoverage };
+        return {
+            reply,
+            model: GEMINI_MODEL,
+            contextCoverage: context.dataCoverage,
+            retrievedKnowledgeCount: retrievedKnowledge.length
+        };
     } catch (error) {
         if (error.status) throw error;
         console.error("[CareerMentor] Gemini request failed:", error.message);
