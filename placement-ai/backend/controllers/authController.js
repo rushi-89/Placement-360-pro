@@ -7,6 +7,7 @@ import jwt from "jsonwebtoken";
 import { createHash, randomBytes } from "crypto";
 import { sendPasswordResetEmail } from "../config/emailService.js";
 import { normalizeDepartment } from "../utils/departmentUtils.js";
+import { scheduleStudentKnowledgeReindex } from "../ai-mentor/knowledgeIndexingService.js";
 
 // Student Registration
 export const registerStudent = async (req, res) => {
@@ -51,6 +52,7 @@ export const registerStudent = async (req, res) => {
             skills,
             role: "student"
         });
+        scheduleStudentKnowledgeReindex(student._id, "student_registered");
 
         return res.status(201).json({
             message: "Student registered successfully",
