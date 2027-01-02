@@ -3,35 +3,20 @@ import assert from "node:assert/strict";
 import { calculateInterviewScores, pairInterviewTranscript } from "../utils/interviewScoring.js";
 
 test("technical correctness dominates the overall score", () => {
-    const result = calculateInterviewScores({
-        correctness: 95,
-        understanding: 90,
-        completeness: 85,
-        communication: 30
-    });
+    const result = calculateInterviewScores({ correctness: 95, understanding: 90, completeness: 85, communication: 30 });
     assert.equal(result.score, 86);
     assert.equal(result.technicalSkillsScore, 92);
     assert.equal(result.communicationScore, 30);
 });
 
 test("a weak communication score cannot overwhelm a technically correct answer", () => {
-    const result = calculateInterviewScores({
-        correctness: 100,
-        understanding: 100,
-        completeness: 100,
-        communication: 0
-    });
+    const result = calculateInterviewScores({ correctness: 100, understanding: 100, completeness: 100, communication: 0 });
     assert.equal(result.score, 90);
     assert.equal(result.technicalSkillsScore, 100);
 });
 
 test("scores are clamped to the supported 0-100 range", () => {
-    const result = calculateInterviewScores({
-        correctness: 120,
-        understanding: -10,
-        completeness: 50,
-        communication: 200
-    });
+    const result = calculateInterviewScores({ correctness: 120, understanding: -10, completeness: 50, communication: 200 });
     assert.equal(result.correctness, 100);
     assert.equal(result.understanding, 0);
     assert.equal(result.communication, 100);
