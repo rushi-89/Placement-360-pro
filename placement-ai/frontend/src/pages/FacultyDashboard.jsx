@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useNavigate } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import ResumeAnalysisList from "../components/ResumeAnalysisList";
@@ -17,6 +18,28 @@ export default function FacultyDashboard() {
     const [selectedStudent, setSelectedStudent] = useState(null);
     const [detailLoading, setDetailLoading] = useState(false);
     const [detailError, setDetailError] = useState("");
+
+    const detailModalOpen = detailLoading || Boolean(detailError) || Boolean(selectedStudent);
+
+    useEffect(() => {
+        if (!detailModalOpen) return undefined;
+
+        const previousOverflow = document.body.style.overflow;
+        const handleKeyDown = event => {
+            if (event.key === "Escape" && !detailLoading) {
+                setSelectedStudent(null);
+                setDetailError("");
+            }
+        };
+
+        document.body.style.overflow = "hidden";
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [detailModalOpen, detailLoading]);
     const [mentorSaving, setMentorSaving] = useState(false);
     const [mentorError, setMentorError] = useState("");
     const [mentorForm, setMentorForm] = useState({ feedback: "", strengths: "", improvementAreas: "", actionItems: "", followUpDate: "" });
@@ -382,7 +405,7 @@ export default function FacultyDashboard() {
                     )}
                 </section>
 
-                {(detailLoading || detailError || selectedStudent) && (
+                {detailModalOpen && createPortal((
                     <div className="faculty-modal-backdrop" role="presentation" onClick={() => { if (!detailLoading) { setSelectedStudent(null); setDetailError(""); } }}>
                         <section className="faculty-detail-modal" role="dialog" aria-modal="true" aria-label="Student performance details" onClick={event => event.stopPropagation()}>
                             <div className="faculty-detail-head">
@@ -493,7 +516,7 @@ export default function FacultyDashboard() {
                             )}
                         </section>
                     </div>
-                )}
+                ), document.body)}
                 <footer className="faculty-footer"><b>Placement<span>360</span> · Faculty workspace</b><span>Helping every student move closer to career readiness.</span></footer>
             </div>
         </main></>
