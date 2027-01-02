@@ -146,6 +146,9 @@ function InterviewResults() {
                                 <h3>{skill}</h3>
                                 <p><strong>Overall:</strong> {evaluation.score ?? "—"}/100</p>
                                 <p><strong>Technical skills:</strong> {evaluation.technicalSkillsScore ?? "—"}/100</p>
+                                <p><strong>Correctness:</strong> {evaluation.correctness ?? "—"}/100</p>
+                                <p><strong>Conceptual understanding:</strong> {evaluation.understanding ?? "—"}/100</p>
+                                <p><strong>Completeness:</strong> {evaluation.completeness ?? "—"}/100</p>
                                 <p><strong>Communication:</strong> {evaluation.communicationScore ?? evaluation.communication ?? evaluation.clarity ?? "—"}/100</p>
                                 {evaluation.feedback && <p><strong>Feedback:</strong> {evaluation.feedback}</p>}
                                 {Array.isArray(evaluation.strengths) && evaluation.strengths.length > 0 && <p><strong>Strengths:</strong> {evaluation.strengths.join(" · ")}</p>}
