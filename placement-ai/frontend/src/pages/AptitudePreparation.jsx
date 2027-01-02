@@ -52,7 +52,8 @@ export default function AptitudePreparation() {
         setError("");
         setNotice("");
         // Open synchronously so the browser does not block the new tab after the API request.
-        const testWindow = window.open(test.url, "_blank", "noopener,noreferrer");
+        const testWindow = window.open(test.url, "_blank");
+        if (testWindow) testWindow.opener = null;
         try {
             const data = await apiRequest("/external-aptitude/launch", {
                 method: "POST",
