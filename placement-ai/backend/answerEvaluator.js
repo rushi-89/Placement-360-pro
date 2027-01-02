@@ -7,7 +7,6 @@ import { calculateInterviewScores } from "./utils/interviewScoring.js";
 const EvaluationSchema = {
     type: Type.OBJECT,
     properties: {
-        score: { type: Type.NUMBER, description: "Overall score from 0 to 100" },
         correctness: { type: Type.NUMBER, description: "Technical correctness from 0 to 100" },
         understanding: { type: Type.NUMBER, description: "Conceptual understanding from 0 to 100" },
         completeness: { type: Type.NUMBER, description: "Completeness from 0 to 100" },
@@ -20,7 +19,7 @@ const EvaluationSchema = {
         nextTopic: { type: Type.STRING }
     },
     required: [
-        "score", "correctness", "understanding", "completeness", "clarity",
+        "correctness", "understanding", "completeness", "clarity",
         "communication", "assessedSkill", "strengths", "missingConcepts",
         "feedback", "nextTopic"
     ]
