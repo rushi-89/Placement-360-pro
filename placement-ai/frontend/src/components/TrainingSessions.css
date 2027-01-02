@@ -125,10 +125,10 @@
 }
 .ts .ts-card-completed {
     display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 88px minmax(0, 1fr);
     align-items: stretch;
     width: min(100%, 460px);
-    min-height: 104px;
+    min-height: 88px;
     border: 1px solid #dcebe9;
     border-radius: 12px;
     overflow: hidden;
@@ -143,10 +143,10 @@
 }
 .ts .ts-card-completed .ts-photo-link,
 .ts .ts-card-completed > .ts-placeholder {
-    width: 104px;
+    width: 88px;
     height: 100%;
-    min-height: 104px;
-    max-height: 120px;
+    min-height: 88px;
+    max-height: 96px;
 }
 .ts .ts-card-completed .ts-photo-link img {
     height: 100%;
@@ -157,16 +157,16 @@
     flex-direction: column;
     align-items: flex-start;
     justify-content: center;
-    gap: 5px;
+    gap: 3px;
     min-width: 0;
-    padding: 8px 11px;
+    padding: 6px 10px;
 }
 .ts .ts-card-completed .ts-tag,
 .ts .ts-card-completed .ts-completed-badge {
     display: inline-flex;
     align-items: center;
     width: fit-content;
-    padding: 3px 8px;
+    padding: 2px 7px;
     border-radius: 99px;
     font-size: 9px;
     line-height: 1.3;
@@ -174,15 +174,15 @@
 }
 .ts .ts-card-completed .ts-completed-badge {
     position: absolute;
-    top: 10px;
-    right: 11px;
+    top: 7px;
+    right: 9px;
 }
 .ts .ts-card-completed .ts-body h3 {
     max-width: calc(100% - 75px);
     margin: 1px 0;
     color: #173442;
-    font-size: 13px;
-    line-height: 1.35;
+    font-size: 12px;
+    line-height: 1.2;
 }
 .ts .ts-card-completed .ts-meta {
     display: flex;
@@ -190,8 +190,8 @@
     gap: 5px;
     margin: 0;
     color: #6b7f85;
-    font-size: 10px;
-    line-height: 1.35;
+    font-size: 9px;
+    line-height: 1.2;
 }
 .ts .ts-card-completed .ts-message {
     display: -webkit-box;
@@ -199,8 +199,8 @@
     margin: 0;
     overflow: hidden;
     color: #71858c;
-    font-size: 10px;
-    line-height: 1.4;
+    font-size: 9px;
+    line-height: 1.2;
     -webkit-line-clamp: 1;
     -webkit-box-orient: vertical;
 }
@@ -208,27 +208,27 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    margin-top: 2px;
+    margin-top: 0;
 }
 .ts .ts-card-completed .ts-actions .ts-secondary,
 .ts .ts-card-completed .ts-actions .ts-primary {
-    padding: 5px 9px;
+    padding: 4px 7px;
     border-radius: 7px;
-    font-size: 10px;
+    font-size: 9px;
 }
 @media (max-width: 560px) {
     .ts .ts-card-completed {
-        grid-template-columns: 82px minmax(0, 1fr);
+        grid-template-columns: 72px minmax(0, 1fr);
         width: 100%;
-        min-height: 100px;
+        min-height: 88px;
     }
     .ts .ts-card-completed .ts-photo-link,
     .ts .ts-card-completed > .ts-placeholder {
-        width: 82px;
-        min-height: 100px;
+        width: 72px;
+        min-height: 88px;
     }
     .ts .ts-card-completed .ts-body {
-        padding: 9px 10px;
+        padding: 6px 8px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
