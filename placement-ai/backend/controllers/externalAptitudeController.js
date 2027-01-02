@@ -62,10 +62,12 @@ export const getMyExternalAptitudeAttempts = async (req, res) => {
 export const submitExternalAptitudeResult = async (req, res) => {
     try {
         const { score, totalMarks } = req.body || {};
-        const parsedScore = Number(score);
-        const parsedTotal = Number(totalMarks);
+        const parsedScore = typeof score === "number" ? score : Number(score);
+        const parsedTotal = typeof totalMarks === "number" ? totalMarks : Number(totalMarks);
 
-        if (!Number.isFinite(parsedScore) || !Number.isFinite(parsedTotal) ||
+        if (score === undefined || score === null || String(score).trim() === "" ||
+            totalMarks === undefined || totalMarks === null || String(totalMarks).trim() === "" ||
+            !Number.isFinite(parsedScore) || !Number.isFinite(parsedTotal) ||
             !Number.isInteger(parsedScore) || !Number.isInteger(parsedTotal) ||
             parsedTotal < 1 || parsedTotal > 100 || parsedScore < 0 || parsedScore > parsedTotal) {
             return res.status(400).json({
